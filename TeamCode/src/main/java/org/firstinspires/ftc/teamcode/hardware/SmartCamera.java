@@ -15,21 +15,27 @@ import org.firstinspires.ftc.robotcore.internal.camera.delegating.SwitchableCame
 import org.firstinspires.ftc.robotcore.internal.system.Deadline;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
 import org.firstinspires.ftc.vision.opencv.ImageRegion;
-import org.firstinspires.ftc.vision.opencv.PredominantColorProcessor;
+
+import java.util.function.BiConsumer;
 
 public class SmartCamera extends Device implements CameraName, WrappedDevice<CameraName> {
     private final CameraName cameraName;
     private final Pose pose;
+    private final BiConsumer<String, Runnable> onClose;
+    private SmartCameraColorSensor colorSensor;
+    private ImageRegion colorSensorRegion;
 
     /**
      * @param cameraName base camera object to operate on.
      * @param name configured name of the camera to create.
      * @param pose pose of the camera relative to the robot. The pitch is adjusted -90 degrees for the processor.
+     * @param onClose registers cleanup to run when the opmode ends.
      */
-    SmartCamera(CameraName cameraName, String name, Pose pose){
+    SmartCamera(CameraName cameraName, String name, Pose pose, BiConsumer<String, Runnable> onClose){
         super(name);
         this.cameraName = cameraName;
         this.pose = pose.plusPitch(-90);
+        this.onClose = onClose;
     }
 
     @Override
@@ -45,28 +51,33 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
         return pose.getAngles();
     }
 
-    public String getName(){
-        return getConfigName();
-    }
-
     public Pose getPose(){
         return pose;
     }
 
+    /**
+     * @return this camera's color sensor, reading the predominant color in the middle of the image.
+     * The first call starts a VisionPortal; later calls return the same sensor.
+     */
     public SmartCameraColorSensor asColorSensor() {
-        return new SmartCameraColorSensor(this, ColorMatchConfig.frontProfile());
+        return colorSensor != null ? colorSensor : asColorSensor(null);
     }
 
-    public SmartCameraColorSensor asColorSensor(
-            ColorMatchConfig.ColorMatchProfile colorProfile,
-            ImageRegion roi,
-            PredominantColorProcessor.Swatch... swatches
-    ) {
-        return new SmartCameraColorSensor(this, colorProfile, roi, swatches);
-    }
-
-    public SmartCameraColorSensor asColorSensor(ColorMatchConfig.ColorMatchProfile colorProfile) {
-        return new SmartCameraColorSensor(this, colorProfile);
+    /**
+     * @return this camera's color sensor, reading the predominant color inside {@code roi}. The first
+     * call starts a VisionPortal; later calls must pass the same region object and get the same sensor.
+     * @throws IllegalStateException if the sensor was already created with a different region.
+     */
+    public SmartCameraColorSensor asColorSensor(ImageRegion roi) {
+        if (colorSensor == null) {
+            colorSensor = roi == null ? new SmartCameraColorSensor(this) : new SmartCameraColorSensor(this, roi);
+            colorSensorRegion = roi;
+            onClose.accept(getName() + " color sensor", colorSensor::close);
+        } else if (roi != colorSensorRegion) {
+            throw new IllegalStateException(getName() + " already has a color sensor with a different region."
+                    + " A camera can only run one; create it once and share it.");
+        }
+        return colorSensor;
     }
 
     public Size getResolution(){

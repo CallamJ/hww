@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.hardware;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
 
-public class SmartServo extends Device implements Servo, Caching, WrappedDevice<Servo> {
+public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     private final Servo baseServo;
 
     private final HardwareCache<Double> positionCache;
@@ -11,7 +11,7 @@ public class SmartServo extends Device implements Servo, Caching, WrappedDevice<
     SmartServo(Servo baseServo, String configName){
         super(configName);
         this.baseServo = baseServo;
-        this.positionCache = new HardwareCache<>(baseServo::getPosition);
+        this.positionCache = cache(baseServo::getPosition);
     }
 
     @Override
@@ -181,25 +181,5 @@ public class SmartServo extends Device implements Servo, Caching, WrappedDevice<
     @Override
     public void close() {
         baseServo.close();
-    }
-
-    @Override
-    public void invalidateCache() {
-        positionCache.invalidateCache();
-    }
-
-    @Override
-    public void updateCache() {
-        positionCache.updateCache();
-    }
-
-    @Override
-    public void setStrategy(Strategy strategy) {
-        positionCache.setStrategy(strategy);
-    }
-
-    @Override
-    public Strategy getStrategy() {
-        return positionCache.getStrategy();
     }
 }

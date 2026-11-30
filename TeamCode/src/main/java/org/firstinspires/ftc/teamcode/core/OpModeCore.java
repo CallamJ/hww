@@ -38,11 +38,17 @@ public abstract class OpModeCore extends LinearOpMode {
 	@Override
 	public void runOpMode(){
 		instance = this;
-		initialize();
-		waitForStart();
-		run();
-		while(opModeIsActive()){
-			tick();
+		try {
+			initialize();
+			waitForStart();
+			run();
+			while(opModeIsActive()){
+				tick();
+			}
+		} finally {
+			if (hardware != null) {
+				hardware.close();
+			}
 		}
 	}
 

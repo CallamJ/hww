@@ -5,10 +5,13 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import org.firstinspires.ftc.teamcode.utilities.Direction;
 
 /**
- * SmartEncoder is a wrapper around either a RoadRunner Encoder or a DcMotorEx encoder,
- * providing caching and additional functionality like resetting offsets and direction control.
+ * An adjustable view of a motor port's encoder, cached once per loop: it can be zeroed in
+ * software, reversed, and (for external encoders) corrects velocities above 32,767 ticks/s.
+ * <p>
+ * These readings are separate from {@link SmartMotor}'s own, which always match the hub's counts
+ * used by {@code setTargetPosition} and {@code RUN_TO_POSITION}.
  */
-public class SmartEncoder extends Device implements Caching {
+public class SmartEncoder extends Device {
     private final HardwareCache<Integer> positionCache;
     private final HardwareCache<Double> velocityCache;
     private final boolean usesBase;
@@ -16,6 +19,11 @@ public class SmartEncoder extends Device implements Caching {
     private int tickOffsetToZero;
     private Direction direction = Direction.FORWARD;
 
+    // TODO: once hub velocities are confirmed to always be multiples of 20 cps (log
+    //  motor.getRaw().getVelocity() % 20 at several speeds), apply BaseEncoder's overflow
+    //  correction to every motor and drop the isExternal / hasExternalEncoder flag. BaseEncoder
+    //  also cancels the motor's direction, so first pick one encoder-direction rule (follow the
+    //  motor like the SDK, or set it separately) or reversed motors will flip encoder sign.
     /**
      * Constructs a SmartEncoder that may read frm an external encoder.
      *
@@ -27,11 +35,12 @@ public class SmartEncoder extends Device implements Caching {
         this.usesBase = isExternal;
         if(usesBase){
             this.encoder = new BaseEncoder(motor);
-            this.positionCache = new HardwareCache<>(encoder::getCurrentPosition);
-            this.velocityCache = new HardwareCache<>(encoder::getCorrectedVelocity);
+            // Position must refresh first: the velocity correction uses estimates from position reads.
+            this.positionCache = cache(encoder::getCurrentPosition);
+            this.velocityCache = cache(encoder::getCorrectedVelocity);
         } else {
-            this.positionCache = new HardwareCache<>(motor::getCurrentPosition);
-            this.velocityCache = new HardwareCache<>(motor::getVelocity);
+            this.positionCache = cache(motor::getCurrentPosition);
+            this.velocityCache = cache(motor::getVelocity);
         }
     }
 
@@ -41,10 +50,7 @@ public class SmartEncoder extends Device implements Caching {
      * @param motor The motor with an internal encoder.
      */
     SmartEncoder(DcMotorEx motor, String name) {
-        super(name);
-        this.usesBase = false;
-        this.positionCache = new HardwareCache<>(motor::getCurrentPosition);
-        this.velocityCache = new HardwareCache<>(motor::getVelocity);
+        this(motor, name, false);
     }
 
     /**
@@ -67,45 +73,6 @@ public class SmartEncoder extends Device implements Caching {
      */
     public double getVelocity() {
         return velocityCache.read() * getDirectionSignum();
-    }
-
-    /**
-     * Invalidates the cached encoder values.
-     */
-    @Override
-    public void invalidateCache() {
-        positionCache.invalidateCache();
-        velocityCache.invalidateCache();
-    }
-
-    /**
-     * Updates the cached encoder values.
-     */
-    @Override
-    public void updateCache() {
-        positionCache.updateCache();
-        velocityCache.updateCache();
-    }
-
-    /**
-     * Sets the caching strategy for the encoder.
-     *
-     * @param strategy The caching strategy to use.
-     */
-    @Override
-    public void setStrategy(Strategy strategy) {
-        positionCache.setStrategy(strategy);
-        velocityCache.setStrategy(strategy);
-    }
-
-    /**
-     * Gets the current caching strategy.
-     *
-     * @return The current caching strategy.
-     */
-    @Override
-    public Strategy getStrategy() {
-        return positionCache.getStrategy();
     }
 
     /**
@@ -162,7 +129,7 @@ public class SmartEncoder extends Device implements Caching {
      * Wraps a motor instance to provide corrected velocity counts and allow reversing independently of the corresponding
      * slot's motor direction
      */
-    public static class BaseEncoder {
+    private static final class BaseEncoder {
         private final static int CPS_STEP = 0x10000;
 
         private static double inverseOverflow(double input, double estimate) {

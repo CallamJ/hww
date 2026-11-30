@@ -4,34 +4,24 @@ import org.firstinspires.ftc.teamcode.hardware.SmartAnalogInput;
 import org.firstinspires.ftc.teamcode.hardware.SmartPotentiometer;
 
 /**
- * A class that converts an analog signal into a potentiometer based absolute encoder.
- * This class allows reading angular positions and adjusting offsets.
+ * The REV Robotics Potentiometer, read through an analog port:
+ * {@code new RevPotentiometer(hardware.getControlHub().getAnalogInput(1), offset)}.
  */
 public class RevPotentiometer extends SmartPotentiometer {
 
     /**
-     * Constructs a `RevPotentiometer` instance with the given parameters.
-     *
-     * @param input      The `AnalogInput` representing the potentiometer's analog sensor.
-     * @param name       The unique name used for persistent storage of the offset value.
-     * @param maxAngle   The maximum angle (in degrees) the potentiometer can measure.
-     * @param maxVoltage The maximum voltage output of the potentiometer at its highest position.
+     * @param input The analog input the potentiometer is plugged into.
      */
-    public RevPotentiometer(SmartAnalogInput input, String name, double maxAngle, double maxVoltage) {
-        super(input, name, maxAngle, maxVoltage);
+    public RevPotentiometer(SmartAnalogInput input) {
+        super(input);
     }
 
     /**
-     * Constructs a `RevPotentiometer` instance with the given parameters.
-     *
-     * @param input      The `AnalogInput` representing the potentiometer's analog sensor.
-     * @param name       The unique name used for persistent storage of the offset value.
-     * @param maxAngle   The maximum angle (in degrees) the potentiometer can measure.
-     * @param maxVoltage The maximum voltage output of the potentiometer at its highest position.
-     * @param offset
+     * @param input  The analog input the potentiometer is plugged into.
+     * @param offset Added to the raw angle, in degrees.
      */
-    public RevPotentiometer(SmartAnalogInput input, String name, double maxAngle, double maxVoltage, double offset) {
-        super(input, name, maxAngle, maxVoltage, offset);
+    public RevPotentiometer(SmartAnalogInput input, double offset) {
+        super(input, offset);
     }
 
     @Override

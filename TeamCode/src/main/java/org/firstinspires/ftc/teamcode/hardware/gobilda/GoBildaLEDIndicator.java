@@ -50,7 +50,7 @@ public class GoBildaLEDIndicator extends Device {
     private final SmartServo servo;
 
     public GoBildaLEDIndicator(SmartServo servo) {
-        super(servo.getConfigName());
+        super(servo.getName());
         this.servo = servo;
     }
 
@@ -194,22 +194,6 @@ public class GoBildaLEDIndicator extends Device {
         }
 
         return nearest;
-    }
-
-    public double getMinPulseWidthMicros() {
-        return MIN_MICROS;
-    }
-
-    public double getMaxPulseWidthMicros() {
-        return MAX_MICROS;
-    }
-
-    public double getOffThresholdMicros() {
-        return OFF_THRESHOLD_MICROS;
-    }
-
-    public double getWhiteThresholdMicros() {
-        return WHITE_THRESHOLD_MICROS;
     }
 
     private void setPosition(double position) {

@@ -5,29 +5,31 @@ import org.firstinspires.ftc.robotcore.external.navigation.*;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * <h3>A class intended to be a simple, universal bridge between different Pose classes.</h3>
+ * Immutable. Stores inches and degrees whatever units it was built from, and normalizes angles to
+ * [-180, 180). The {@code plus...} and {@link #withOffset} methods add along the field axes, not
+ * relative to the pose's own heading.
  * <pre><code>
- *     //Create a new Pose
- *     Pose newPose2D = new Pose(15, 25, 45);
- *     Pose newPose3D = new Pose(15, 25, 45, 120, 76, 50);
+ *     // Create a pose (inches and degrees)
+ *     Pose pose2D = new Pose(15, 25, 45);                 // x, y, heading
+ *     Pose pose3D = new Pose(15, 25, 5, 120, 30, 0);      // x, y, z, yaw, pitch, roll
  *
- *     //Create a pose from a FTC Nav Pose2D
- *     Pose2D navPose2D1 = new Pose2D(DistanceUnit.INCH, 5, 10, AngleUnit.DEGREES, 45);
- *     Pose fromNav2D = Pose.from(navPose2D1);
+ *     // Convert from FTC navigation poses, in any units
+ *     Pose fromNav2D = Pose.from(new Pose2D(DistanceUnit.INCH, 5, 10, AngleUnit.DEGREES, 45));
+ *     Pose fromNav3D = Pose.from(new Pose3D(
+ *             new Position(DistanceUnit.METER, 1, 2, 0, 0),
+ *             new YawPitchRollAngles(AngleUnit.DEGREES, 90, 0, 0, 0)));
  *
- *     //Create a pose from a FTC Nav Pose3D
- *     Pose2D navPose3D1 = new Pose3D(DistanceUnit.INCH, 5, 10, 2, AngleUnit.DEGREES, 45, 30, 60);
- *     Pose fromNav3D = Pose.from(navPose3D1);
+ *     // Convert back
+ *     Pose2D nav2D = pose2D.toPose2D();
+ *     Pose3D nav3D = pose3D.toPose3D();
  *
- *     //Convert a pose to another type of pose
- *     Pose2D navPose2D2 = newPose2D.toNav();
- *     Pose3D navPose3D2 = newPose3D.toNav3D();
- *
- *     //poses can be cross-converted even between 2D and 3D
- *     Pose myPose = Pose.from(new Pose2d(50, 30, 45));
- *     Pose3D myNavPose = myPose.toNav3D();
+ *     // Pedro Pathing (same axes and origin; heading in radians on Pedro's side)
+ *     Pose robot = Pose.fromPedro(follower.pose());
+ *     follower.setPose(new Pose(9, 60, 0).toPedro());
  * </code></pre>
  * <hr>
  * <br>
@@ -77,9 +79,9 @@ public class Pose {
     private final long acquisitionTime;
 
     private Pose(double x, double y, double z, double yaw, double pitch, double roll, AngleUnit angleUnit, DistanceUnit distanceUnit, long acquisitionTime) {
-        this.x = distanceUnit.fromUnit(distanceUnit, x);
-        this.y = distanceUnit.fromUnit(distanceUnit, y);
-        this.z = distanceUnit.fromUnit(distanceUnit, z);
+        this.x = DistanceUnit.INCH.fromUnit(distanceUnit, x);
+        this.y = DistanceUnit.INCH.fromUnit(distanceUnit, y);
+        this.z = DistanceUnit.INCH.fromUnit(distanceUnit, z);
         this.yaw = AngleUnit.normalizeDegrees(AngleUnit.DEGREES.fromUnit(angleUnit, yaw));
         this.pitch = AngleUnit.normalizeDegrees(AngleUnit.DEGREES.fromUnit(angleUnit, pitch));
         this.roll = AngleUnit.normalizeDegrees(AngleUnit.DEGREES.fromUnit(angleUnit, roll));
@@ -107,7 +109,7 @@ public class Pose {
                 position.x,
                 position.y,
                 position.z,
-                AngleUnit.DEGREES.normalize(angles.getYaw(AngleUnit.DEGREES) + 180),
+                angles.getYaw(AngleUnit.DEGREES),
                 angles.getPitch(AngleUnit.DEGREES),
                 angles.getRoll(AngleUnit.DEGREES),
                 AngleUnit.DEGREES,
@@ -134,10 +136,10 @@ public class Pose {
         this(
                 xInches,
                 yInches,
-                0,
+                zInches,
                 yawDegrees,
-                0,
-                0,
+                pitchDegrees,
+                rollDegrees,
                 AngleUnit.DEGREES,
                 DistanceUnit.INCH,
                 0
@@ -146,6 +148,30 @@ public class Pose {
 
     public Pose(double xInches, double yInches) {
         this(xInches, yInches, 0);
+    }
+
+    /**
+     * Converts a Pedro Pathing pose. Pedro poses use the same axes and origin as the localizer that
+     * produced them, so only units change: x and y stay in inches (this repo's Pinpoint config sets
+     * Pedro's distance unit to inches) and heading goes from radians to degrees.
+     */
+    public static Pose fromPedro(com.pedropathing.math.Pose pedroPose) {
+        return new Pose(pedroPose.x(), pedroPose.y(), 0, pedroPose.heading(), 0, 0,
+                AngleUnit.RADIANS, DistanceUnit.INCH, 0);
+    }
+
+    /**
+     * Creates a 2D pose from values in any units, e.g.
+     * {@code Pose.of(DistanceUnit.METER, 1.2, 0.5, AngleUnit.RADIANS, Math.PI / 2)}.
+     */
+    public static Pose of(DistanceUnit distanceUnit, double x, double y, AngleUnit angleUnit, double heading) {
+        return of(distanceUnit, x, y, 0, angleUnit, heading, 0, 0);
+    }
+
+    /** Creates a 3D pose from values in any units. */
+    public static Pose of(DistanceUnit distanceUnit, double x, double y, double z,
+                          AngleUnit angleUnit, double yaw, double pitch, double roll) {
+        return new Pose(x, y, z, yaw, pitch, roll, angleUnit, distanceUnit, 0);
     }
 
     /**
@@ -227,7 +253,7 @@ public class Pose {
     /**
      * @param unit the angle unit to return the angle in
      * @return the yaw angle in the provided angle unit.
-     * @apiNote equivalent to heading()
+     * @apiNote equivalent to heading(unit)
      */
     public double yaw(AngleUnit unit) {
         return unit.fromUnit(AngleUnit.DEGREES, yaw);
@@ -236,7 +262,7 @@ public class Pose {
     /**
      * @param unit the angle unit to return the angle in
      * @return the heading angle in the provided angle unit.
-     * @apiNote equivalent to heading()
+     * @apiNote equivalent to yaw(unit)
      */
     public double heading(AngleUnit unit) {
         return unit.fromUnit(AngleUnit.DEGREES, yaw);
@@ -245,7 +271,6 @@ public class Pose {
     /**
      * @param unit the angle unit to return the angle in
      * @return the pitch angle in the provided angle unit.
-     * @apiNote equivalent to heading()
      */
     public double pitch(AngleUnit unit) {
         return unit.fromUnit(AngleUnit.DEGREES, pitch);
@@ -254,14 +279,14 @@ public class Pose {
     /**
      * @param unit the angle unit to return the angle in
      * @return the roll angle in the provided angle unit.
-     * @apiNote equivalent to heading()
      */
     public double roll(AngleUnit unit) {
         return unit.fromUnit(AngleUnit.DEGREES, roll);
     }
 
     /**
-     * Creates a new Pose with the specified offsets added to the current pose.
+     * Creates a new Pose with the specified offsets added to the current pose. Offsets are along
+     * the field axes, not rotated by this pose's heading. The acquisition time is kept.
      *
      * @param xOffsetInches     The offset to add to the x coordinate (in inches).
      * @param yOffsetInches     The offset to add to the y coordinate (in inches).
@@ -277,7 +302,8 @@ public class Pose {
     ) {
         return new Pose(
                 x + xOffsetInches, y + yOffsetInches, z + zOffsetInches,
-                yaw + yawOffsetDegrees, pitch + pitchOffsetDegrees, roll + rollOffsetDegrees
+                yaw + yawOffsetDegrees, pitch + pitchOffsetDegrees, roll + rollOffsetDegrees,
+                AngleUnit.DEGREES, DistanceUnit.INCH, acquisitionTime
         );
     }
 
@@ -330,6 +356,98 @@ public class Pose {
     }
 
     /**
+     * Treats {@code offset} as a pose measured in this pose's own frame (its axes turned by this
+     * pose's yaw, pitch and roll) and returns where it is in the frame this pose is measured in.
+     * <p>
+     * For example, {@code robotPose.transformBy(cameraOnRobot)} gives the camera's field pose,
+     * and {@code robotPose.transformBy(new Pose(12, 0))} is the point 12 inches along the robot's
+     * x axis, wherever the robot is facing. Unlike {@link #withOffset}, the offset turns with the pose.
+     * <p>
+     * Rotations follow the SDK's {@link YawPitchRollAngles} convention (yaw about z, then pitch
+     * about the new x, then roll about the new y), so this matches poses from the SDK, webcam
+     * AprilTags and the Limelight. The result keeps this pose's acquisition time.
+     *
+     * @see #relativeTo(Pose)
+     */
+    public Pose transformBy(Pose offset) {
+        double[][] rotation = rotationMatrix();
+        double[] shift = multiply(rotation, new double[]{offset.x, offset.y, offset.z});
+        return fromMatrix(
+                x + shift[0], y + shift[1], z + shift[2],
+                multiply(rotation, offset.rotationMatrix()),
+                acquisitionTime);
+    }
+
+    /**
+     * The inverse of {@link #transformBy}: expresses this pose in {@code origin}'s own frame.
+     * For example, {@code tagPose.relativeTo(robotPose)} is where the tag is from the robot's point
+     * of view. {@code origin.transformBy(pose.relativeTo(origin))} gives back {@code pose}, apart
+     * from rounding. The result keeps this pose's acquisition time.
+     */
+    public Pose relativeTo(Pose origin) {
+        double[][] inverse = transpose(origin.rotationMatrix());
+        double[] position = multiply(inverse, new double[]{x - origin.x, y - origin.y, z - origin.z});
+        return fromMatrix(
+                position[0], position[1], position[2],
+                multiply(inverse, rotationMatrix()),
+                acquisitionTime);
+    }
+
+    /** Rotation matrix for intrinsic yaw (z), then pitch (x), then roll (y): Rz * Rx * Ry. */
+    private double[][] rotationMatrix() {
+        double cy = Math.cos(Math.toRadians(yaw)), sy = Math.sin(Math.toRadians(yaw));
+        double cp = Math.cos(Math.toRadians(pitch)), sp = Math.sin(Math.toRadians(pitch));
+        double cr = Math.cos(Math.toRadians(roll)), sr = Math.sin(Math.toRadians(roll));
+        return new double[][]{
+                {cy * cr - sy * sp * sr, -sy * cp, cy * sr + sy * sp * cr},
+                {sy * cr + cy * sp * sr,  cy * cp, sy * sr - cy * sp * cr},
+                {-cp * sr,                sp,      cp * cr}
+        };
+    }
+
+    /** Builds a pose from a position and a rotation matrix of the form {@link #rotationMatrix()} returns. */
+    private static Pose fromMatrix(double x, double y, double z, double[][] r, long acquisitionTime) {
+        double pitch = Math.asin(Math.max(-1, Math.min(1, r[2][1])));
+        double yaw;
+        double roll;
+        if (Math.abs(r[2][1]) < 1 - 1e-9) {
+            yaw = Math.atan2(-r[0][1], r[1][1]);
+            roll = Math.atan2(-r[2][0], r[2][2]);
+        } else {
+            // Pitch of +/-90 degrees: yaw and roll turn about the same axis, so put it all in yaw.
+            yaw = Math.atan2(r[1][0], r[0][0]);
+            roll = 0;
+        }
+        return new Pose(x, y, z, yaw, pitch, roll, AngleUnit.RADIANS, DistanceUnit.INCH, acquisitionTime);
+    }
+
+    private static double[][] multiply(double[][] a, double[][] b) {
+        double[][] result = new double[3][3];
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 3; col++) {
+                result[row][col] = a[row][0] * b[0][col] + a[row][1] * b[1][col] + a[row][2] * b[2][col];
+            }
+        }
+        return result;
+    }
+
+    private static double[] multiply(double[][] a, double[] v) {
+        return new double[]{
+                a[0][0] * v[0] + a[0][1] * v[1] + a[0][2] * v[2],
+                a[1][0] * v[0] + a[1][1] * v[1] + a[1][2] * v[2],
+                a[2][0] * v[0] + a[2][1] * v[1] + a[2][2] * v[2]
+        };
+    }
+
+    private static double[][] transpose(double[][] a) {
+        return new double[][]{
+                {a[0][0], a[1][0], a[2][0]},
+                {a[0][1], a[1][1], a[2][1]},
+                {a[0][2], a[1][2], a[2][2]}
+        };
+    }
+
+    /**
      * Calculates the Euclidean distance between this Pose and another Pose.
      *
      * @param otherPose The Pose to calculate the distance to.
@@ -343,11 +461,60 @@ public class Pose {
     }
 
     /**
-     * Converts this Pose into an FTC Navigation Pose2D.
+     * @return this pose dropped onto the field plane: the same x, y and yaw, with z, pitch and roll
+     * set to 0. Keeps the acquisition time. Useful for turning a camera or 3D estimate into a robot
+     * pose for 2D code.
+     */
+    public Pose flatten() {
+        return new Pose(x, y, 0, yaw, 0, 0, AngleUnit.DEGREES, DistanceUnit.INCH, acquisitionTime);
+    }
+
+    /**
+     * @return the distance to the other pose on the field plane, ignoring z, in inches.
+     */
+    public double distanceTo2D(Pose otherPose) {
+        return Math.hypot(otherPose.x - x, otherPose.y - y);
+    }
+
+    /**
+     * @return the field direction from this pose's position to the other's, in degrees, measured
+     * like yaw (0 along +x, counter-clockwise positive), in [-180, 180). A pose with this yaw faces
+     * the other. 0 if the positions are the same.
+     */
+    public double angleTo(Pose otherPose) {
+        return AngleUnit.normalizeDegrees(Math.toDegrees(Math.atan2(otherPose.y - y, otherPose.x - x)));
+    }
+
+    /**
+     * @return how far this pose would have to turn to face the other pose, in degrees, in
+     * [-180, 180). Positive is counter-clockwise. Uses yaw only, on the field plane.
+     */
+    public double bearingTo(Pose otherPose) {
+        return AngleUnit.normalizeDegrees(angleTo(otherPose) - yaw);
+    }
+
+    /**
+     * @return how far this pose would have to turn to match the other pose's heading, in degrees,
+     * in [-180, 180). Positive is counter-clockwise.
+     */
+    public double headingDifferenceTo(Pose otherPose) {
+        return AngleUnit.normalizeDegrees(otherPose.yaw - yaw);
+    }
+
+    /**
+     * @return this pose as a Pedro Pathing pose: x and y in inches, heading in radians. Drops z,
+     * pitch and roll, like {@link #flatten()}.
+     */
+    public com.pedropathing.math.Pose toPedro() {
+        return new com.pedropathing.math.Pose(x, y, Math.toRadians(yaw));
+    }
+
+    /**
+     * Converts this Pose into an FTC Navigation Pose2D, dropping z, pitch and roll.
      *
      * @return A {@link Pose2D} representation of this Pose.
      */
-    public Pose2D toNav() {
+    public Pose2D toPose2D() {
         return new Pose2D(DistanceUnit.INCH, x, y, AngleUnit.DEGREES, yaw);
     }
 
@@ -356,7 +523,7 @@ public class Pose {
      *
      * @return A {@link Pose3D} representation of this Pose.
      */
-    public Pose3D toNav3D() {
+    public Pose3D toPose3D() {
         return new Pose3D(new Position(DistanceUnit.INCH, x, y, z, acquisitionTime), new YawPitchRollAngles(AngleUnit.DEGREES, yaw, pitch, roll, acquisitionTime));
     }
 
@@ -364,14 +531,48 @@ public class Pose {
      * @return A {@link Position} object representing this Pose's position.
      */
     public Position getPosition() {
-        return new Position(DistanceUnit.INCH, x, y, z, 0);
+        return new Position(DistanceUnit.INCH, x, y, z, acquisitionTime);
     }
 
     /**
      * @return A {@link YawPitchRollAngles} object representing this Pose's orientation.
      */
     public YawPitchRollAngles getAngles() {
-        return new YawPitchRollAngles(AngleUnit.DEGREES, yaw, pitch, roll, 0);
+        return new YawPitchRollAngles(AngleUnit.DEGREES, yaw, pitch, roll, acquisitionTime);
+    }
+
+    /**
+     * @return when the reading this pose came from was taken, as {@link System#nanoTime()}, or 0
+     * if unknown (poses built from numbers or from a {@link Pose2D}).
+     */
+    public long getAcquisitionTime() {
+        return acquisitionTime;
+    }
+
+    /**
+     * Poses are equal when their position and orientation match exactly; the acquisition time is
+     * ignored.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Pose)) {
+            return false;
+        }
+        Pose other = (Pose) obj;
+        return Double.compare(x, other.x) == 0
+                && Double.compare(y, other.y) == 0
+                && Double.compare(z, other.z) == 0
+                && Double.compare(yaw, other.yaw) == 0
+                && Double.compare(pitch, other.pitch) == 0
+                && Double.compare(roll, other.roll) == 0;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y, z, yaw, pitch, roll);
     }
 
     /**

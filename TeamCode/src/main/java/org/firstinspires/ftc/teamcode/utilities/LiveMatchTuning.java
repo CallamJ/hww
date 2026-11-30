@@ -85,8 +85,6 @@ public final class LiveMatchTuning {
     public static double limelightLocalizerCameraHeadingDeg = 0;
     public static double blueDepotHeadingDeg = -40;
     public static double redDepotHeadingDeg = 40;
-    public static double limelightCameraOnTurretRightOffsetMeters = 0.15;
-    public static double limelightCameraOnTurretForwardOffsetMeters = 0;
 
     public static double feedRampMin = 0;
     public static double feedRampMax = 1;
@@ -98,12 +96,6 @@ public final class LiveMatchTuning {
     public static double frontSensorMinDistance = 38;
     public static double greenHue = 159.0;
     public static double purpleHue = 170.0;
-    public static int colorSensorHueFilterWindow = 0;
-    public static int colorSensorSaturationFilterWindow = 0;
-    public static int colorSensorValueFilterWindow = 0;
-    public static int cameraColorSensorHueFilterWindow = 0;
-    public static int cameraColorSensorSaturationFilterWindow = 0;
-    public static int cameraColorSensorValueFilterWindow = 0;
 
     public static double volleyFirePrepareTimeMs = 250;
     public static double volleyFireEndTimeMs = 350;

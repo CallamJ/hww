@@ -21,7 +21,10 @@ public class Detection {
      * @return the absolute 3D pose of the robot based on the april tag detection.
      */
     public Pose getRobotPose(){
-        return Pose.from(tagDetection.robotPose);
+        // Turned 180 degrees from the AprilTag library's robotPose. This used to happen inside
+        // Pose.from(Pose3D), which now converts faithfully. It may have been compensating for the
+        // old bug that zeroed SmartCamera's pitch; re-check it on the robot before trusting webcam poses.
+        return Pose.from(tagDetection.robotPose).plusYaw(180);
     }
 
     public String getName(){

@@ -4,37 +4,22 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import org.firstinspires.ftc.teamcode.hardware.filters.DataFilter;
 
 /**
- * This class is a wrapper for AnalogInputs that allows you to optionally filter the direct voltage output for better consistency.
- * Please note this class does NOT cache values.
+ * An analog input whose voltage is cached once per loop, optionally smoothed by a filter.
+ * Sensor-specific classes such as {@link org.firstinspires.ftc.teamcode.hardware.rev.RevPotentiometer}
+ * wrap this rather than reading the hub themselves.
  */
 public class SmartAnalogInput extends Device implements WrappedDevice<AnalogInput> {
 
 	private final AnalogInput base;
-	private final DataFilter dataFilter;
+	private final HardwareCache<Double> rawVoltageCache;
+	private final HardwareCache<Double> voltageCache;
+	private DataFilter filter = DataFilter.NONE;
 
-	/**
-	 * Creates a SmartAnalogInput which does not use a filter, the resulting object will return the same value when calling getVoltage() or getRawVoltage().
-	 *
-	 * @param base the FTC SDK AnalogInput which will supply the raw voltage reading.
-	 * @param configName the name of the input in the hardware map.
-	 */
-	SmartAnalogInput(AnalogInput base, String configName){
-		super(configName);
+	SmartAnalogInput(AnalogInput base, String name){
+		super(name);
 		this.base = base;
-		this.dataFilter = DataFilter.NONE;
-	}
-
-	/**
-	 * Creates a SmartAnalogInput which uses the passed filter, the resulting object will return the different values when calling getVoltage() versus getRawVoltage().
-	 *
-	 * @param base the FTC SDK AnalogInput which will supply the raw voltage reading.
-	 * @param configName the name of the input in the hardware map.
-	 * @param dataFilter the filter which will be applied to the voltage, used when accessing the voltage via getVoltage().
-	 */
-	SmartAnalogInput(AnalogInput base, String configName, DataFilter dataFilter){
-		super(configName);
-		this.base = base;
-		this.dataFilter = dataFilter == null ? DataFilter.NONE : dataFilter;
+		this.rawVoltageCache = cache(base::getVoltage);
+		this.voltageCache = cache(() -> filter.compute(rawVoltageCache.read()));
 	}
 
 	@Override
@@ -42,14 +27,26 @@ public class SmartAnalogInput extends Device implements WrappedDevice<AnalogInpu
 		return base;
 	}
 
+	/**
+	 * Smooths {@link #getVoltage()}. The filter receives one sample per loop; pass {@code null} or
+	 * {@link DataFilter#NONE} to turn filtering off.
+	 */
+	public void setFilter(DataFilter filter){
+		this.filter = filter == null ? DataFilter.NONE : filter;
+		voltageCache.invalidateCache();
+	}
+
+	/** @return the voltage after the filter set with {@link #setFilter(DataFilter)}, if any. */
 	public double getVoltage(){
-		return dataFilter.compute(base.getVoltage());
+		return voltageCache.read();
 	}
 
+	/** @return the voltage before filtering. */
 	public double getRawVoltage(){
-		double val = base.getVoltage();
-		dataFilter.compute(val);
-		return val;
+		return rawVoltageCache.read();
 	}
 
+	public double getMaxVoltage(){
+		return base.getMaxVoltage();
+	}
 }

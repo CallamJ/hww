@@ -5,22 +5,34 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
-public class SmartMotor extends Device implements DcMotorEx, Caching, WrappedDevice<DcMotorEx> {
+/**
+ * A motor that behaves exactly like the SDK's {@link DcMotorEx}, with position and velocity cached
+ * once per loop. Every method here uses the hub's own counts and the motor's direction, so
+ * {@link #getCurrentPosition()}, {@link #setTargetPosition(int)}, {@link #getVelocity()} and
+ * {@link #setVelocity(double)} always agree.
+ * <p>
+ * For a zero offset, a direction independent of the motor, or high-speed velocity correction, use
+ * {@link #getEncoder()}. Its readings are deliberately separate from the motor's.
+ */
+public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMotorEx> {
 
     private final DcMotorEx motor;
 
+    private final HardwareCache<Integer> positionCache;
+    private final HardwareCache<Double> velocityCache;
     private final SmartEncoder encoder;
 
     SmartMotor(DcMotorEx motor, String name){
-        super(name);
-        this.motor = motor;
-        this.encoder = new SmartEncoder(motor, name, false);
+        this(motor, name, false);
     }
 
     SmartMotor(DcMotorEx motor, String name, boolean hasExternalEncoder){
         super(name);
         this.motor = motor;
+        this.positionCache = cache(motor::getCurrentPosition);
+        this.velocityCache = cache(motor::getVelocity);
         this.encoder = new SmartEncoder(motor, name, hasExternalEncoder);
+        include(encoder);
     }
 
     @Override
@@ -28,26 +40,12 @@ public class SmartMotor extends Device implements DcMotorEx, Caching, WrappedDev
         return motor;
     }
 
+    /**
+     * @return this motor's encoder as an adjustable view: it can be zeroed, reversed independently
+     * of the motor, and corrects high-speed velocity. Its readings don't affect the motor's own.
+     */
     public SmartEncoder getEncoder(){
         return encoder;
-    }
-
-    public void invalidateCache(){
-        encoder.invalidateCache();
-    }
-
-    public void updateCache() {
-        encoder.updateCache();
-    }
-
-    @Override
-    public void setStrategy(Strategy strategy) {
-        encoder.setStrategy(strategy);
-    }
-
-    @Override
-    public Strategy getStrategy() {
-        return encoder.getStrategy();
     }
 
     /**
@@ -216,7 +214,7 @@ public class SmartMotor extends Device implements DcMotorEx, Caching, WrappedDev
      */
     @Override
     public int getCurrentPosition() {
-        return encoder.getPosition();
+        return positionCache.read();
     }
 
     /**
@@ -413,7 +411,7 @@ public class SmartMotor extends Device implements DcMotorEx, Caching, WrappedDev
      */
     @Override
     public double getVelocity() {
-        return encoder.getVelocity();
+        return velocityCache.read();
     }
 
     /**

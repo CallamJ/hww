@@ -1,42 +1,36 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
 /**
- * A class that converts an analog signal into a potentiometer based absolute encoder.
- * This class allows reading angular positions and adjusting offsets.
+ * Turns an analog input into an absolute angle sensor. Subclasses supply the voltage-to-angle
+ * curve for a particular potentiometer.
+ * <p>
+ * This holds no cache of its own: it reads the analog input's per-loop cached voltage, so build it
+ * from a {@link SmartAnalogInput} you got from {@link Hardware} or a {@link Hub}. Build one per
+ * physical sensor and share it, since the zero offset lives in this object.
  */
-public abstract class SmartPotentiometer extends Device implements Caching {
+public abstract class SmartPotentiometer extends Device {
 	private final SmartAnalogInput input;
-	private final double maxAngle, maxVoltage;
 	private double offsetToZero;
-	private final HardwareCache<Double> rawAngleCache;
 
 	/**
-	 * Constructs a `RevPotentiometer` instance with the given parameters.
-	 *
-	 * @param input      The `AnalogInput` representing the potentiometer's analog sensor.
-	 * @param name       The unique name used for persistent storage of the offset value.
-	 * @param maxAngle   The maximum angle (in degrees) the potentiometer can measure.
-	 * @param maxVoltage The maximum voltage output of the potentiometer at its highest position.
+	 * @param input The analog input the potentiometer is plugged into.
 	 */
-    protected SmartPotentiometer(SmartAnalogInput input, String name, double maxAngle, double maxVoltage) {
-		this(input, name, maxAngle, maxVoltage, 0);
+	protected SmartPotentiometer(SmartAnalogInput input) {
+		this(input, 0);
 	}
 
 	/**
-	 * Constructs a `RevPotentiometer` instance with the given parameters.
-	 *
-	 * @param input      The `AnalogInput` representing the potentiometer's analog sensor.
-	 * @param name       The unique name used for persistent storage of the offset value.
-	 * @param maxAngle   The maximum angle (in degrees) the potentiometer can measure.
-	 * @param maxVoltage The maximum voltage output of the potentiometer at its highest position.
+	 * @param input  The analog input the potentiometer is plugged into.
+	 * @param offset Added to the raw angle, in degrees.
 	 */
-	protected SmartPotentiometer(SmartAnalogInput input, String name, double maxAngle, double maxVoltage, double offset) {
-		super(name);
+	protected SmartPotentiometer(SmartAnalogInput input, double offset) {
+		super(input.getName());
 		this.input = input;
-		this.maxAngle = maxAngle;
-		this.maxVoltage = maxVoltage;
 		this.offsetToZero = offset;
-		this.rawAngleCache = new HardwareCache<>(() -> voltageToAngle(input.getVoltage()));
+	}
+
+	public SmartAnalogInput getInput(){
+		return input;
 	}
 
 	public void setOffset(double offset){
@@ -59,7 +53,7 @@ public abstract class SmartPotentiometer extends Device implements Caching {
 	 * @return The raw angular position in degrees.
 	 */
 	public double getRawAngle() {
-		return rawAngleCache.read();
+		return voltageToAngle(input.getVoltage());
 	}
 
 	/**
@@ -81,52 +75,8 @@ public abstract class SmartPotentiometer extends Device implements Caching {
 		return offsetToZero;
 	}
 
-	/**
-	 * Normalizes an angle to be within the range [0, maxAngle].
-	 * Ensures that negative angles wrap around and large angles are reduced within bounds.
-	 *
-	 * @param angle    The angle to be normalized.
-	 * @param maxAngle The maximum allowable angle before wrapping occurs.
-	 * @return The normalized angle within the range [0, maxAngle). Returns in the units of angle & maxAngle.
-	 */
-	private static double normalizeAngle(double angle, double maxAngle) {
-		angle %= maxAngle;
-
-		if (angle < 0) {
-			angle += maxAngle;
-		}
-
-		return angle == maxAngle ? 0 : angle;
-	}
-
 	public double getVoltage(){
 		return input.getVoltage();
-	}
-
-	/**
-	 *
-	 */
-	@Override
-	public void invalidateCache(){
-		rawAngleCache.invalidateCache();
-	}
-
-	/**
-	 *
-	 */
-	@Override
-	public void updateCache(){
-		rawAngleCache.updateCache();
-	}
-
-	@Override
-	public void setStrategy(Strategy strategy){
-		rawAngleCache.setStrategy(strategy);
-	}
-
-	@Override
-	public Strategy getStrategy(){
-		return rawAngleCache.getStrategy();
 	}
 
 	protected abstract double voltageToAngle(double v);

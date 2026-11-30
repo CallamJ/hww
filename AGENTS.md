@@ -49,17 +49,62 @@
 
 ## Key Non-Obvious Contracts
 
-- `OpModeCore.frameworkTick()` invalidates hardware caches every loop through `hardware.invalidateCaches()`. Hardware wrappers depend on that refresh cycle.
+- `OpModeCore.frameworkTick()` invalidates hardware caches every loop through `hardware.invalidateCaches()`. Hardware wrappers depend on that refresh cycle. Devices create their caches with `Device.cache(...)` (refreshed in creation order, so create a cache before any cache that reads it) and fold in sub-devices with `Device.include(...)`; `Hardware` collects them on registration. Devices don't implement `Caching` and don't expose invalidate/update methods.
+- `SmartMotor` behaves exactly like the SDK `DcMotorEx` (hub counts and motor direction everywhere, cached per loop), so `getCurrentPosition`, `setTargetPosition`, `getVelocity` and `setVelocity` always agree. `SmartMotor.getEncoder()` is the separate adjustable view (software zero, independent direction, overflow correction); don't route `SmartMotor`'s own methods through it again.
+- `utilities/Pose` stores inches and degrees. `Pose.from(Pose2D/Pose3D)`, `toPose2D()`/`toPose3D()` and `Pose.of(units...)` convert faithfully (no yaw offset). `Pose.fromPedro(...)`/`toPedro()` keep Pedro's axes and origin and only convert heading radians/degrees; they assume Pedro's distance unit is inches, which `Constants.createPinpointConfig()` sets, so update them if that changes. The webcam `vision/Detection` adds its 180-degree turn itself. `withOffset`/`plus*` add along the parent axes; `transformBy`/`relativeTo` change frames (offset turns with the pose) using the SDK `YawPitchRollAngles` convention (intrinsic yaw about z, pitch about x, roll about y). The frame maths was checked on the JVM against that convention, including pitch -90 cameras.
 - Framework hooks normally require no `super.on...()` call. `OpModeCore` and `TeleOpCore` perform their own setup before invoking the hooks. `ChipBase` is the current exception. Its existing overrides initialize hardware and the follower in `onInitialize()` and call `follower.update()` in `onTick()`. Subclasses overriding either hook must call the corresponding parent method. Keep new framework setup in the pre-init plumbing where possible.
 - `Hardware` is now per-opmode, not global static state. Do not reintroduce the old `Hardware.init(...)` mental model.
+- `Hardware` hands out devices two ways: by robot-config name (`hardware.getMotor("x")`, throws `DeviceNotFoundException` naming what *is* configured) and by hub port (`hardware.getControlHub().getMotor(2)`, works on unconfigured ports). A port lookup on a configured port returns the same object as the name lookup. That depends on `ConfiguredPorts` re-reading the active robot config XML at init; if the read fails it logs a warning and every port looks unconfigured, so a name and a port can then yield two separate objects for one device. The first request for a device creates it; the external-encoder flag on later `getMotor` requests is ignored. `Hardware` and `Hub` only hand out general device types (motor, servo, CR servo, analog, digital, touch, color sensor). Sensor- or vendor-specific classes such as `GoBildaLEDIndicator` and `RevPotentiometer` wrap one of those with `new` and read through its cache, so they are never registered with `Hardware`. Don't add vendor-specific getters back to `Hardware` or `Hub`.
 - Several opmodes keep subsystem references in static fields and explicitly reset them on init. That is intentional protection against stale state across FTC opmode reruns.
 - `utilities/LiveMatchTuning.java` is the only intended match-facing `@Configurable` surface. Keep it scalar-only; do not add `@Configurable` back to mechanisms, subsystems, autos, or classes with complex object fields unless the Sloth patch-application cost has been reconsidered. `SwervePodRotationTester` exposes a single bench scalar (`ticksPerRadian`), and Chip's `Turret` has an existing annotation.
 
 ## Active Control Surfaces
 
-- `drive/pedroPathing/Constants.java` holds Chip's mecanum and Pinpoint calibration and Foresight tuning. `ChipBase` builds its follower from these constants. The Pedro tuning opmode also uses this calibration.
-- `drive/pedroPathing/SwerveConstants.java` holds HWW's differential pod configuration and swerve calibration. Swerve TeleOp and the swerve diagnostics use its pod factories.
-- `utilities/LiveMatchTuning.java` is the match-facing scalar tuning surface. Autonomous path and plan constants are code-patched.
+- `core/implementations/MainTeleOp.java`
+  Source of truth for the current match control map, teleop task behavior, and how subsystems are actually wired together.
+- `core/implementations/AutoOpBase.java`
+  Source of truth for how autonomous initialization, firing readiness, obelisk acquisition assist, and path-step execution currently work.
+- `drive/pedroPathing/Constants.java`
+  Shared follower and drivetrain tuning that affects both teleop follower-assisted behavior and autonomous.
+- `drive/pedroPathing/SwerveConstants.java`
+  Holds HWW's differential pod configuration and swerve calibration. Swerve TeleOp and the swerve diagnostics use its pod factories.
+- `utilities/LiveMatchTuning.java`
+  Runtime Control Hub tuning for current match-facing scalar values. Autonomous path and plan constants are code-patched rather than exposed as live configurables.
+
+## State Machines And Coordinators
+
+- `components/subsystems/FireControlSystem.java`
+  Firing/aiming coordinator. Key fields: `runLauncher`, `fallbackVelocity`, `allianceColor`, `depotAutoAimEnabled`, `firing`, and static `bearingToDepot`.
+  State enum: `SEEKING`, `READYING`, `READY`.
+  Hidden behavior: it falls back to depot-pose aiming when tags are not visible if configured to do so.
+- `components/subsystems/VolleyFireStorageManager.java`
+  Queue-driven storage/fire coordinator used by current teleop and auto flow.
+  State enum: `RESTING`, `BUMPING`, `PREPARING_TO_FIRE`, `ENGAGING_FEEDER`, `FIRING`, `ENDING_FIRING`.
+  Task enum: `READY_FOR_COLLECTION`, bump tasks, and fire-pattern tasks.
+  Hidden behavior: it owns jam-correction timing and coordinates `Indexer`, `FeedSystem`, `IndexerStorage`, and `FireControlSystem`.
+- `components/subsystems/IndexerStorage.java`
+  Logical model of the three storage slots.
+  Important fields/concepts: slot content, front-slot freshness, front sensor distance gating, and color classification.
+  Hidden behavior: slot identity is tied to the physical indexer position through `Indexer.getNormalizedCurrentIndex()`, so content appears to "move" as the indexer rotates.
+- `core/teleoptasks/tasks/FarFiringTask.java`
+  Teleop automation state machine for driving to base, waiting for storage fill, returning, and draining shots.
+  It depends on `TeleOpTaskContext` suppliers rather than concrete subsystem ownership.
+- `core/implementations/AutoOpBase.java`
+  Autonomous plan runner. `StepSpec`, `TimeoutAction`, `PlanResult`, and `AutoContext` together form a mini state-machine framework for autos.
+
+## Implicit Bridges Between Systems
+
+- `utilities/MatchStateStore.java`
+  Persists alliance, pose, indexer slot content, index targets, turret state, and the latest seen obelisk metadata across opmodes.
+  This is a real bridge between runs, not just debugging support.
+- `utilities/PersistentStorage.java`
+  Backing store for `MatchStateStore`. Data survives opmode switches and app restarts through Android `SharedPreferences`. (It also used to hold `ColorMatchConfig` color tuning; that class is deleted and any saved color keys are no longer read.)
+- `core/teleoptasks/TeleOpTaskContext.java`
+  Bridges `MainTeleOp` to task automation through suppliers for drive, storage, FCS, alliance, and runtime.
+  Tasks may start successfully even when some suppliers later return `null`, so check both the context and the consumer task logic.
+- `components/mechanisms/DriveBase.java`
+  Has two operating modes: follower-backed when `startFollower` is `true`, and simpler mecanum/localizer mode when `false`.
+  That changes which Pedro objects exist and which movement APIs are meaningful.
 
 ## Chip Hardware And Auto Wiring
 
@@ -70,10 +115,19 @@
 
 - `hardware/Hardware.java`
   Per-opmode device registry and cache owner.
+- `hardware/Hub.java`
+  Port-based access to one Control/Expansion Hub. Unconfigured motor ports start as the SDK's unspecified motor type, and unconfigured I2C buses default to `RevColorSensorV3`. I2C drivers it builds itself are closed by `Hardware.close()`, which `OpModeCore.runOpMode` calls in a `finally`.
 - Smart wrappers in `hardware/`
   Often expose both cached state and raw-device access patterns. Read the wrapper before assuming raw FTC device semantics still apply.
 - `hardware/ColorMatchConfig.java`
   Treat as legacy/obsolete unless the task is specifically about maintaining or removing old color-tuning paths.
+- `frontColorSensor`
+  Current storage logic expects distance sensing, not just color sensing.
+- `SmartLimelight3A` and `hardware/limelight/`
+  General Limelight access only. `getResult()` returns a cached `hardware.limelight.LimelightResult` (validity, age, primary tx/ty/ta, MegaTag1/2 `BotPose`) with typed results per pipeline: `Fiducial`, `ColorTarget`, `NeuralDetection`, `Barcode` (all `LimelightTarget`s, also returned together by `getTargets()`), `NeuralClassification`, and Python output. Decode tag IDs and turret aiming maths were removed on purpose; game-specific logic belongs in a separate class that reads `LimelightResult`.
+  Polling starts when `Hardware.getLimelight` creates it. Methods marked "network call" (`switchPipeline`, `fetchStatus`, uploads, snapshots) block on HTTP, so keep them out of the loop; never cache or poll `fetchStatus()` per loop. The per-loop inputs `setRobotYaw` (MegaTag2) and `setPythonInputs` never block: they post from a background thread that `Hardware.close()` stops.
+  Poses (bot pose, per-tag and color-target poses) come back as `utilities.Pose` in inches and degrees; `getRaw()` still gives the SDK objects. Only position and yaw are trusted on Limelight poses until the pitch/roll convention is checked on the robot (the SDK copies Limelight angle arrays into `YawPitchRollAngles` by index).
+  The SDK repeats its last result forever if the Limelight stops answering, so a `LimelightResult` older than its age limit (`DEFAULT_MAX_AGE_MS` = 250, set with `SmartLimelight3A.setMaxResultAgeMs`) reports nothing: `isValid()` false, lists and bot poses empty. Don't remove that gate. `SmartLimelight3A.isNewFrame()` tells whether this loop's frame is new (by the Limelight's frame timestamp).
 
 ## How To Read This Code Effectively
 
