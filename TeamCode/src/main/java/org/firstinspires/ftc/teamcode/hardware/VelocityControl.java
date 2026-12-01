@@ -12,7 +12,7 @@ import java.util.function.LongSupplier;
  * Holds a mechanism at a speed in its own units (RPM, inches per second, ...). Build one from the
  * motor, then just set targets: {@link Hardware} runs it at the end of every loop.
  * <pre>{@code
- * VelocityControl flywheel = hardware.getMotor("shooter").velocityControl()
+ * VelocityControl flywheel = hardware.motor("shooter").velocityControl()
  *         .unitsPerTick(Gearing.encoder(28).rpmPerTick())   // RPM
  *         .controller(VelocityPID.builder().kP(0.0005).kV(0.00042).kS(0.03).build())
  *         .maxAcceleration(3000)                          // RPM per second

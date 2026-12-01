@@ -14,8 +14,8 @@ public class ExampleOpMode extends OpModeCore {
 
     @Override
     protected void onInitialize() {
-        intake = hardware.getMotor("intake");        // by config name
-        claw = hardware.getControlHub().getServo(0); // by hub port, no config needed
+        intake = hardware.motor("intake");       // by config name
+        claw = hardware.controlHub().servo(0);   // by hub port, no config needed
 
         prettyTelem.addData("Intake position", intake::getCurrentPosition);
     }

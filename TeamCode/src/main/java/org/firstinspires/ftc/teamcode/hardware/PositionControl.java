@@ -12,7 +12,7 @@ import java.util.function.LongSupplier;
  * Drives a mechanism to a position in its own units (degrees, inches, ...). Build one from the
  * motor, then just set targets: {@link Hardware} runs it at the end of every loop.
  * <pre>{@code
- * PositionControl turret = hardware.getMotor("turret").positionControl()
+ * PositionControl turret = hardware.motor("turret").positionControl()
  *         .unitsPerTick(Gearing.encoder(288).degreesPerTick())
  *         .controller(PID.builder().kP(0.01).kD(0.0004).kS(0.05).deadband(0.5).build())
  *         .travel(Travel.wrapped(-270, 270))

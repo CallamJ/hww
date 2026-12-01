@@ -10,8 +10,8 @@ import java.util.function.DoubleSupplier;
  * CR servos that turn the same thing, such as two servos on one arm joint, driven as one: the same
  * power goes to every servo, and one control measures the mechanism once.
  * <pre>{@code
- * RevPotentiometer pot = new RevPotentiometer(hardware.getAnalogInput("armPot"));
- * PositionControl arm = hardware.getCRServoGroup("armLeft", "armRight")   // or hub.getCRServoGroup(0, 1)
+ * RevPotentiometer pot = new RevPotentiometer(hardware.analog("armPot"));
+ * PositionControl arm = hardware.crServos("armLeft", "armRight")   // or hub.crServos(0, 1)
  *         .positionControl(pot::getAngle)
  *         .controller(PID.builder().kP(0.02).build())
  *         .tolerance(2)

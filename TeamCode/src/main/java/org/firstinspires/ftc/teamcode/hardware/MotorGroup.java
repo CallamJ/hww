@@ -12,8 +12,8 @@ import java.util.function.DoubleSupplier;
  * Motors that turn the same thing, such as two motors on one lift spool or flywheel shaft, driven
  * as one: the same power goes to every motor, and one control measures the mechanism once.
  * <pre>{@code
- * MotorGroup liftMotors = hardware.getMotorGroup("liftLeft", "liftRight");
- * // or by port: hardware.getExpansionHub().getMotorGroup(0, 1)
+ * MotorGroup liftMotors = hardware.motors("liftLeft", "liftRight");
+ * // or by port: hardware.expansionHub().motors(0, 1)
  * // or from motors you already have, including across hubs: MotorGroup.of(left, right)
  * PositionControl lift = liftMotors.positionControl()
  *         .unitsPerTick(GoBilda.yellowJacket(435).spool(1.5, DistanceUnit.INCH).inchesPerTick())

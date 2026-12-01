@@ -4,6 +4,7 @@ import com.qualcomm.ftccommon.configuration.RobotConfigFile;
 import com.qualcomm.ftccommon.configuration.RobotConfigFileManager;
 import com.qualcomm.robotcore.hardware.configuration.ControllerConfiguration;
 import com.qualcomm.robotcore.hardware.configuration.DeviceConfiguration;
+import com.qualcomm.robotcore.hardware.configuration.EthernetOverUsbConfiguration;
 import com.qualcomm.robotcore.hardware.configuration.LynxConstants;
 import com.qualcomm.robotcore.hardware.configuration.LynxI2cDeviceConfiguration;
 import com.qualcomm.robotcore.hardware.configuration.LynxModuleConfiguration;
@@ -19,7 +20,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Which device names the active robot configuration puts on each hub port.
+ * Which device names the active robot configuration puts on each hub port, and which configured
+ * Limelight is at each address.
  * <p>
  * The SDK builds the {@code HardwareMap} from this same configuration file but doesn't expose the
  * port each name was assigned to, so it is re-read here. If the file can't be read, every port
@@ -45,17 +47,27 @@ final class ConfiguredPorts {
     }
 
     private final Map<String, List<String>> names;
+    private final Map<String, String> limelights;
 
-    private ConfiguredPorts(Map<String, List<String>> names) {
+    private ConfiguredPorts(Map<String, List<String>> names, Map<String, String> limelights) {
         this.names = names;
+        this.limelights = limelights;
     }
 
     static ConfiguredPorts load() {
         Map<String, List<String>> names = new HashMap<>();
+        Map<String, String> limelights = new HashMap<>();
         try {
             RobotConfigFile file = new RobotConfigFileManager().getActiveConfig();
             List<ControllerConfiguration> controllers = new ReadXMLFileHandler().parse(file.getXml());
             for (ControllerConfiguration<?> controller : controllers) {
+                if (controller instanceof EthernetOverUsbConfiguration) {
+                    EthernetOverUsbConfiguration ethernet = (EthernetOverUsbConfiguration) controller;
+                    if (ethernet.isEnabled() && ethernet.getIpAddress() != null) {
+                        limelights.put(ethernet.getIpAddress().getHostAddress(), ethernet.getName());
+                    }
+                    continue;
+                }
                 if (!(controller instanceof LynxUsbDeviceConfiguration)) {
                     continue;
                 }
@@ -76,8 +88,9 @@ final class ConfiguredPorts {
         } catch (Exception e) {
             RobotLog.ww(TAG, e, "Could not read the active robot configuration; hub port lookups will treat every port as unconfigured");
             names.clear();
+            limelights.clear();
         }
-        return new ConfiguredPorts(names);
+        return new ConfiguredPorts(names, limelights);
     }
 
     /**
@@ -87,6 +100,11 @@ final class ConfiguredPorts {
     List<String> namesAt(String hubName, Kind kind, int port) {
         List<String> found = names.get(key(hubName, kind, port));
         return found == null ? Collections.<String>emptyList() : found;
+    }
+
+    /** @return the configured name of the Limelight at {@code address}, or null if none is configured there. */
+    String limelightAt(String address) {
+        return limelights.get(address);
     }
 
     private static void addPorts(Map<String, List<String>> names, String hubName, Kind kind, List<DeviceConfiguration> devices) {

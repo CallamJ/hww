@@ -7,18 +7,28 @@ import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import org.firstinspires.ftc.teamcode.hardware.limelight.LimelightResult;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /**
  * A Limelight 3A. Polling starts as soon as you get it from {@link Hardware}; results are cached
  * once per loop.
+ * <p>
+ * Getting one never waits for the camera. Until it answers (still booting, unplugged, or not found
+ * yet over USB) it reports no results and {@link #isConnected()} is false, and it starts working
+ * when the camera does; {@link #switchPipeline} is applied then too. Use {@link #waitUntilConnected}
+ * where you'd rather wait, e.g. in a test opmode.
  * <p>
  * The per-loop inputs, {@link #setRobotYaw(double)} and {@link #setPythonInputs(double...)}, never
  * block: a background thread sends the latest values. Other methods that talk to the Limelight
@@ -29,9 +39,18 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     private static final String PYTHON = "python inputs";
     private static final int MAX_PYTHON_INPUTS = 32;
 
-    private final Limelight3A limelight;
+    private final Object lock = new Object();
+    /** Null until a Limelight found over USB appears; see {@link #SmartLimelight3A(String, Supplier)}. */
+    private volatile Limelight3A limelight;
     private final HardwareCache<LimelightResult> resultCache;
     private final BackgroundSender sender;
+    private Thread finder;
+    private Thread pipelineKeeper;
+    private volatile int requestedPipeline = -1;
+    private boolean closed;
+    private boolean polling = true;
+    private int pollRateHz;
+    private LLResult noResult;
     private LimelightResult lastResult;
     private double maxResultAgeMs = LimelightResult.DEFAULT_MAX_AGE_MS;
     private double previousFrameTimestamp = Double.NaN;
@@ -39,15 +58,87 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
 
     SmartLimelight3A(String name, Limelight3A limelight) {
         super(name);
-        this.limelight = limelight;
         this.resultCache = cache(this::readResult);
         this.sender = new BackgroundSender(name);
-        limelight.start();
+        connect(limelight);
     }
 
+    /**
+     * A Limelight that isn't there yet: {@code find} is tried on a background thread until it
+     * returns one, which is then used as if it had been passed in from the start.
+     */
+    SmartLimelight3A(String name, Supplier<Limelight3A> find) {
+        super(name);
+        this.resultCache = cache(this::readResult);
+        this.sender = new BackgroundSender(name);
+        finder = new Thread(() -> {
+            while (true) {
+                synchronized (lock) {
+                    if (closed) {
+                        return;
+                    }
+                }
+                Limelight3A found = find.get();
+                if (found != null) {
+                    connect(found);
+                    return;
+                }
+                try {
+                    Thread.sleep(FIND_INTERVAL_MS);
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+        }, name + " finder");
+        finder.setDaemon(true);
+        finder.start();
+    }
+
+    private static final long FIND_INTERVAL_MS = 250;
+
+    /** Starts using {@code found}, with the polling settings asked for so far. */
+    private void connect(Limelight3A found) {
+        synchronized (lock) {
+            if (closed) {
+                return;
+            }
+            if (pollRateHz != 0) {
+                found.setPollRateHz(pollRateHz);
+            }
+            if (polling) {
+                found.start();
+            }
+            limelight = found;
+        }
+    }
+
+    /** @return the SDK device, or null if this Limelight hasn't been found over USB yet. */
     @Override
     public Limelight3A getRaw() {
         return limelight;
+    }
+
+    /**
+     * Blocks until results are arriving, for up to {@code timeout}. Pressing stop while this waits
+     * ends the opmode normally: it throws {@link CancellationException}, which the SDK treats as a stop.
+     *
+     * @return whether the Limelight is answering.
+     */
+    public boolean waitUntilConnected(long timeout, TimeUnit unit) {
+        long deadline = System.nanoTime() + unit.toNanos(timeout);
+        while (!isConnected()) {
+            if (System.nanoTime() - deadline >= 0) {
+                return false;
+            }
+            try {
+                Thread.sleep(20);
+            } catch (InterruptedException e) {
+                // The SDK interrupts the opmode thread when stop is pressed.
+                Thread.currentThread().interrupt();
+                throw new CancellationException("Stopped while waiting for " + getName());
+            }
+        }
+        return true;
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -56,41 +147,65 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
 
     /** Resumes polling after {@link #pause()} or {@link #stop()}. Polling starts on its own otherwise. */
     public void start() {
-        limelight.start();
+        synchronized (lock) {
+            polling = true;
+            if (limelight != null) {
+                limelight.start();
+            }
+        }
     }
 
     /** Pauses polling; {@link #start()} resumes it. */
     public void pause() {
-        limelight.pause();
+        synchronized (lock) {
+            polling = false;
+            if (limelight != null) {
+                limelight.pause();
+            }
+        }
     }
 
     public void stop() {
-        limelight.stop();
+        synchronized (lock) {
+            polling = false;
+            if (limelight != null) {
+                limelight.stop();
+            }
+        }
     }
 
     public boolean isRunning() {
-        return limelight.isRunning();
+        Limelight3A current = limelight;
+        return current != null && current.isRunning();
     }
 
     /** @return whether a result arrived in the last 250 ms. */
     public boolean isConnected() {
-        return limelight.isConnected();
+        Limelight3A current = limelight;
+        return current != null && current.isConnected();
     }
 
-    /** @return milliseconds since the SDK last received a result. */
+    /** @return milliseconds since the SDK last received a result, or {@code Long.MAX_VALUE} if not found yet. */
     public long getTimeSinceLastResultMs() {
-        return limelight.getTimeSinceLastUpdate();
+        Limelight3A current = limelight;
+        return current == null ? Long.MAX_VALUE : current.getTimeSinceLastUpdate();
     }
 
     /** Sets how often results are polled, clamped to 1-250 Hz (default 100). Restarts polling if it's running. */
     public void setPollRateHz(int rateHz) {
-        if (limelight.isRunning()) {
-            // The SDK only applies a new rate when polling starts from scratch.
-            limelight.stop();
-            limelight.setPollRateHz(rateHz);
-            limelight.start();
-        } else {
-            limelight.setPollRateHz(rateHz);
+        synchronized (lock) {
+            pollRateHz = rateHz;
+            if (limelight == null) {
+                return;
+            }
+            if (limelight.isRunning()) {
+                // The SDK only applies a new rate when polling starts from scratch.
+                limelight.stop();
+                limelight.setPollRateHz(rateHz);
+                limelight.start();
+            } else {
+                limelight.setPollRateHz(rateHz);
+            }
         }
     }
 
@@ -130,7 +245,8 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     }
 
     private LimelightResult readResult() {
-        LLResult raw = limelight.getLatestResult();
+        Limelight3A current = limelight;
+        LLResult raw = current != null ? current.getLatestResult() : noResult();
         if (lastResult == null || lastResult.getRaw() != raw) {
             lastResult = new LimelightResult(raw, maxResultAgeMs);
         }
@@ -152,7 +268,10 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
      * @param yawDegrees robot heading in degrees, in the same field frame as the Limelight's field map.
      */
     public void setRobotYaw(double yawDegrees) {
-        sender.submit(YAW, () -> limelight.updateRobotOrientation(yawDegrees));
+        sender.submit(YAW, () -> {
+            Limelight3A current = limelight;
+            return current != null && current.updateRobotOrientation(yawDegrees);
+        });
     }
 
     /** Sends {@code robotPose}'s yaw; see {@link #setRobotYaw(double)}. */
@@ -175,7 +294,10 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
             throw new IllegalArgumentException("Python inputs must have 1-" + MAX_PYTHON_INPUTS + " values");
         }
         double[] copy = inputs.clone();
-        sender.submit(PYTHON, () -> limelight.updatePythonInputs(copy));
+        sender.submit(PYTHON, () -> {
+            Limelight3A current = limelight;
+            return current != null && current.updatePythonInputs(copy);
+        });
     }
 
     /** @return milliseconds since Python inputs were last delivered, or {@code Long.MAX_VALUE} if never. */
@@ -187,14 +309,68 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     // Pipelines
     // ---------------------------------------------------------------------------------------------
 
-    /** Switches pipelines. <b>Network call.</b> @return whether the Limelight accepted it. */
-    public boolean switchPipeline(int index) {
-        return limelight.pipelineSwitch(index);
+    /**
+     * Runs pipeline {@code index} (0-9). Never blocks: a background thread sends the switch whenever
+     * the Limelight is answering with a different pipeline, and sends it again if the switch doesn't
+     * show up in its results. So it can be called in init before the Limelight has booted, and the
+     * pipeline comes back if the Limelight reboots. {@code getResult().getPipelineIndex()} shows when
+     * it's active.
+     */
+    public void switchPipeline(int index) {
+        if (index < 0 || index > MAX_PIPELINE) {
+            throw new IllegalArgumentException("Limelight pipelines are 0-" + MAX_PIPELINE + ", not " + index);
+        }
+        requestedPipeline = index;
+        synchronized (lock) {
+            if (pipelineKeeper == null && !closed) {
+                pipelineKeeper = new Thread(this::keepPipeline, getName() + " pipeline");
+                pipelineKeeper.setDaemon(true);
+                pipelineKeeper.start();
+            }
+        }
+    }
+
+    /** @return the pipeline last passed to {@link #switchPipeline}, or -1 if none. */
+    public int getRequestedPipeline() {
+        return requestedPipeline;
+    }
+
+    private static final int MAX_PIPELINE = 9;
+    private static final long PIPELINE_CHECK_MS = 100;
+    private static final long PIPELINE_RESEND_MS = 500;
+
+    private void keepPipeline() {
+        int lastSent = -1;
+        long lastSentMs = 0;
+        while (true) {
+            synchronized (lock) {
+                if (closed) {
+                    return;
+                }
+            }
+            int wanted = requestedPipeline;
+            Limelight3A current = limelight;
+            if (current != null && current.isConnected() && current.getLatestResult().getPipelineIndex() != wanted) {
+                long now = System.currentTimeMillis();
+                // A switch takes a few frames to show up in results, so don't resend the same one at once.
+                if (wanted != lastSent || now - lastSentMs >= PIPELINE_RESEND_MS) {
+                    current.pipelineSwitch(wanted);
+                    lastSent = wanted;
+                    lastSentMs = now;
+                }
+            }
+            try {
+                Thread.sleep(PIPELINE_CHECK_MS);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
     }
 
     /** Reloads the current pipeline. <b>Network call.</b> @return whether the Limelight accepted it. */
     public boolean reloadPipeline() {
-        return limelight.reloadPipeline();
+        Limelight3A current = limelight;
+        return current != null && current.reloadPipeline();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -203,17 +379,20 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
 
     /** Saves the current camera image on the Limelight. <b>Network call.</b> */
     public boolean captureSnapshot(String snapshotName) {
-        return limelight.captureSnapshot(snapshotName);
+        Limelight3A current = limelight;
+        return current != null && current.captureSnapshot(snapshotName);
     }
 
     /** <b>Network call.</b> */
     public boolean deleteSnapshot(String snapshotName) {
-        return limelight.deleteSnapshot(snapshotName);
+        Limelight3A current = limelight;
+        return current != null && current.deleteSnapshot(snapshotName);
     }
 
     /** <b>Network call.</b> */
     public boolean deleteAllSnapshots() {
-        return limelight.deleteSnapshots();
+        Limelight3A current = limelight;
+        return current != null && current.deleteSnapshots();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -222,32 +401,38 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
 
     /** Uploads a pipeline exported from the Limelight web UI, as JSON. <b>Network call.</b> */
     public boolean uploadPipeline(String pipelineJson) {
-        return limelight.uploadPipeline(pipelineJson, null);
+        Limelight3A current = limelight;
+        return current != null && current.uploadPipeline(pipelineJson, null);
     }
 
     /** Uploads a pipeline into slot {@code index}. <b>Network call.</b> */
     public boolean uploadPipeline(String pipelineJson, int index) {
-        return limelight.uploadPipeline(pipelineJson, index);
+        Limelight3A current = limelight;
+        return current != null && current.uploadPipeline(pipelineJson, index);
     }
 
     /** Uploads an AprilTag field map. Returns false without sending if the map is invalid. <b>Network call.</b> */
     public boolean uploadFieldMap(LLFieldMap fieldMap) {
-        return limelight.uploadFieldmap(fieldMap, null);
+        Limelight3A current = limelight;
+        return current != null && current.uploadFieldmap(fieldMap, null);
     }
 
     /** Uploads an AprilTag field map into slot {@code index}. <b>Network call.</b> */
     public boolean uploadFieldMap(LLFieldMap fieldMap, int index) {
-        return limelight.uploadFieldmap(fieldMap, index);
+        Limelight3A current = limelight;
+        return current != null && current.uploadFieldmap(fieldMap, index);
     }
 
     /** Uploads SnapScript Python code. <b>Network call.</b> */
     public boolean uploadPython(String pythonCode) {
-        return limelight.uploadPython(pythonCode, null);
+        Limelight3A current = limelight;
+        return current != null && current.uploadPython(pythonCode, null);
     }
 
     /** Uploads SnapScript Python code into slot {@code index}. <b>Network call.</b> */
     public boolean uploadPython(String pythonCode, int index) {
-        return limelight.uploadPython(pythonCode, index);
+        Limelight3A current = limelight;
+        return current != null && current.uploadPython(pythonCode, index);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -257,7 +442,8 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
 
     /** Fetches fps, CPU, temperature, and the active pipeline. <b>Network call.</b> */
     public LLStatus fetchStatus() {
-        return limelight.getStatus();
+        Limelight3A current = limelight;
+        return current != null ? current.getStatus() : new LLStatus();
     }
 
     public enum CalibrationSource {
@@ -273,15 +459,19 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
 
     /** Fetches camera calibration (resolution, intrinsics, distortion, reprojection error). <b>Network call.</b> */
     public LLResultTypes.CalibrationResult fetchCalibration(CalibrationSource source) {
+        Limelight3A current = limelight;
+        if (current == null) {
+            return new LLResultTypes.CalibrationResult();
+        }
         switch (source) {
             case DEFAULT:
-                return limelight.getCalDefault();
+                return current.getCalDefault();
             case FILE:
-                return limelight.getCalFile();
+                return current.getCalFile();
             case EEPROM:
-                return limelight.getCalEEPROM();
+                return current.getCalEEPROM();
             case LATEST:
-                return limelight.getCalLatest();
+                return current.getCalLatest();
             default:
                 throw new IllegalArgumentException("Unknown calibration source " + source);
         }
@@ -291,9 +481,43 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     // Lifecycle
     // ---------------------------------------------------------------------------------------------
 
-    /** Stops the background sender. {@link Hardware} calls this when the opmode ends. */
+    /**
+     * Stops the background sender and the USB search, and means a Limelight found from now on is
+     * never used. {@link Hardware} calls this when the opmode ends.
+     */
     void stopBackgroundWork() {
         sender.stop();
+        synchronized (lock) {
+            closed = true;
+        }
+        if (finder != null) {
+            finder.interrupt();
+        }
+        if (pipelineKeeper != null) {
+            pipelineKeeper.interrupt();
+        }
+    }
+
+    /** The SDK's own placeholder for "no result yet", which it only builds internally. */
+    private LLResult noResult() {
+        if (noResult == null) {
+            noResult = NoResult.create();
+        }
+        return noResult;
+    }
+
+    private static final class NoResult extends LLResult {
+        private NoResult() throws JSONException {
+            super(new JSONObject());
+        }
+
+        static LLResult create() {
+            try {
+                return new NoResult();
+            } catch (JSONException e) {
+                throw new IllegalStateException("Couldn't build an empty Limelight result", e);
+            }
+        }
     }
 
     /**

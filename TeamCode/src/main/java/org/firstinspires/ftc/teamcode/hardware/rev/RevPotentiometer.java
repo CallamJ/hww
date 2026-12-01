@@ -5,7 +5,7 @@ import org.firstinspires.ftc.teamcode.hardware.SmartPotentiometer;
 
 /**
  * The REV Robotics Potentiometer, read through an analog port:
- * {@code new RevPotentiometer(hardware.getControlHub().getAnalogInput(1), offset)}.
+ * {@code new RevPotentiometer(hardware.controlHub().analog(1), offset)}.
  */
 public class RevPotentiometer extends SmartPotentiometer {
 

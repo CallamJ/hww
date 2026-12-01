@@ -45,7 +45,7 @@ import java.util.Objects;
  *   <li>Color sensors default to {@link RevColorSensorV3}; pass another sensor class if needed.</li>
  * </ul>
  * Asking for the same port twice returns the same object; parameters on later calls are ignored.
- * Sensor-specific classes wrap these, e.g. {@code new RevPotentiometer(hub.getAnalogInput(1))}.
+ * Sensor-specific classes wrap these, e.g. {@code new RevPotentiometer(hub.analog(1))}.
  */
 public final class Hub {
     private final Hardware hardware;
@@ -78,14 +78,14 @@ public final class Hub {
         return module;
     }
 
-    public SmartMotor getMotor(int port) {
-        return getMotor(port, false);
+    public SmartMotor motor(int port) {
+        return motor(port, false);
     }
 
-    public SmartMotor getMotor(int port, boolean hasExternalEncoder) {
+    public SmartMotor motor(int port, boolean hasExternalEncoder) {
         String configured = configuredName(Kind.MOTOR, port);
         if (configured != null) {
-            return hardware.getMotor(configured, hasExternalEncoder);
+            return hardware.motor(configured, hasExternalEncoder);
         }
         return hardware.obtain(SmartMotor.class, new Port(Kind.MOTOR, port), () -> new SmartMotor(
                 new DcMotorImplEx(controller(DcMotorController.class), port,
@@ -98,28 +98,28 @@ public final class Hub {
      * The motors on these ports as one {@link MotorGroup}, measured by the first port's encoder
      * unless {@link MotorGroup#averaged()}. For a group across two hubs, use {@link MotorGroup#of}.
      */
-    public MotorGroup getMotorGroup(int firstPort, int... otherPorts) {
+    public MotorGroup motors(int firstPort, int... otherPorts) {
         SmartMotor[] others = new SmartMotor[otherPorts.length];
         for (int i = 0; i < otherPorts.length; i++) {
-            others[i] = getMotor(otherPorts[i]);
+            others[i] = motor(otherPorts[i]);
         }
-        return MotorGroup.of(getMotor(firstPort), others);
+        return MotorGroup.of(motor(firstPort), others);
     }
 
-    public SmartServo getServo(int port) {
+    public SmartServo servo(int port) {
         String configured = configuredName(Kind.SERVO, port);
         if (configured != null) {
-            return hardware.getServo(configured);
+            return hardware.servo(configured);
         }
         return hardware.obtain(SmartServo.class, new Port(Kind.SERVO, port), () -> new SmartServo(
                 new ServoImplEx(controller(ServoControllerEx.class), port, ServoConfigurationType.getStandardServoType()),
                 label(Kind.SERVO, port)));
     }
 
-    public SmartCRServo getCRServo(int port) {
+    public SmartCRServo crServo(int port) {
         String configured = configuredName(Kind.SERVO, port);
         if (configured != null) {
-            return hardware.getCRServo(configured);
+            return hardware.crServo(configured);
         }
         return hardware.obtain(SmartCRServo.class, new Port(Kind.SERVO, port), () -> new SmartCRServo(
                 new CRServoImplEx(controller(ServoControllerEx.class), port, DcMotorSimple.Direction.FORWARD,
@@ -129,28 +129,28 @@ public final class Hub {
     }
 
     /** The CR servos on these ports as one {@link CRServoGroup}. For a group across two hubs, use {@link CRServoGroup#of}. */
-    public CRServoGroup getCRServoGroup(int firstPort, int... otherPorts) {
+    public CRServoGroup crServos(int firstPort, int... otherPorts) {
         SmartCRServo[] others = new SmartCRServo[otherPorts.length];
         for (int i = 0; i < otherPorts.length; i++) {
-            others[i] = getCRServo(otherPorts[i]);
+            others[i] = crServo(otherPorts[i]);
         }
-        return CRServoGroup.of(getCRServo(firstPort), others);
+        return CRServoGroup.of(crServo(firstPort), others);
     }
 
-    public SmartAnalogInput getAnalogInput(int port) {
+    public SmartAnalogInput analog(int port) {
         String configured = configuredName(Kind.ANALOG, port);
         if (configured != null) {
-            return hardware.getAnalogInput(configured);
+            return hardware.analog(configured);
         }
         return hardware.obtain(SmartAnalogInput.class, new Port(Kind.ANALOG, port), () -> new SmartAnalogInput(
                 new AnalogInput(controller(AnalogInputController.class), port),
                 label(Kind.ANALOG, port)));
     }
 
-    public SmartDigitalChannel getDigitalChannel(int port) {
+    public SmartDigitalChannel digital(int port) {
         String configured = configuredName(Kind.DIGITAL, port);
         if (configured != null) {
-            return hardware.getDigitalChannel(configured);
+            return hardware.digital(configured);
         }
         return hardware.obtain(SmartDigitalChannel.class, new Port(Kind.DIGITAL, port), () -> new SmartDigitalChannel(
                 new DigitalChannelImpl(controller(DigitalChannelController.class), port),
@@ -161,10 +161,10 @@ public final class Hub {
      * REV touch sensors are read on the second pin of their connector, so a sensor plugged into
      * the 0-1 connector is port 1, the same as the robot configuration screen.
      */
-    public SmartTouchSensor getTouchSensor(int port) {
+    public SmartTouchSensor touchSensor(int port) {
         String configured = configuredName(Kind.DIGITAL, port);
         if (configured != null) {
-            return hardware.getTouchSensor(configured);
+            return hardware.touchSensor(configured);
         }
         return hardware.obtain(SmartTouchSensor.class, new Port(Kind.DIGITAL, port), () -> {
             RevTouchSensor sensor = new RevTouchSensor(controller(DigitalChannelController.class), port);
@@ -177,23 +177,23 @@ public final class Hub {
     /**
      * @return the color sensor configured on this I2C bus, or a {@link RevColorSensorV3} if none is.
      */
-    public SmartColorSensor getColorSensor(int bus) {
-        return getColorSensor(bus, NormalizedColorSensor.class, RevColorSensorV3.class);
+    public SmartColorSensor colorSensor(int bus) {
+        return colorSensor(bus, NormalizedColorSensor.class, RevColorSensorV3.class);
     }
 
     /**
      * @param sensorType the driver to create if nothing is configured on this bus, e.g. {@code RevColorSensorV3.class}.
      *                   If a sensor is configured there, it must be this type.
      */
-    public SmartColorSensor getColorSensor(int bus, Class<? extends NormalizedColorSensor> sensorType) {
-        return getColorSensor(bus, sensorType, sensorType);
+    public SmartColorSensor colorSensor(int bus, Class<? extends NormalizedColorSensor> sensorType) {
+        return colorSensor(bus, sensorType, sensorType);
     }
 
-    private SmartColorSensor getColorSensor(int bus, Class<? extends NormalizedColorSensor> requiredType,
+    private SmartColorSensor colorSensor(int bus, Class<? extends NormalizedColorSensor> requiredType,
                                             Class<? extends NormalizedColorSensor> typeToCreate) {
         String configured = configuredColorSensor(bus);
         if (configured != null) {
-            SmartColorSensor sensor = hardware.getColorSensor(configured);
+            SmartColorSensor sensor = hardware.colorSensor(configured);
             if (!requiredType.isInstance(sensor.getRaw())) {
                 throw new IllegalArgumentException(String.format(
                         "%s I2C bus %d has \"%s\" configured as a %s, not a %s.",
@@ -228,7 +228,7 @@ public final class Hub {
         }
         if (colorSensors.size() > 1) {
             throw new IllegalStateException(String.format(
-                    "%s I2C bus %d has several color sensors configured %s; use hardware.getColorSensor(name) instead.",
+                    "%s I2C bus %d has several color sensors configured %s; use hardware.colorSensor(name) instead.",
                     name, bus, colorSensors));
         }
         return colorSensors.isEmpty() ? null : colorSensors.get(0);
