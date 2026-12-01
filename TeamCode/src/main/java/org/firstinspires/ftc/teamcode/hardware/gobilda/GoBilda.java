@@ -1,10 +1,18 @@
 package org.firstinspires.ftc.teamcode.hardware.gobilda;
 
+import android.annotation.SuppressLint;
+import androidx.annotation.IntDef;
 import org.firstinspires.ftc.teamcode.hardware.Gearing;
+import org.firstinspires.ftc.teamcode.hardware.SmartServo;
+
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 
 /**
- * goBILDA parts, as {@link Gearing} starting points:
+ * goBILDA parts. Methods that take a hardware handle build a device on it; the others are
+ * {@link Gearing} starting points:
  * <pre>{@code
+ * GoBildaLEDIndicator led = GoBilda.ledIndicator(hub.servo(5));
  * .unitsPerTick(GoBilda.yellowJacket(312).stage(20, 60).degreesPerTick())
  * }</pre>
  * Ratios are computed from goBILDA's published planetary stage formulas, built from stages of
@@ -22,15 +30,30 @@ public final class GoBilda {
     }
 
     /**
+     * The speeds Yellow Jacket motors come in, so Android Studio and lint flag any other number.
+     * A constant of your own needs it too: {@code @GoBilda.YellowJacketRpm static final int ARM_RPM = 312;}
+     */
+    @Retention(RetentionPolicy.SOURCE)
+    @IntDef({6000, 1620, 1150, 435, 312, 223, 117, 84, 60, 43, 30})
+    public @interface YellowJacketRpm {
+    }
+
+    /** The RGB indicator light on {@code servo}'s port. Make one instance per light and reuse it. */
+    public static GoBildaLEDIndicator ledIndicator(SmartServo servo) {
+        return new GoBildaLEDIndicator(servo);
+    }
+
+    /**
      * A Yellow Jacket motor (5202, 5203 or 5204 series) by its rated speed, measured at the gearbox
      * output: 6000, 1620, 1150, 435, 312, 223, 117, 84, 60, 43 or 30 RPM.
      */
-    public static Gearing yellowJacket(int rpm) {
+    public static Gearing yellowJacket(@YellowJacketRpm int rpm) {
         return Gearing.encoder(YELLOW_JACKET_TICKS_PER_MOTOR_REV).gearbox(yellowJacketRatio(rpm));
     }
 
     /** @return the exact gearbox ratio of the Yellow Jacket rated at {@code rpm}, e.g. 19.2032 for 312. */
-    public static double yellowJacketRatio(int rpm) {
+    @SuppressLint("SwitchIntDef") // the cases are the speeds themselves; there are no named constants
+    public static double yellowJacketRatio(@YellowJacketRpm int rpm) {
         switch (rpm) {
             case 6000: return 1;
             case 1620: return SMALL_STAGE;

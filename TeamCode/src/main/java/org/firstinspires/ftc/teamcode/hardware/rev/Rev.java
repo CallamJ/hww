@@ -1,10 +1,18 @@
 package org.firstinspires.ftc.teamcode.hardware.rev;
 
+import android.annotation.SuppressLint;
+import androidx.annotation.IntDef;
 import org.firstinspires.ftc.teamcode.hardware.Gearing;
+import org.firstinspires.ftc.teamcode.hardware.SmartAnalogInput;
+
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 
 /**
- * REV Robotics parts, as {@link Gearing} starting points:
+ * REV Robotics parts. Methods that take a hardware handle build a device on it; the others are
+ * {@link Gearing} starting points:
  * <pre>{@code
+ * RevPotentiometer pot = Rev.potentiometer(hub.analog(1));
  * .unitsPerTick(Rev.hdHex(4, 3).stage(15, 45).degreesPerTick())   // HD Hex with "4:1" and "3:1" cartridges
  * .unitsPerTick(Rev.throughBore().degreesPerTick())               // Through Bore on the output shaft
  * }</pre>
@@ -23,10 +31,29 @@ public final class Rev {
     }
 
     /**
+     * The nominal ratios printed on UltraPlanetary cartridges, so Android Studio and lint flag any
+     * other number. A constant of your own needs it too.
+     */
+    @Retention(RetentionPolicy.SOURCE)
+    @IntDef({3, 4, 5})
+    public @interface UltraPlanetaryCartridge {
+    }
+
+    /** The REV Potentiometer on {@code input}'s port. Make one per sensor and keep it, since it holds the zero offset. */
+    public static RevPotentiometer potentiometer(SmartAnalogInput input) {
+        return new RevPotentiometer(input);
+    }
+
+    /** @param offset added to the angle, in degrees: the calibration that makes the mechanism's zero read 0. */
+    public static RevPotentiometer potentiometer(SmartAnalogInput input, double offset) {
+        return new RevPotentiometer(input, offset);
+    }
+
+    /**
      * An HD Hex motor with UltraPlanetary cartridges, listed by the nominal ratio on each
      * (3, 4 or 5), in any order. With none, the bare motor.
      */
-    public static Gearing hdHex(int... ultraPlanetaryCartridges) {
+    public static Gearing hdHex(@UltraPlanetaryCartridge int... ultraPlanetaryCartridges) {
         Gearing gearing = Gearing.encoder(HD_HEX_TICKS_PER_MOTOR_REV);
         for (int cartridge : ultraPlanetaryCartridges) {
             gearing = gearing.gearbox(ultraPlanetaryRatio(cartridge));
@@ -35,7 +62,8 @@ public final class Rev {
     }
 
     /** @return the actual ratio of the UltraPlanetary cartridge labelled {@code nominal}:1. */
-    public static double ultraPlanetaryRatio(int nominal) {
+    @SuppressLint("SwitchIntDef") // the cases are the ratios themselves; there are no named constants
+    public static double ultraPlanetaryRatio(@UltraPlanetaryCartridge int nominal) {
         switch (nominal) {
             case 3: return 84.0 / 29;
             case 4: return 76.0 / 21;

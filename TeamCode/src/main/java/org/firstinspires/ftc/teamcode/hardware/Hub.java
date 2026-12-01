@@ -45,7 +45,7 @@ import java.util.Objects;
  *   <li>Color sensors default to {@link RevColorSensorV3}; pass another sensor class if needed.</li>
  * </ul>
  * Asking for the same port twice returns the same object; parameters on later calls are ignored.
- * Sensor-specific classes wrap these, e.g. {@code new RevPotentiometer(hub.analog(1))}.
+ * Sensor-specific wrappers are built on these, e.g. {@code Rev.potentiometer(hub.analog(1))}.
  */
 public final class Hub {
     private final Hardware hardware;

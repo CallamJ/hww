@@ -43,7 +43,8 @@ public final class Gearing {
      * Starts from the encoder: how many ticks it counts per revolution of the shaft it measures.
      * Encoders on FTC motors (goBILDA Yellow Jacket, REV HD Hex) count 28 per revolution of the
      * motor itself, before any gearbox; a REV Through Bore counts 8192; a REV Core Hex counts 288
-     * at its output.
+     * at its output. A sensor that reports degrees, such as {@code AnalogEncoder.getTotalAngle()},
+     * counts 360.
      */
     public static Gearing encoder(double ticksPerRevolution) {
         requirePositive(ticksPerRevolution, "ticksPerRevolution");

@@ -44,8 +44,8 @@ import java.util.function.Supplier;
  * later {@code motor(...)} calls is ignored.
  * <p>
  * This class only hands out general device types. Sensor- or vendor-specific classes wrap one of
- * them, e.g. {@code new GoBildaLEDIndicator(hardware.servo("led"))} or
- * {@code new RevPotentiometer(hub.analog(1))}. Wrappers read through the general
+ * them, e.g. {@code GoBilda.ledIndicator(hardware.servo("led"))} or
+ * {@code Rev.potentiometer(hub.analog(1))}. Wrappers read through the general
  * device's cache, so they need no registration here.
  */
 public class Hardware {

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.hardware.gobilda;
 import org.firstinspires.ftc.teamcode.hardware.Device;
 import org.firstinspires.ftc.teamcode.hardware.SmartServo;
 
+/** goBILDA's RGB indicator light, driven through a servo port. Get one from {@link GoBilda#ledIndicator}. */
 public class GoBildaLEDIndicator extends Device {
     public enum IndicatorColor {
         OFF(OFF_POSITION),
@@ -49,7 +50,7 @@ public class GoBildaLEDIndicator extends Device {
 
     private final SmartServo servo;
 
-    public GoBildaLEDIndicator(SmartServo servo) {
+    GoBildaLEDIndicator(SmartServo servo) {
         super(servo.getName());
         this.servo = servo;
     }
