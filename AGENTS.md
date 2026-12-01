@@ -11,7 +11,7 @@
 
 - Optimize first for helping Callam move the robot code forward safely and quickly.
 - Prefer understanding the active opmode and its live wiring over making assumptions from class names alone.
-- Start with `AimingTeleOp`, `SimpleTeleOp`, and the selected autonomous opmode for the team's Chip robot. Start with `SwerveTeleOp` for HWW's differential swerve.
+- Start with `SwerveTeleOp` for HWW's differential swerve.
 - Make small, behavior-aware edits unless a larger refactor is explicitly requested.
 - Do not remove or "simplify" state bridges until you confirm what cross-opmode behavior they preserve.
 
@@ -22,7 +22,7 @@
 - `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`
   Real opmodes. This is where current robot behavior is easiest to understand.
 - `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/components/`
-  Chip's pose-based `AimController` and its yaw `Turret` mechanism.
+  Actuator and axis components (`ActuatorComponent`, `AxisComponent` and the motor position/velocity variants).
 - `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/hardware/`
   Smart FTC hardware wrappers, cache management, and sensor configuration. Includes `hardware/controllers/` (PID family: `Turret`, `DirectionalPID`, `VelocityPID`, `GravityPID`, `BangBangController`, `HybridController`) and `hardware/filters/` (`DataFilter`, `RollingAverage`).
 - `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drive/`
@@ -36,10 +36,6 @@
 
 ## Primary Entry Points
 
-- `core/implementations/AimingTeleOp.java` and `core/implementations/SimpleTeleOp.java`
-  Chip's teleop controls. Both use the mecanum follower and support robot-centric and field-centric driving. Aiming TeleOp also runs pose-based aiming.
-- `core/ChipBase.java` and `core/implementations/{Blue,Red}{Far,SoloFar,LoadingZone}Auto.java`
-  Chip's shared hardware setup and the individual autonomous state machines. Each auto owns its paths, starting pose, alliance, and step transitions.
 - `core/implementations/SwerveTeleOp.java` and the swerve tester and calibration opmodes
   HWW's differential swerve drive and diagnostics. Swerve TeleOp creates and drives the drivetrain directly.
 - `core/OpModeCore.java`
@@ -52,11 +48,11 @@
 - `OpModeCore.frameworkTick()` invalidates hardware caches every loop through `hardware.invalidateCaches()`. Hardware wrappers depend on that refresh cycle. Devices create their caches with `Device.cache(...)` (refreshed in creation order, so create a cache before any cache that reads it) and fold in sub-devices with `Device.include(...)`; `Hardware` collects them on registration. Devices don't implement `Caching` and don't expose invalidate/update methods.
 - `SmartMotor` behaves exactly like the SDK `DcMotorEx` (hub counts and motor direction everywhere, cached per loop), so `getCurrentPosition`, `setTargetPosition`, `getVelocity` and `setVelocity` always agree. `SmartMotor.getEncoder()` is the separate adjustable view (software zero, independent direction, overflow correction); don't route `SmartMotor`'s own methods through it again.
 - `utilities/Pose` stores inches and degrees. `Pose.from(Pose2D/Pose3D)`, `toPose2D()`/`toPose3D()` and `Pose.of(units...)` convert faithfully (no yaw offset). `Pose.fromPedro(...)`/`toPedro()` keep Pedro's axes and origin and only convert heading radians/degrees; they assume Pedro's distance unit is inches, which `Constants.createPinpointConfig()` sets, so update them if that changes. The webcam `vision/Detection` adds its 180-degree turn itself. `withOffset`/`plus*` add along the parent axes; `transformBy`/`relativeTo` change frames (offset turns with the pose) using the SDK `YawPitchRollAngles` convention (intrinsic yaw about z, pitch about x, roll about y). The frame maths was checked on the JVM against that convention, including pitch -90 cameras.
-- Framework hooks normally require no `super.on...()` call. `OpModeCore` and `TeleOpCore` perform their own setup before invoking the hooks. `ChipBase` is the current exception. Its existing overrides initialize hardware and the follower in `onInitialize()` and call `follower.update()` in `onTick()`. Subclasses overriding either hook must call the corresponding parent method. Keep new framework setup in the pre-init plumbing where possible.
+- Framework hooks require no `super.on...()` call. `OpModeCore` and `TeleOpCore` perform their own setup before invoking the hooks. Keep new framework setup in the pre-init plumbing where possible.
 - `Hardware` is now per-opmode, not global static state. Do not reintroduce the old `Hardware.init(...)` mental model.
 - `Hardware` hands out devices two ways: by robot-config name (`hardware.getMotor("x")`, throws `DeviceNotFoundException` naming what *is* configured) and by hub port (`hardware.getControlHub().getMotor(2)`, works on unconfigured ports). A port lookup on a configured port returns the same object as the name lookup. That depends on `ConfiguredPorts` re-reading the active robot config XML at init; if the read fails it logs a warning and every port looks unconfigured, so a name and a port can then yield two separate objects for one device. The first request for a device creates it; the external-encoder flag on later `getMotor` requests is ignored. `Hardware` and `Hub` only hand out general device types (motor, servo, CR servo, analog, digital, touch, color sensor). Sensor- or vendor-specific classes such as `GoBildaLEDIndicator` and `RevPotentiometer` wrap one of those with `new` and read through its cache, so they are never registered with `Hardware`. Don't add vendor-specific getters back to `Hardware` or `Hub`.
 - Several opmodes keep subsystem references in static fields and explicitly reset them on init. That is intentional protection against stale state across FTC opmode reruns.
-- `utilities/LiveMatchTuning.java` is the only intended match-facing `@Configurable` surface. Keep it scalar-only; do not add `@Configurable` back to mechanisms, subsystems, autos, or classes with complex object fields unless the Sloth patch-application cost has been reconsidered. `SwervePodRotationTester` exposes a single bench scalar (`ticksPerRadian`), and Chip's `Turret` has an existing annotation.
+- `utilities/LiveMatchTuning.java` is the only intended match-facing `@Configurable` surface. Keep it scalar-only; do not add `@Configurable` back to mechanisms, subsystems, autos, or classes with complex object fields unless the Sloth patch-application cost has been reconsidered. `SwervePodRotationTester` exposes a single bench scalar (`ticksPerRadian`).
 
 ## Active Control Surfaces
 
@@ -106,11 +102,6 @@
   Has two operating modes: follower-backed when `startFollower` is `true`, and simpler mecanum/localizer mode when `false`.
   That changes which Pedro objects exist and which movement APIs are meaningful.
 
-## Chip Hardware And Auto Wiring
-
-- `ChipBase` initializes the follower, pitch servo, yaw motor, `Turret`, and `AimController` and sets the initial pose and alliance. `AimController` uses the follower pose and alliance for turret and pitch targets in Aiming TeleOp and the autos.
-- Each Chip autonomous toggles its own state from follower progress and any delays specified in that opmode. Read the selected auto before changing its setup or paths.
-
 ## Hardware And Sensor Notes
 
 - `hardware/Hardware.java`
@@ -148,7 +139,7 @@ Failure modes attested by this codebase's commit history. Listed for use as a pr
 - **State-machine cleanup omissions.** Multiple historical fixes have addressed transitions that didn't clear `activeTask`, didn't reset slot content after firing, missed a `break` in a switch arm, missed an `else` for a load-task with nothing to load, or chose a state without triggering its required side effect (e.g., `feeder.trigger()` skipped on a direct-load path). When editing `VolleyFireStorageManager`, `FireControlSystem`, or the auto plan runner, audit each transition for cleanup completeness and side-effect symmetry. Witnessed: `f1062cf`, `990855a`.
 - **Hardware cache correctness.** Recent fixes around the per-loop cache flow have addressed: ordering between Lynx bulk cache clear and per-device cache invalidation, treating `null` as "uncached" (it's a valid cached value, not a sentinel for empty), HSV/distance recomputed per call so two same-loop reads disagreed, and caches not being invalidated when their inputs (filter config) changed. When editing `Hardware`, `HardwareCache`, or any `Smart*` sensor wrapper, verify all four. Witnessed: `1b568fe`, `1225776`.
 - **Refactors that silently drop real-world calibration.** A hotfix was needed to re-add a potentiometer offset that a refactor had removed from the device-construction signature. The compiler does not catch this; only the robot does. When changing constructors, factory methods, or builders for hardware wrappers, audit every call site for parameters that carry calibration values. Witnessed: `a667b9a`.
-- **Auto subclasses overriding `onInitialize` without `super`.** `AutoOpBase.onInitialize` runs substantive setup (alliance, drive config, limelight, telemetry, obelisk state) directly in the hook, so an auto subclass that overrides it without chaining `super.onInitialize()` silently strips that setup. Six subclasses had this bug; a fix added `super.onInitialize()` to all of them (`ff42101`). The lesson is **not** "remember to call super" — it's that this hook shouldn't require super at all (it's the lone deviation from the repo's hook convention; see *Key Non-Obvious Contracts*). Apply the same check to the current hierarchy and audit the current `ChipBase` subclasses for missing parent calls, and don't add new super-requiring hooks.
+- **Auto subclasses overriding `onInitialize` without `super`.** `AutoOpBase.onInitialize` runs substantive setup (alliance, drive config, limelight, telemetry, obelisk state) directly in the hook, so an auto subclass that overrides it without chaining `super.onInitialize()` silently strips that setup. Six subclasses had this bug; a fix added `super.onInitialize()` to all of them (`ff42101`). The lesson is **not** "remember to call super" — it's that this hook shouldn't require super at all (it's the lone deviation from the repo's hook convention; see *Key Non-Obvious Contracts*). Apply the same check to the current hierarchy and don't add new super-requiring hooks.
 
 A separate framework convention worth preserving even though no historical fix attests it directly:
 
@@ -168,7 +159,7 @@ A separate framework convention worth preserving even though no historical fix a
 - `targetSdk` is intentionally pinned to 28 with `//noinspection ExpiredTargetSdkVersion` in `build.common.gradle`. Do not "fix" it — it is a deliberate FTC SDK requirement.
 - `versionCode` and `versionName` are scraped at configure time from `FtcRobotController/src/main/AndroidManifest.xml` by a regex in `build.common.gradle`. Bump version fields there, not in TeamCode.
 - FTC SDK pinned to `org.firstinspires.ftc:* @ 11.2.0` across RobotCore, Hardware, FtcCommon, Vision, Inspection, Blocks, OnBotJava, RobotServer.
-- Pedro Pathing pinned to `com.pedropathing:revhub:3.0.2` with `com.pedropathing:tuning:1.0.0` for Chip's tuning opmode. Pedro 3.x is a major API redesign; use its current quickstart and docs when changing paths or drivetrain code.
+- Pedro Pathing pinned to `com.pedropathing:revhub:3.0.2` with `com.pedropathing:tuning:1.0.0` for the Pedro tuning opmode. Pedro 3.x is a major API redesign; use its current quickstart and docs when changing paths or drivetrain code.
 - Hot reload comes from Sloth: `dev.frozenmilk.sinister:Sloth:0.2.4` plus the `dev.frozenmilk:Load:0.2.4` Gradle plugin, applied in `TeamCode/build.gradle` as `dev.frozenmilk.sinister.sloth.load` (after `build.common.gradle`). It adds the `deploySloth` and `removeSlothRemote` tasks.
 - Shared IntelliJ run configs live in `.run/` and are committed: `Deploy Sloth` runs `:TeamCode:deploySloth`, and `TeamCode` runs `removeSlothRemote` before the normal install. `settings.gradle` pins `rootProject.name = 'HWW'` so the `TeamCode` config's module reference (`HWW.TeamCode`) resolves in any clone directory; do not rename it without updating `.run/TeamCode.run.xml`.
 - `@Configurable` runtime tuning and dashboard telemetry come from the Sloth build of Panels: `com.bylazar.sloth:fullpanels:0.2.4+1.0.12`. `OpModeCore` mirrors `PrettyTelemetry` to Panels; the swerve tester opmodes publish graphable values through `PanelsTelemetry` directly.

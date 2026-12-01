@@ -37,7 +37,7 @@ Everything is under `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`:
 | Folder | Contents |
 | --- | --- |
 | `core/` | OpMode base classes |
-| `core/implementations/` | OpModes that use the wrapper (Chip and swerve test robots, write your code here!) |
+| `core/implementations/` | OpModes that use the wrapper (swerve test robot, write your code here!) |
 
 ## Build
 
