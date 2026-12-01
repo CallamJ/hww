@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.hardware;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.ServoController;
 
+import java.util.Collections;
+import java.util.function.DoubleSupplier;
+
 /**
  * A continuous rotation servo whose last commanded power is cached.
  */
@@ -19,6 +22,19 @@ public class SmartCRServo extends Device implements CRServo, WrappedDevice<CRSer
     @Override
     public CRServo getRaw() {
         return servo;
+    }
+
+    /**
+     * Starts building position control on this servo, measured by another sensor such as
+     * {@code potentiometer::getAngle}. See {@link PositionControl}.
+     */
+    public PositionControl.Builder positionControl(DoubleSupplier position) {
+        return new PositionControl.Builder(Collections.singletonList(this), this::setPower, position, () -> { });
+    }
+
+    /** Starts building velocity control on this servo, measured by another source. See {@link VelocityControl}. */
+    public VelocityControl.Builder velocityControl(DoubleSupplier velocity) {
+        return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, velocity, () -> { });
     }
 
     @Override

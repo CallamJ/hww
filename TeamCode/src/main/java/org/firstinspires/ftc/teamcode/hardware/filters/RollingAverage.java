@@ -54,6 +54,12 @@ public class RollingAverage implements DataFilter {
 		return maxSize;
 	}
 
+	@Override
+	public void reset(){
+		values.clear();
+		sum = 0.0;
+	}
+
 	@NonNull
 	@Override
 	public String toString(){

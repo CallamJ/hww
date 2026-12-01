@@ -91,7 +91,9 @@ public abstract class OpModeCore extends LinearOpMode {
 
 	/**
 	 * Runs one full tick in this order:
-	 * {@link #beforeTick()}, {@link #frameworkTick()}, then {@link #onTick()}.
+	 * {@link #beforeTick()}, {@link #frameworkTick()}, {@link #onTick()}, then every
+	 * {@code PositionControl}/{@code VelocityControl} built from {@link #hardware}, so targets set
+	 * anywhere in the loop take effect in the same loop.
 	 * <p>
 	 * If you want to invoke a tick, this is the standard method to call.
 	 */
@@ -99,6 +101,7 @@ public abstract class OpModeCore extends LinearOpMode {
 		beforeTick();
 		frameworkTick();
 		onTick();
+		hardware.updateControls();
 	}
 
 	/**

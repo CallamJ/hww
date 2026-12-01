@@ -15,6 +15,8 @@ import java.util.List;
 public abstract class Device {
 	private final String name;
 	private final List<HardwareCache<?>> caches = new ArrayList<>();
+	private Hardware owner;
+	private boolean controlled;
 
 	protected Device(String name){
 		this.name = name;
@@ -57,5 +59,38 @@ public abstract class Device {
 
 	List<HardwareCache<?>> getCaches(){
 		return Collections.unmodifiableList(caches);
+	}
+
+	/** Remembers the {@link Hardware} that handed this device out, so controls built on it get updated. */
+	void setOwner(Hardware owner){
+		if (this.owner == null) {
+			this.owner = owner;
+		}
+	}
+
+	Hardware getOwner(){
+		return owner;
+	}
+
+	/**
+	 * Marks {@code devices} as driven by one control, since a second control on any of them would
+	 * fight the first. Checks them all before claiming any, so a refusal leaves none claimed.
+	 *
+	 * @return the {@link Hardware} that should update the control, or null if none came from one
+	 */
+	static Hardware claimForControl(List<? extends Device> devices){
+		for (Device device : devices) {
+			if (device.controlled) {
+				throw new IllegalStateException(device.name + " already has a PositionControl or VelocityControl; a device can only have one.");
+			}
+		}
+		Hardware owner = null;
+		for (Device device : devices) {
+			device.controlled = true;
+			if (owner == null) {
+				owner = device.owner;
+			}
+		}
+		return owner;
 	}
 }

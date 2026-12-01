@@ -51,6 +51,7 @@ public class Hardware {
     private final Map<DeviceKey, Device> devices = new HashMap<>();
     private final List<Caching> caches = new ArrayList<>();
     private final List<Map.Entry<String, Runnable>> closeActions = new ArrayList<>();
+    private final List<Updatable> controls = new ArrayList<>();
 
     public Hardware(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
@@ -117,12 +118,33 @@ public class Hardware {
                 () -> new SmartMotor(lookup(DcMotorEx.class, name), name, hasExternalEncoder));
     }
 
+    /**
+     * These configured motors as one {@link MotorGroup}, measured by the first one's encoder unless
+     * {@link MotorGroup#averaged()}: {@code hardware.getMotorGroup("liftLeft", "liftRight")}.
+     */
+    public MotorGroup getMotorGroup(String firstName, String... otherNames) {
+        SmartMotor[] others = new SmartMotor[otherNames.length];
+        for (int i = 0; i < otherNames.length; i++) {
+            others[i] = getMotor(otherNames[i]);
+        }
+        return MotorGroup.of(getMotor(firstName), others);
+    }
+
     public SmartServo getServo(String name) {
         return obtain(SmartServo.class, name, () -> new SmartServo(lookup(Servo.class, name), name));
     }
 
     public SmartCRServo getCRServo(String name) {
         return obtain(SmartCRServo.class, name, () -> new SmartCRServo(lookup(CRServo.class, name), name));
+    }
+
+    /** These configured CR servos as one {@link CRServoGroup}. */
+    public CRServoGroup getCRServoGroup(String firstName, String... otherNames) {
+        SmartCRServo[] others = new SmartCRServo[otherNames.length];
+        for (int i = 0; i < otherNames.length; i++) {
+            others[i] = getCRServo(otherNames[i]);
+        }
+        return CRServoGroup.of(getCRServo(firstName), others);
     }
 
     public SmartAnalogInput getAnalogInput(String name) {
@@ -177,6 +199,17 @@ public class Hardware {
         caches.forEach(Caching::invalidateCache);
     }
 
+    /**
+     * Runs every {@link PositionControl} and {@link VelocityControl}, in the order they were built.
+     * {@code OpModeCore} calls this at the end of each loop, after {@code onTick()}, so targets set
+     * anywhere in the loop take effect in the same loop.
+     */
+    public void updateControls() {
+        for (Updatable control : controls) {
+            control.update();
+        }
+    }
+
     public void setCachingStrategy(Caching.Strategy strategy) {
         caches.forEach(caching -> caching.setStrategy(strategy));
     }
@@ -213,9 +246,15 @@ public class Hardware {
             return type.cast(existing);
         }
         T device = factory.get();
+        device.setOwner(this);
         devices.put(key, device);
         caches.addAll(device.getCaches());
         return device;
+    }
+
+    /** Updates {@code control} every loop from {@link #updateControls()}. */
+    void register(Updatable control) {
+        controls.add(control);
     }
 
     /** Runs {@code action} from {@link #close()}; {@code label} names it in the log if it fails. */

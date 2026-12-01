@@ -94,6 +94,18 @@ public final class Hub {
                 hasExternalEncoder));
     }
 
+    /**
+     * The motors on these ports as one {@link MotorGroup}, measured by the first port's encoder
+     * unless {@link MotorGroup#averaged()}. For a group across two hubs, use {@link MotorGroup#of}.
+     */
+    public MotorGroup getMotorGroup(int firstPort, int... otherPorts) {
+        SmartMotor[] others = new SmartMotor[otherPorts.length];
+        for (int i = 0; i < otherPorts.length; i++) {
+            others[i] = getMotor(otherPorts[i]);
+        }
+        return MotorGroup.of(getMotor(firstPort), others);
+    }
+
     public SmartServo getServo(int port) {
         String configured = configuredName(Kind.SERVO, port);
         if (configured != null) {
@@ -114,6 +126,15 @@ public final class Hub {
                         (ServoConfigurationType) ConfigurationTypeManager.getInstance()
                                 .userTypeFromClass(ConfigurationType.DeviceFlavor.SERVO, CRServo.class)),
                 label(Kind.SERVO, port)));
+    }
+
+    /** The CR servos on these ports as one {@link CRServoGroup}. For a group across two hubs, use {@link CRServoGroup#of}. */
+    public CRServoGroup getCRServoGroup(int firstPort, int... otherPorts) {
+        SmartCRServo[] others = new SmartCRServo[otherPorts.length];
+        for (int i = 0; i < otherPorts.length; i++) {
+            others[i] = getCRServo(otherPorts[i]);
+        }
+        return CRServoGroup.of(getCRServo(firstPort), others);
     }
 
     public SmartAnalogInput getAnalogInput(int port) {

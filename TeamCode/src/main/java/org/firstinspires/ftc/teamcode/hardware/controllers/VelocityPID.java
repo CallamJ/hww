@@ -1,143 +1,73 @@
 package org.firstinspires.ftc.teamcode.hardware.controllers;
 
+import org.firstinspires.ftc.teamcode.hardware.filters.DataFilter;
+
 import java.util.function.DoubleSupplier;
 
 /**
- * A PID controller specifically designed for velocity control.
- * This extends the base PID class but modifies the feedforward term to work with velocity.
+ * Velocity control: output = kP·error + integral + kD·(error change per second)
+ * + kV·target + kS·sign(target) + feedforward. Most of the power usually comes from kV.
+ * The loop always runs; see {@link BasePIDController} for how time and the integral are handled.
  * <p>
- * The key difference is that kF is used as a feedforward coefficient that gets multiplied
- * by the target velocity, rather than being a constant term.
+ * Usually you hand this to a {@code VelocityControl}, which works in mechanism units and decides
+ * when the mechanism is up to speed. To use it directly:
+ * <pre>{@code
+ * VelocityPID flywheel = VelocityPID.builder()
+ *         .kP(0.0005).kV(0.00042).kS(0.03)
+ *         .build();
+ * motor.setPower(flywheel.calculate(targetTicksPerSec, motor.getVelocity()));
+ * }</pre>
  */
 public class VelocityPID extends BasePIDController implements VelocityControlAlgorithm {
-    protected final DoubleSupplier kP, kI, kD, kF;
-    private double lastPosition = 0;
-    private double currentVelocity = 0;
-    private boolean firstCalculation = true;
-    private final com.qualcomm.robotcore.util.ElapsedTime velocityTimer = new com.qualcomm.robotcore.util.ElapsedTime();
+    private double lastPosition;
+    private long lastPositionNanos;
+    private boolean hasLastPosition;
+    private double currentVelocity;
 
-    @Override
-    public boolean isBusy() {
-        return super.isBusy();
+    protected VelocityPID(DoubleSupplier kP, DoubleSupplier kI, DoubleSupplier kD,
+                          Feedforward feedforward, double integralLimit, DataFilter derivativeFilter) {
+        super(kP, kI, kD, feedforward, integralLimit, derivativeFilter);
     }
 
-    protected VelocityPID(DoubleSupplier kP, DoubleSupplier kI, DoubleSupplier kD, DoubleSupplier kF, double tolerance) {
-        super(tolerance);
-        this.kP = kP;
-        this.kI = kI;
-        this.kD = kD;
-        this.kF = kF;
+    /** Use when you have a velocity measurement, e.g. {@code motor.getVelocity()}. */
+    @Override
+    public double calculate(double targetVelocity, double measuredVelocity) {
+        currentVelocity = measuredVelocity;
+        return step(targetVelocity, measuredVelocity, targetVelocity - measuredVelocity, 0, 0);
     }
 
     /**
-     * Calculates the PID output for velocity control.
-     * This method automatically calculates velocity from position measurements.
-     *
-     * @param targetVelocity The desired velocity
-     * @param currentPosition The current position (used to calculate actual velocity)
-     * @return The calculated motor power
+     * Use when you only have a position, e.g. a potentiometer: velocity is estimated from the
+     * change in position per second between calls. The first call after construction or
+     * {@link #reset()} assumes the mechanism is stopped.
      */
-    public double calc(double targetVelocity, double currentPosition) {
-        // Calculate velocity from position change
-        if (firstCalculation) {
-            lastPosition = currentPosition;
-            velocityTimer.reset();
-            firstCalculation = false;
-            currentVelocity = 0;
-        } else {
-            double dt = velocityTimer.seconds();
+    public double calculateFromPosition(double targetVelocity, double position) {
+        long now = nanoTime();
+        if (hasLastPosition) {
+            double dt = (now - lastPositionNanos) / 1e9;
             if (dt > 0) {
-                currentVelocity = (currentPosition - lastPosition) / dt;
-                lastPosition = currentPosition;
-                velocityTimer.reset();
+                currentVelocity = (position - lastPosition) / dt;
             }
-        }
-
-        return calcVelocity(targetVelocity, currentVelocity);
-    }
-
-    /**
-     * Calculates the PID output for velocity control when you already have the velocity measured.
-     *
-     * @param targetVelocity The desired velocity
-     * @param actualVelocity The actual measured velocity
-     * @return The calculated motor power
-     */
-    @Override
-    public double calcVelocity(double targetVelocity, double actualVelocity) {
-        return calc(targetVelocity, actualVelocity, kP.getAsDouble(), kI.getAsDouble(), kD.getAsDouble(), kF.getAsDouble());
-    }
-
-    protected double calc(double target, double actual, double kP, double kI, double kD, double kF) {
-        double currentError = target - actual;
-
-        boolean lastIsBusy = isBusy;
-
-        if (Math.abs(currentError) > tolerance) {
-            double timeChange = timer.milliseconds();
-            timer.reset();
-
-            double p = kP * currentError;
-
-            integral += kI * currentError * timeChange;
-
-            double d = kD * (currentError - lastError);
-
-            lastError = currentError;
-
-            // KEY DIFFERENCE: kF is multiplied by target velocity for feedforward
-            double f = kF * target;
-
-            double output = p + integral + d + f;
-
-            if (direction == org.firstinspires.ftc.teamcode.utilities.Direction.REVERSE) {
-                output = -output;
-            }
-
-            pResult = p;
-            iResult = integral;
-            dResult = d;
-            fResult = f;
-
-            result = output;
-            isBusy = true;
         } else {
-            // When within tolerance, use proportional feedforward
-            double f = kF * target;
-
-            result = f;
-            pResult = 0;
-            iResult = 0;
-            dResult = 0;
-            fResult = f;
-
-            isBusy = false;
+            currentVelocity = 0;
         }
-
-        notifyIfNoLongerBusy(lastIsBusy);
-
-        return result;
+        lastPosition = position;
+        lastPositionNanos = now;
+        hasLastPosition = true;
+        return step(targetVelocity, currentVelocity, targetVelocity - currentVelocity, 0, 0);
     }
 
-    /**
-     * Gets the most recently calculated velocity.
-     * Only valid if using the calc(targetVelocity, currentPosition) method.
-     *
-     * @return The current velocity in units/second
-     */
+    /** @return the velocity used in the last step, measured or estimated. */
     public double getCurrentVelocity() {
         return currentVelocity;
     }
 
-    /**
-     * Resets the velocity calculation state.
-     * Call this when you want to restart velocity measurements from scratch.
-     */
-    public void resetVelocity() {
-        firstCalculation = true;
+    /** Also forgets the last position used by {@link #calculateFromPosition}. */
+    @Override
+    public void reset() {
+        super.reset();
+        hasLastPosition = false;
         currentVelocity = 0;
-        lastPosition = 0;
-        velocityTimer.reset();
     }
 
     public static Builder builder() {
@@ -145,13 +75,30 @@ public class VelocityPID extends BasePIDController implements VelocityControlAlg
     }
 
     public static class Builder extends CoefficientBuilderBase<Builder> {
+        private DoubleSupplier kV = () -> 0;
+        private DoubleSupplier kS = () -> 0;
+
+        private Builder() {
+        }
+
         @Override
         protected Builder self() {
             return this;
         }
 
+        /** Power per unit of target speed, e.g. per tick per second. */
+        public Builder kV(double kV) { return kV(() -> kV); }
+
+        public Builder kV(DoubleSupplier kV) { this.kV = kV; return this; }
+
+        /** Power to overcome friction, applied in the direction of the target speed. */
+        public Builder kS(double kS) { return kS(() -> kS); }
+
+        public Builder kS(DoubleSupplier kS) { this.kS = kS; return this; }
+
         public VelocityPID build() {
-            return new VelocityPID(kP, kI, kD, kF, tolerance);
+            return new VelocityPID(kP, kI, kD, Feedforward.velocity(kV, kS).plus(feedforward), integralLimit,
+                    derivativeFilter);
         }
     }
 }

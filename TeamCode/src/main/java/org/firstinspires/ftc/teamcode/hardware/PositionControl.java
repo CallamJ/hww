@@ -1,0 +1,324 @@
+package org.firstinspires.ftc.teamcode.hardware;
+
+import org.firstinspires.ftc.teamcode.hardware.controllers.PositionControlAlgorithm;
+import org.firstinspires.ftc.teamcode.hardware.controllers.TrapezoidProfile;
+
+import java.util.List;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.LongSupplier;
+
+/**
+ * Drives a mechanism to a position in its own units (degrees, inches, ...). Build one from the
+ * motor, then just set targets: {@link Hardware} runs it at the end of every loop.
+ * <pre>{@code
+ * PositionControl turret = hardware.getMotor("turret").positionControl()
+ *         .unitsPerTick(Gearing.encoder(288).degreesPerTick())
+ *         .controller(PID.builder().kP(0.01).kD(0.0004).kS(0.05).deadband(0.5).build())
+ *         .travel(Travel.wrapped(-270, 270))
+ *         .tolerance(1)
+ *         .build();
+ *
+ * turret.setTarget(90);
+ * if (!turret.isBusy()) { ... }
+ * }</pre>
+ * Building it takes over the motor: it switches the motor to plain power ({@code RUN_WITHOUT_ENCODER})
+ * and sets its power every loop. Direction comes from the motor ({@code motor.setDirection(...)}),
+ * which flips both the power and the encoder. Nothing moves until the first {@link #setTarget},
+ * and loops don't run during init, so targets set in init apply once the opmode starts.
+ * <p>
+ * With {@link Builder#profile(double, double)}, the target moves smoothly toward the goal at
+ * limited speed and acceleration, and the controller follows it; {@link Builder#kV} and
+ * {@link Builder#kA} add power for the planned speed and acceleration.
+ */
+public final class PositionControl implements Updatable {
+    private final DoubleConsumer output;
+    private final DoubleSupplier rawPosition;
+    private final double unitsPerTick;
+    private final PositionControlAlgorithm controller;
+    private final Travel travel;
+    private final double tolerance;
+    private final double maxVelocity, maxAcceleration;
+    private final DoubleSupplier kV, kA;
+    private final LongSupplier clock;
+
+    private double offset;
+    private boolean enabled = true;
+    private boolean hasTarget;
+    private double requested = Double.NaN;
+    private double target;
+    private TrapezoidProfile profile;
+    private long profileStartNanos;
+    private double profileShift;
+    private double power;
+
+    private PositionControl(Builder builder) {
+        this.output = builder.output;
+        this.rawPosition = builder.rawPosition;
+        this.unitsPerTick = builder.unitsPerTick;
+        this.controller = builder.controller;
+        this.travel = builder.travel;
+        this.tolerance = builder.tolerance;
+        this.maxVelocity = builder.maxVelocity;
+        this.maxAcceleration = builder.maxAcceleration;
+        this.kV = builder.kV;
+        this.kA = builder.kA;
+        this.clock = builder.clock;
+    }
+
+    /**
+     * Sets where to go, in mechanism units. The {@link Travel} decides the actual position (e.g. the
+     * short way round, or the equivalent angle inside the limits). Setting the same target again,
+     * e.g. every loop, changes nothing.
+     */
+    public void setTarget(double target) {
+        if (hasTarget && target == requested) {
+            return;
+        }
+        double position = getPosition();
+        this.requested = target;
+        this.target = travel.chooseTarget(target, position, hasTarget ? this.target : Double.NaN);
+        this.hasTarget = true;
+        if (isProfiled()) {
+            TrapezoidProfile.State start = isProfileRunning() ? currentSetpoint() : new TrapezoidProfile.State(position, 0, 0);
+            startProfile(start.getPosition(), start.getVelocity());
+        }
+    }
+
+    /** @return the position being driven to, after {@link Travel}; NaN before the first target. */
+    public double getTarget() {
+        return hasTarget ? target : Double.NaN;
+    }
+
+    /** @return the current position, in mechanism units. */
+    public double getPosition() {
+        return rawPosition.getAsDouble() * unitsPerTick + offset;
+    }
+
+    /** @return target minus position, the short way round for continuous travel; 0 before the first target. */
+    public double getError() {
+        return hasTarget ? travel.error(target, getPosition()) : 0;
+    }
+
+    /**
+     * @return true while the mechanism is still moving to its target: the profile hasn't finished,
+     * or it's further than the tolerance away. False when disabled or before the first target.
+     */
+    public boolean isBusy() {
+        if (!enabled || !hasTarget) {
+            return false;
+        }
+        return isProfileRunning() || Math.abs(getError()) > tolerance;
+    }
+
+    /**
+     * @return where the controller is currently aiming: the profile's moving setpoint, or the target
+     * itself (stopped) without a profile.
+     */
+    public TrapezoidProfile.State getSetpoint() {
+        if (isProfiled() && profile != null) {
+            return currentSetpoint();
+        }
+        return new TrapezoidProfile.State(getTarget(), 0, 0);
+    }
+
+    /** @return the power sent on the last update. */
+    public double getPower() {
+        return power;
+    }
+
+    public PositionControlAlgorithm getController() {
+        return controller;
+    }
+
+    /**
+     * Declares the current position to be {@code position}, e.g. 0 at a known starting point. If a
+     * target was set, the mechanism holds here instead of jumping to the old target.
+     */
+    public void resetPosition(double position) {
+        offset += position - getPosition();
+        controller.reset();
+        if (hasTarget) {
+            target = position;
+            requested = Double.NaN;
+            profile = null;
+        }
+    }
+
+    /** Stops driving the mechanism and sets its power to 0; the target is kept for {@link #enable()}. */
+    public void disable() {
+        enabled = false;
+        profile = null;
+        power = 0;
+        output.accept(0);
+    }
+
+    /** Resumes driving toward the target, starting fresh from where the mechanism is now. */
+    public void enable() {
+        if (enabled) {
+            return;
+        }
+        enabled = true;
+        controller.reset();
+        if (hasTarget && isProfiled()) {
+            startProfile(getPosition(), 0);
+        }
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    /** {@link Hardware} calls this once per loop; call it yourself only if the control wasn't built from Hardware. */
+    @Override
+    public void update() {
+        if (!enabled || !hasTarget) {
+            return;
+        }
+        double position = getPosition();
+        if (travel.isContinuous()) {
+            // Re-pick the short way only if the mechanism ended up well over half a turn from the
+            // target, and remember it, so sensor noise near half a turn can't flip the direction.
+            double anchored = travel.reanchor(target, position);
+            if (anchored != target) {
+                profileShift += anchored - target;
+                target = anchored;
+            }
+        }
+        double aim = target;
+        double feedforward = 0;
+        if (isProfiled() && profile != null) {
+            TrapezoidProfile.State setpoint = currentSetpoint();
+            aim = setpoint.getPosition();
+            feedforward = kV.getAsDouble() * setpoint.getVelocity() + kA.getAsDouble() * setpoint.getAcceleration();
+        }
+        power = controller.calculate(aim, position) + feedforward;
+        output.accept(power);
+    }
+
+    private boolean isProfiled() {
+        return maxVelocity > 0;
+    }
+
+    private boolean isProfileRunning() {
+        return isProfiled() && profile != null && !profile.isFinished(elapsedSeconds());
+    }
+
+    private TrapezoidProfile.State currentSetpoint() {
+        TrapezoidProfile.State state = profile.sample(elapsedSeconds());
+        return profileShift == 0 ? state
+                : new TrapezoidProfile.State(state.getPosition() + profileShift, state.getVelocity(), state.getAcceleration());
+    }
+
+    private void startProfile(double startPosition, double startVelocity) {
+        profile = new TrapezoidProfile(maxVelocity, maxAcceleration, startPosition, startVelocity, target);
+        profileStartNanos = clock.getAsLong();
+        profileShift = 0;
+    }
+
+    private double elapsedSeconds() {
+        return (clock.getAsLong() - profileStartNanos) / 1e9;
+    }
+
+    /** Settings for a {@link PositionControl}; start from {@code motor.positionControl()}. */
+    public static final class Builder {
+        private final List<? extends Device> devices;
+        private final DoubleConsumer output;
+        private final DoubleSupplier rawPosition;
+        private final Runnable prepare;
+        private double unitsPerTick = 1;
+        private PositionControlAlgorithm controller;
+        private Travel travel = Travel.free();
+        private double tolerance = Double.NaN;
+        private double maxVelocity, maxAcceleration;
+        private DoubleSupplier kV, kA;
+        private LongSupplier clock = System::nanoTime;
+
+        Builder(List<? extends Device> devices, DoubleConsumer output, DoubleSupplier rawPosition, Runnable prepare) {
+            this.devices = devices;
+            this.output = output;
+            this.rawPosition = rawPosition;
+            this.prepare = prepare;
+        }
+
+        /**
+         * Mechanism units per encoder tick (or per unit of the position source). Work it out with
+         * {@link Gearing}, e.g. {@code Gearing.encoder(28).gearbox(19.2).stage(20, 60).degreesPerTick()}. Defaults to 1.
+         */
+        public Builder unitsPerTick(double unitsPerTick) {
+            if (unitsPerTick == 0 || Double.isNaN(unitsPerTick)) {
+                throw new IllegalArgumentException("unitsPerTick must be non-zero");
+            }
+            this.unitsPerTick = unitsPerTick;
+            return this;
+        }
+
+        /** The algorithm that turns target and position into power, e.g. a {@code PID}. Required. */
+        public Builder controller(PositionControlAlgorithm controller) {
+            this.controller = controller;
+            return this;
+        }
+
+        /** How the mechanism may move; see {@link Travel}. Defaults to {@link Travel#free()}. */
+        public Builder travel(Travel travel) {
+            this.travel = travel;
+            return this;
+        }
+
+        /** How close counts as arrived, for {@link #isBusy()}, in mechanism units. Required. */
+        public Builder tolerance(double tolerance) {
+            if (!(tolerance >= 0)) {
+                throw new IllegalArgumentException("tolerance must be 0 or more");
+            }
+            this.tolerance = tolerance;
+            return this;
+        }
+
+        /** Moves the target smoothly at up to {@code maxVelocity} and {@code maxAcceleration}, in units per second (squared). */
+        public Builder profile(double maxVelocity, double maxAcceleration) {
+            if (!(maxVelocity > 0) || !(maxAcceleration > 0)) {
+                throw new IllegalArgumentException("maxVelocity and maxAcceleration must be positive");
+            }
+            this.maxVelocity = maxVelocity;
+            this.maxAcceleration = maxAcceleration;
+            return this;
+        }
+
+        /** Power per unit/second of planned speed along the profile. Needs {@link #profile}. */
+        public Builder kV(double kV) { return kV(() -> kV); }
+
+        public Builder kV(DoubleSupplier kV) { this.kV = kV; return this; }
+
+        /** Power per unit/second² of planned acceleration along the profile. Needs {@link #profile}. */
+        public Builder kA(double kA) { return kA(() -> kA); }
+
+        public Builder kA(DoubleSupplier kA) { this.kA = kA; return this; }
+
+        /** For tests: the clock used for profile timing. */
+        Builder clock(LongSupplier clock) {
+            this.clock = clock;
+            return this;
+        }
+
+        public PositionControl build() {
+            if (controller == null) {
+                throw new IllegalStateException("PositionControl needs a controller, e.g. .controller(PID.builder()...build())");
+            }
+            if (Double.isNaN(tolerance)) {
+                throw new IllegalStateException("PositionControl needs a tolerance, so isBusy() knows when it has arrived");
+            }
+            if ((kV != null || kA != null) && maxVelocity <= 0) {
+                throw new IllegalStateException("kV and kA only apply with a profile; add .profile(maxVelocity, maxAcceleration)");
+            }
+            if (kV == null) kV = () -> 0;
+            if (kA == null) kA = () -> 0;
+            Hardware owner = Device.claimForControl(devices);
+            prepare.run();
+            PositionControl control = new PositionControl(this);
+            if (owner != null) {
+                owner.register(control);
+            }
+            return control;
+        }
+    }
+}

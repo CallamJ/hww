@@ -1,88 +1,78 @@
 package org.firstinspires.ftc.teamcode.hardware.controllers;
 
-import org.firstinspires.ftc.teamcode.utilities.Direction;
+import org.firstinspires.ftc.teamcode.hardware.filters.DataFilter;
 
 import java.util.function.DoubleSupplier;
 
 /**
- * A PID controller that implements a Proportional-Integral-Derivative (PID) control loop.
- * This class is designed to be used for controlling systems like motors, servos, or any other
- * system where you need to apply feedback control to reach a target value.
+ * Position control: output = kP·error + integral + kD·(error change per second)
+ * + kS·sign(error) + feedforward.
  * <p>
- * The controller uses PIDF (Proportional, Integral, Derivative, and Feedforward) terms to calculate
- * the output based on the error between the target and actual values.
+ * kS is the power needed to overcome friction and get moving, applied toward the target. Within
+ * the {@link Builder#deadband(double) deadband} only the feedforward is applied (so a lift still
+ * holds against gravity) and the integral stops building; set one whenever you use kS, or kS will
+ * flip back and forth at the target. See {@link BasePIDController} for how time and the integral
+ * are handled.
+ * <p>
+ * Usually you hand this to a {@code PositionControl}, which works in mechanism units and decides
+ * when the mechanism has arrived. To use it directly:
+ * <pre>{@code
+ * PID armPID = PID.builder()
+ *         .kP(0.02).kD(0.001).kS(0.05)
+ *         .feedforward(Feedforward.arm(0.15))
+ *         .deadband(0.5)
+ *         .build();
+ * motor.setPower(armPID.calculate(targetDegrees, currentDegrees));
+ * }</pre>
  */
 public class PID extends BasePIDController implements PositionControlAlgorithm {
-    protected boolean directionalKF = true;
+    private final DoubleSupplier kS;
+    private final double deadband;
+    private final double period;
+    private final double wrapHysteresis;
+    private double previousError;
+    private boolean hasPreviousError;
 
-    protected final DoubleSupplier kP, kI, kD, kF;
-
-    protected PID(DoubleSupplier kP, DoubleSupplier kI, DoubleSupplier kD, DoubleSupplier kF, double tolerance, boolean directionalKF) {
-        super(tolerance);
-        this.kP = kP;
-        this.kI = kI;
-        this.kD = kD;
-        this.kF = kF;
-        this.directionalKF = directionalKF;
+    protected PID(DoubleSupplier kP, DoubleSupplier kI, DoubleSupplier kD, DoubleSupplier kS,
+                  Feedforward feedforward, double integralLimit, DataFilter derivativeFilter,
+                  double deadband, double period, double wrapHysteresis) {
+        super(kP, kI, kD, feedforward, integralLimit, derivativeFilter);
+        this.kS = kS;
+        this.deadband = deadband;
+        this.period = period;
+        this.wrapHysteresis = wrapHysteresis;
     }
 
     @Override
-    public double calcPosition(double target, double actual) {
-        return calc(target, actual, kP.getAsDouble(), kI.getAsDouble(), kD.getAsDouble(), kF.getAsDouble());
+    public double calculate(double target, double measured) {
+        double error = wrap(target - measured);
+        return step(target, measured, error, kS.getAsDouble() * Math.signum(error), deadband);
     }
 
-    protected double calc(double target, double actual, double kP, double kI, double kD, double kF) {
-        double currentError = target - actual;
+    @Override
+    public void reset() {
+        super.reset();
+        hasPreviousError = false;
+    }
 
-        boolean lastIsBusy = isBusy;
-
-        if (Math.abs(currentError) > tolerance) {
-            double timeChange = timer.milliseconds();
-            timer.reset();
-
-            double p = kP * currentError;
-
-            integral += kI * currentError * timeChange;
-
-            double d = kD * (currentError - lastError);
-
-            lastError = currentError;
-
-            double output;
-            if(directionalKF) {
-                output = p + integral + d + kF * (Math.signum(currentError));
-                fResult = kF * Math.signum(currentError);
-            } else {
-                output = p + integral + d + kF;
-                fResult = kF;
-            }
-
-            if (direction == Direction.REVERSE) {
-                output = -output;
-            }
-
-            pResult = p;
-            iResult = integral;
-            dResult = d;
-
-
-
-            result = output;
-            isBusy = true;
-        } else {
-            result = kF * (Math.abs(currentError) / tolerance);
-            pResult = 0;
-            iResult = 0;
-            dResult = 0;
-            fResult = result;
-
-            isBusy = false;
+    /**
+     * For continuous positions: the error the short way round, except near half a turn, where it
+     * keeps last loop's direction unless the other way is shorter by more than the margin.
+     */
+    private double wrap(double error) {
+        if (period <= 0) {
+            return error;
         }
-
-        notifyIfNoLongerBusy(lastIsBusy);
-
-        // Return the last calculated output.
-        return result;
+        double wrapped = error - period * Math.floor((error + period / 2) / period);
+        if (hasPreviousError && wrapped != 0 && Math.signum(wrapped) != Math.signum(previousError)) {
+            double otherWay = wrapped - Math.signum(wrapped) * period;
+            if (Math.abs(otherWay) <= Math.abs(wrapped) + wrapHysteresis) {
+                wrapped = otherWay;
+            }
+        }
+        previousError = wrapped;
+        hasPreviousError = true;
+        return wrapped;
     }
 
     public static Builder builder() {
@@ -90,18 +80,72 @@ public class PID extends BasePIDController implements PositionControlAlgorithm {
     }
 
     public static class Builder extends CoefficientBuilderBase<Builder> {
-        private boolean directionalKF = true;
+        private DoubleSupplier kS = () -> 0;
+        private double deadband;
+        private double period;
+        private double wrapHysteresis = Double.NaN;
+
+        private Builder() {
+        }
 
         @Override
         protected Builder self() {
             return this;
         }
 
-        public Builder setDirectionalKF(boolean directionalKF) {
-            this.directionalKF = directionalKF;
+        /** Power to overcome friction, applied toward the target while outside the deadband. */
+        public Builder kS(double kS) { return kS(() -> kS); }
+
+        public Builder kS(DoubleSupplier kS) { this.kS = kS; return this; }
+
+        /**
+         * Within this distance of the target, stop correcting: only the feedforward is applied.
+         * Defaults to 0. Keep it at or below the tolerance you use to decide the mechanism has arrived.
+         */
+        public Builder deadband(double deadband) {
+            this.deadband = deadband;
             return this;
         }
 
-        public PID build() { return new PID(kP, kI, kD, kF, tolerance,  directionalKF); }
+        /**
+         * Treats positions as degrees that repeat every 360, so the controller takes the short way
+         * round: from 170 to -170 it moves 20, not 340. Near half a turn it keeps going the way it was
+         * going unless the other way is shorter by more than a margin (10 degrees by default; see
+         * {@link #hysteresis}), so a noisy sensor can't flip it back and forth. Useful for drivetrain
+         * heading; for a mechanism, {@code PositionControl} with {@code Travel.continuous()} does this.
+         */
+        public Builder continuous() {
+            return continuous(360);
+        }
+
+        /** {@link #continuous()} for positions that repeat every {@code period}, e.g. {@code 2 * Math.PI}. */
+        public Builder continuous(double period) {
+            if (!(period > 0)) {
+                throw new IllegalArgumentException("period must be positive");
+            }
+            this.period = period;
+            return this;
+        }
+
+        /**
+         * With {@link #continuous}: how much shorter the other way round must be before switching to
+         * it near half a turn, in position units. Defaults to 1/36 of the period; 0 always takes the
+         * strictly shortest way.
+         */
+        public Builder hysteresis(double margin) {
+            if (!(margin >= 0)) {
+                throw new IllegalArgumentException("margin must be 0 or more");
+            }
+            this.wrapHysteresis = margin;
+            return this;
+        }
+
+        public PID build() {
+            if (!Double.isNaN(wrapHysteresis) && period <= 0) {
+                throw new IllegalStateException("hysteresis only applies with continuous()");
+            }
+            double margin = Double.isNaN(wrapHysteresis) ? period / 36 : wrapHysteresis;
+            return new PID(kP, kI, kD, kS, feedforward, integralLimit, derivativeFilter, deadband, period, margin);
+        }
     }
 }

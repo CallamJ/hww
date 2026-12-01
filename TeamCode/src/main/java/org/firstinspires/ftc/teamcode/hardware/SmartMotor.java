@@ -5,6 +5,9 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
+import java.util.Collections;
+import java.util.function.DoubleSupplier;
+
 /**
  * A motor that behaves exactly like the SDK's {@link DcMotorEx}, with position and velocity cached
  * once per loop. Every method here uses the hub's own counts and the motor's direction, so
@@ -38,6 +41,44 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
     @Override
     public DcMotorEx getRaw() {
         return motor;
+    }
+
+    /**
+     * Starts building software position control on this motor, measured by its own encoder:
+     * {@code motor.positionControl().unitsPerTick(...).controller(...).tolerance(...).build()}.
+     * See {@link PositionControl}.
+     */
+    public PositionControl.Builder positionControl() {
+        return new PositionControl.Builder(Collections.singletonList(this), this::setPower, this::getCurrentPosition, this::useRawPower);
+    }
+
+    /**
+     * Position control measured by another sensor, e.g. {@code potentiometer::getAngle}. The source
+     * should already be in mechanism units (or set {@code unitsPerTick} to scale it).
+     */
+    public PositionControl.Builder positionControl(DoubleSupplier position) {
+        return new PositionControl.Builder(Collections.singletonList(this), this::setPower, position, this::useRawPower);
+    }
+
+    /**
+     * Starts building software velocity control on this motor, measured by its own encoder in
+     * ticks per second. See {@link VelocityControl}.
+     */
+    public VelocityControl.Builder velocityControl() {
+        return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, this::getVelocity, this::useRawPower);
+    }
+
+    /**
+     * Velocity control measured by another source, e.g. {@code motor.getEncoder()::getVelocity} for
+     * a high-speed external encoder.
+     */
+    public VelocityControl.Builder velocityControl(DoubleSupplier velocity) {
+        return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, velocity, this::useRawPower);
+    }
+
+    /** Software control sends plain power, so the hub's own speed loop mustn't reinterpret it. */
+    void useRawPower() {
+        motor.setMode(RunMode.RUN_WITHOUT_ENCODER);
     }
 
     /**

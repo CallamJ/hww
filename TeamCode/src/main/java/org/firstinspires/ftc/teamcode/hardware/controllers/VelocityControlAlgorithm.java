@@ -1,8 +1,10 @@
 package org.firstinspires.ftc.teamcode.hardware.controllers;
 
-/**
- * Control algorithm that operates directly on measured velocity values.
- */
-public interface VelocityControlAlgorithm extends ControlAlgorithm {
-    double calcVelocity(double targetVelocity, double actualVelocity);
+/** Turns a target and a measured velocity into an output power, e.g. {@link VelocityPID}. */
+public interface VelocityControlAlgorithm {
+    double calculate(double targetVelocity, double measuredVelocity);
+
+    /** Forgets accumulated state such as the integral; called when control resumes. */
+    default void reset() {
+    }
 }
