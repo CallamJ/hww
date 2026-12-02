@@ -94,6 +94,11 @@ public class Hardware {
     // Hubs
     // ---------------------------------------------------------------------------------------------
 
+    /** @return the SDK hardware map, for libraries that need one, e.g. Pedro's {@code Constants.create(hardware.getHardwareMap())}. */
+    public HardwareMap getHardwareMap() {
+        return hardwareMap;
+    }
+
     public Hub controlHub() {
         if (controlHub == null) {
             throw new DeviceNotFoundException("No Control Hub found. Connected hubs: " + hubs);

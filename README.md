@@ -17,7 +17,7 @@ public class ExampleOpMode extends OpModeCore {
         intake = hardware.motor("intake");       // by config name
         claw = hardware.controlHub().servo(0);   // by hub port, no config needed
 
-        prettyTelem.addData("Intake position", intake::getCurrentPosition);
+        display.show("Intake position", intake::getCurrentPosition);
     }
 
     @Override
@@ -28,7 +28,32 @@ public class ExampleOpMode extends OpModeCore {
 }
 ```
 
-`onInitialize` runs on init, `onRun` once on start and `onTick` every loop. Extend `TeleOpCore` instead to get edge-detected gamepads.
+`onInitialize` runs on init, `onInitLoop` every loop until start (nothing moves yet), `onRun` once on start and `onTick` every loop. Extend `TeleOpCore` instead to get edge-detected gamepads. Hooks must return quickly; to wait for something, schedule a command (see `commands/`).
+
+For a robot shared by several opmodes, write its mechanisms once in a `Robot` and name it in each opmode:
+
+```java
+public class Chip extends Robot {
+    public final PositionControl lift;
+    public Chip(RobotContext context) {
+        super(context);
+        lift = hardware().expansionHub().motor(0).positionControl()...build();
+    }
+}
+
+public abstract class MainTeleOp extends RobotTeleOp<Chip> { ... }   // robot.lift
+@TeleOp(name = "Red TeleOp")
+public class RedTeleOp extends MainTeleOp { @Override protected Alliance alliance() { return Alliance.RED; } }
+
+public abstract class FarAuto extends RobotAuto<Chip> {          // one routine...
+    @Override protected Pose startPose() { return getAlliance().pick(RED_START, BLUE_START); }
+    @Override protected Command routine() { return sequence(robot.lift.moveTo(28), ...); }
+}
+@Autonomous(name = "Red Far")                                     // ...and one line per alliance
+public class RedFar extends FarAuto { @Override protected Alliance alliance() { return Alliance.RED; } }
+```
+
+The framework builds the robot for each run, moves an auto to its start pose, and runs its routine at start.
 
 ## Layout
 

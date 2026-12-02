@@ -3,32 +3,35 @@ package org.firstinspires.ftc.teamcode.core;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 /**
- * Base class for tele-operated op modes that need stable edge-triggered gamepad handling.
+ * Base class for tele-operated op modes that need stable edge-triggered gamepad handling: write
+ * {@link #checkGamepads} and read presses like {@code gamepad2.aPressed()}. Gamepads are only
+ * checked after start; a button held through start doesn't count as a fresh press.
  */
 public abstract class TeleOpCore extends OpModeCore {
 
 	protected final Gamepad previousGamepad1 = new Gamepad();
 	protected final Gamepad previousGamepad2 = new Gamepad();
 
-	/**
-	 * Captures the starting controller state before consumer initialization so button edge detection
-	 * is valid on the first loop. TeleOp consumers cannot override this framework step.
-	 */
 	@Override
-	protected final void frameworkInitialize(){
-		//save the current gamepad states to compare against to avoid errors
-		previousGamepad1.copy(gamepad1);
-		previousGamepad2.copy(gamepad2);
+	final void frameworkInitialize(){
+		rememberGamepads();
 	}
 
-	/**
-	 * Processes gamepad transitions before running the shared framework tick behavior.
-	 * Overrides of this method must call {@code super.frameworkTick()}.
-	 */
+	/** Keeps the remembered state current through init, so the first loop's presses are real. */
 	@Override
-	protected void frameworkTick() {
+	final void frameworkInitTick(){
+		rememberGamepads();
+	}
+
+	@Override
+	final void frameworkTick() {
 		checkGamepads();
 		super.frameworkTick();
+	}
+
+	private void rememberGamepads(){
+		previousGamepad1.copy(gamepad1);
+		previousGamepad2.copy(gamepad2);
 	}
 
 	/**
@@ -42,11 +45,11 @@ public abstract class TeleOpCore extends OpModeCore {
 		Gamepad gamepad2Base = new Gamepad();
 		gamepad2Base.copy(this.gamepad2);
 
-        // wrap with our own gamepad wrapper, since the official SDK can lie about rising/falling edge detections
-        SmartGamepad gamepad1 = new SmartGamepad(gamepad1Base, previousGamepad1);
-        SmartGamepad gamepad2 = new SmartGamepad(gamepad2Base, previousGamepad2);
+		// wrap with our own gamepad wrapper, since the official SDK can lie about rising/falling edge detections
+		SmartGamepad gamepad1 = new SmartGamepad(gamepad1Base, previousGamepad1);
+		SmartGamepad gamepad2 = new SmartGamepad(gamepad2Base, previousGamepad2);
 
-		checkGamepads(gamepad1, gamepad2);
+		watched("checkGamepads", HOOK_LIMIT_MS, () -> checkGamepads(gamepad1, gamepad2));
 
 		//save the last gamepad state to compare again later
 		previousGamepad1.copy(gamepad1Base);
@@ -54,7 +57,8 @@ public abstract class TeleOpCore extends OpModeCore {
 	}
 
 	/**
-	 * Check for button updates on all controllers.
+	 * Check for button updates on all controllers. Runs every loop after start, before
+	 * {@link #onTick()}.
 	 *
 	 * @param gamepad1 the state of gamepad1.
 	 * @param gamepad2 the state of gamepad2.

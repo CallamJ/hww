@@ -1,21 +1,65 @@
 package org.firstinspires.ftc.teamcode.core;
 
 import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.hardware.Hardware;
 import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.commands.Scheduler;
 import org.firstinspires.ftc.teamcode.utilities.PersistentStorage;
-import org.firstinspires.ftc.teamcode.utilities.PrettyTelemetry;
 
 /**
- * The most core features of any OpMode without any robot-specific code, usable on any control hub to start an opmode with all the custom components initialized properly.
+ * The base of every opmode: it creates {@link #hardware} and telemetry, runs the loop, steps
+ * commands and controls, and cleans up. Put your code in the hooks; none of them need {@code super}:
+ * <ul>
+ *   <li>{@link #onInitialize()}: once, when INIT is pressed.</li>
+ *   <li>{@link #onInitLoop()}: every loop between INIT and start. Readings are live and telemetry
+ *   updates, but commands and controls don't run, so nothing moves.</li>
+ *   <li>{@link #onRun()}: once, when start is pressed.</li>
+ *   <li>{@link #onTick()} (and {@link #beforeTick()}): every loop after start.</li>
+ * </ul>
+ * Hooks must return quickly so the loop keeps running: to wait for something, schedule a command
+ * ({@code lift.moveTo(28)}, {@code waitUntil(...)}) rather than looping. A hook still running after
+ * a second (ten for {@code onInitialize}) puts a warning on the Driver Station.
+ * <p>
+ * For a robot whose mechanisms are shared between opmodes, extend {@link RobotTeleOp} or
+ * {@link RobotAuto} instead.
  */
 public abstract class OpModeCore extends LinearOpMode {
+	static final long HOOK_LIMIT_MS = 1_000;
+	static final long INIT_LIMIT_MS = 10_000;
+
 	private static OpModeCore instance;
 	protected Hardware hardware;
-	protected PrettyTelemetry prettyTelem;
+	/** What the robot shows on the Driver Station and Panels; see {@link Display}. */
+	protected Display display;
+
+	/**
+	 * Not available in HWW opmodes: use {@link #display} ({@code display.show}, {@code display.put},
+	 * {@code display.log}). {@link Display} drives the SDK telemetry, so writing to it directly would
+	 * add a new line every loop.
+	 */
+	@Deprecated
+	protected final UseDisplayInstead telemetry = null;
+
+	/**
+	 * Not available in HWW opmodes: get devices from {@link #hardware}, which caches them and keeps
+	 * one object per device. Libraries that need the SDK map can use {@code hardware.getHardwareMap()}.
+	 */
+	@Deprecated
+	protected final UseHardwareInstead hardwareMap = null;
+
+	/** Placeholder for the SDK's {@code telemetry}, so using it fails to compile with this name; use {@code display}. */
+	public static final class UseDisplayInstead {
+		private UseDisplayInstead(){}
+	}
+
+	/** Placeholder for the SDK's {@code hardwareMap}, so using it fails to compile with this name; use {@code hardware}. */
+	public static final class UseHardwareInstead {
+		private UseHardwareInstead(){}
+	}
 	private final Scheduler scheduler = new Scheduler();
+	private final HookWatchdog watchdog = new HookWatchdog();
 
 	/**
 	 * Returns the currently running {@link OpModeCore} instance.
@@ -26,112 +70,144 @@ public abstract class OpModeCore extends LinearOpMode {
 		return instance;
 	}
 
-	/**
-	 * Returns the shared pretty telemetry wrapper for the active op mode.
-	 *
-	 * @return the active {@link PrettyTelemetry} instance.
-	 */
-	public static PrettyTelemetry getTelemetry(){
-		return instance.prettyTelem;
-	}
-
-	/**
-	 * Runs the FTC linear op mode lifecycle and dispatches to framework hooks in a fixed order.
-	 */
+	/** Runs the whole opmode: init, the init loop, start, the loop, and cleanup. Not overridable. */
 	@Override
-	public void runOpMode(){
+	public final void runOpMode(){
 		instance = this;
+		watchdog.start();
 		try {
 			initialize();
-			waitForStart();
-			runStartHook();
-			while(opModeIsActive()){
+			while (opModeInInit()) {
+				initTick();
+			}
+			if (isStopRequested()) {
+				return;
+			}
+			watched("onRun", HOOK_LIMIT_MS, this::onRun);
+			robotStart();
+			while (opModeIsActive()) {
 				tick();
 			}
 		} finally {
-			if (hardware != null) {
-				hardware.close();
+			try {
+				if (hardware != null) {
+					robotStop();
+				}
+			} finally {
+				if (hardware != null) {
+					hardware.close();
+				}
+				Display.clearCurrent(display);
+				watchdog.stop();
 			}
 		}
 	}
 
-	/**
-	 * Performs one-time framework initialization, runs framework pre-initialization,
-	 * and then invokes {@link #onInitialize()} for subclass setup.
-	 */
-	protected void initialize(){
-		this.hardware = new Hardware(hardwareMap);
-		PersistentStorage.init(hardwareMap);
-		this.prettyTelem = new PrettyTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
+	private void initialize(){
+		this.hardware = new Hardware(super.hardwareMap);
+		PersistentStorage.init(super.hardwareMap);
+		TelemetryManager panels = PanelsTelemetry.INSTANCE.getTelemetry();
+		this.display = new Display(super.telemetry, new Display.Panels() {
+			@Override public void addData(String key, Object value) { panels.addData(key, value); }
+			@Override public void addLine(String line) { panels.addLine(line); }
+			@Override public void update() { panels.update(); }
+		}, Display::writeToRobotLog);
+		Display.setCurrent(display);
 		frameworkInitialize();
-		onInitialize();
+		robotInitialize();
+		watched("onInitialize", INIT_LIMIT_MS, this::onInitialize);
+	}
+
+	private void initTick(){
+		hardware.invalidateCaches();
+		frameworkInitTick();
+		watched("onInitLoop", HOOK_LIMIT_MS, this::onInitLoop);
+		display.update();
 	}
 
 	/**
-	 * Hook for framework-owned initialization that must happen before consumer setup.
-	 * Consumers should use {@link #onInitialize()} for their own setup.
-	 */
-	protected void frameworkInitialize(){}
-
-	/**
-	 * Hook for subclass-specific initialization after framework services and telemetry are ready.
-	 * Runs when the 'init' button is pressed on the Driver Station.
-	 */
-	protected void onInitialize(){}
-
-	/**
-	 * Runs the subclass start hook once after {@link #waitForStart()} completes. Private and not
-	 * called {@code run()}, so {@code run(...)} inside an opmode means the command factory.
-	 */
-	private void runStartHook(){
-		onRun();
-	}
-
-	/**
-	 * Hook for subclass work that should run once when the op mode starts.
-	 * Runs when the play button is pressed on the Driver Station.
-	 */
-	protected void onRun(){}
-
-	/**
-	 * Runs one full tick in this order:
-	 * {@link #beforeTick()}, {@link #frameworkTick()}, {@link #onTick()}, then scheduled
-	 * {@link Command}s, then every {@code PositionControl}/{@code VelocityControl} built from
-	 * {@link #hardware}, so targets set anywhere in the loop, by code or commands, take effect in
-	 * the same loop.
-	 * <p>
-	 * If you want to invoke a tick, this is the standard method to call.
+	 * Runs one loop in this order: {@link #beforeTick()}, the framework step (fresh readings,
+	 * telemetry, gamepads in teleop), the robot's update, {@link #onTick()}, scheduled
+	 * {@link Command}s, then every {@code PositionControl}/{@code VelocityControl}, so targets set
+	 * anywhere in the loop, by code or commands, take effect in the same loop.
 	 */
 	public final void tick(){
-		beforeTick();
+		watched("beforeTick", HOOK_LIMIT_MS, this::beforeTick);
 		frameworkTick();
-		onTick();
-		scheduler.update();
+		robotTick();
+		watched("onTick", HOOK_LIMIT_MS, this::onTick);
+		watched("a command", HOOK_LIMIT_MS, scheduler::update);
 		hardware.updateControls();
 	}
 
 	/**
-	 * Hook for subclass work that must happen before the framework tick runs.
-	 * Runs before {@link #frameworkTick()}, meaning that it will run before any hardware updates.
+	 * Not used in HWW opmodes: the framework runs init, the init loop and start for you. Put code for
+	 * start in {@link #onRun()}.
+	 *
+	 * @throws IllegalStateException always.
 	 */
-	protected void beforeTick(){}
-
-	/**
-	 * Performs the shared framework tick behavior. Subclasses that override this must call {@code super.frameworkTick()}.
-	 * Do not override this method unless you know what you're doing.
-	 */
-	protected void frameworkTick(){
-		hardware.invalidateCaches();
-		this.prettyTelem.update();
+	@Deprecated
+	@Override
+	public final void waitForStart(){
+		throw new IllegalStateException("waitForStart() isn't used in HWW opmodes: the framework runs init and start itself. Put code for start in onRun().");
 	}
 
-	/**
-	 * Hook for subclass work that should run after the framework tick completes.
-	 * Runs after {@link #frameworkTick()}, meaning that it will run after any hardware updates.
-	 * <p>
-	 * If you want to run something every tick, this is the standard method to override.
-	 */
+	// ---------------------------------------------------------------------------------------------
+	// Hooks for your code. None need super.
+	// ---------------------------------------------------------------------------------------------
+
+	/** Once, when INIT is pressed, after {@link #hardware} and telemetry are ready. */
+	protected void onInitialize(){}
+
+	/** Every loop between INIT and start. Readings are live; nothing moves until start. */
+	protected void onInitLoop(){}
+
+	/** Once, when start is pressed. */
+	protected void onRun(){}
+
+	/** Every loop after start, before fresh readings are taken. */
+	protected void beforeTick(){}
+
+	/** Every loop after start, with fresh readings. The usual place for per-loop code. */
 	protected void onTick(){}
+
+	// ---------------------------------------------------------------------------------------------
+	// Framework steps. Package-private, so only the framework's own classes can hook in.
+	// ---------------------------------------------------------------------------------------------
+
+	/** Framework setup before {@link #onInitialize()}. */
+	void frameworkInitialize(){}
+
+	/** Framework work each init loop, before {@link #onInitLoop()}. */
+	void frameworkInitTick(){}
+
+	/** Fresh readings and telemetry each loop after start. */
+	void frameworkTick(){
+		hardware.invalidateCaches();
+		display.update();
+	}
+
+	/** Building the robot, before {@link #onInitialize()}. */
+	void robotInitialize(){}
+
+	/** Right after {@link #onRun()}. */
+	void robotStart(){}
+
+	/** Each loop after the framework step, before {@link #onTick()}. */
+	void robotTick(){}
+
+	/** When the opmode ends, however it ends, before hardware is closed. */
+	void robotStop(){}
+
+	/** Runs {@code code}, warning on the Driver Station if it hasn't returned after {@code limitMs}. */
+	final void watched(String hook, long limitMs, Runnable code){
+		watchdog.enter(hook, limitMs);
+		try {
+			code.run();
+		} finally {
+			watchdog.exit();
+		}
+	}
 
 	// ---------------------------------------------------------------------------------------------
 	// Commands. The scheduler belongs to this opmode run, so nothing carries over to the next one.

@@ -1,0 +1,100 @@
+package org.firstinspires.ftc.teamcode.core;
+
+import org.firstinspires.ftc.teamcode.commands.Command;
+import org.firstinspires.ftc.teamcode.utilities.Pose;
+
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * An autonomous for a {@link Robot}: name the robot, say where it starts, and give the routine.
+ * Write one class per routine and a one-line class per alliance:
+ * <pre>{@code
+ * public abstract class FarAuto extends RobotAuto<Chip> {
+ *     @Override protected Pose startPose() { return getAlliance().pick(RED_START, BLUE_START); }
+ *     @Override protected Command routine() {
+ *         return sequence(follow(robot.follower, toGoal()), robot.shooter.fireAll());
+ *     }
+ * }
+ *
+ * @Autonomous(name = "Red Far")
+ * public class RedFar extends FarAuto { @Override protected Alliance alliance() { return Alliance.RED; } }
+ * }</pre>
+ * The robot is built and moved to {@link #startPose()} at INIT, before {@link #onInitialize()}.
+ * {@link #routine()} is built when start is pressed, right after {@link #onRun()}, so it can use
+ * anything worked out during init (e.g. in {@link #onInitLoop()}), and then scheduled. Telemetry
+ * shows how long the routine ran.
+ */
+public abstract class RobotAuto<R extends Robot> extends OpModeCore {
+    /** The robot, built before {@link #onInitialize()}. */
+    protected R robot;
+
+    /** Not available in autos: competition rules don't allow gamepad input during auto, init included. */
+    @Deprecated
+    protected final NoGamepadsInAuto gamepad1 = null;
+
+    /** Not available in autos: competition rules don't allow gamepad input during auto, init included. */
+    @Deprecated
+    protected final NoGamepadsInAuto gamepad2 = null;
+
+    /** Placeholder for the SDK's gamepads in autos, so using them fails to compile with this name. */
+    public static final class NoGamepadsInAuto {
+        private NoGamepadsInAuto() {
+        }
+    }
+    private Alliance alliance;
+    private Command routine;
+    private long startNanos;
+    private double endedAfterSeconds = Double.NaN;
+
+    /** The alliance this auto plays for. Each alliance's version of a routine says which. */
+    protected abstract Alliance alliance();
+
+    /** Where the robot starts on the field, for {@link #getAlliance()}; null leaves it as the robot set it up. */
+    protected abstract Pose startPose();
+
+    /** The auto itself. Built when start is pressed, right after {@link #onRun()}. */
+    protected abstract Command routine();
+
+    /** @return the alliance this run plays for. */
+    protected final Alliance getAlliance() {
+        return alliance;
+    }
+
+    @Override
+    final void robotInitialize() {
+        alliance = Objects.requireNonNull(alliance(), getClass().getSimpleName() + ".alliance() returned null");
+        robot = Robots.create(getClass(), RobotAuto.class, new RobotContext(hardware, hardware.getHardwareMap(), display, alliance));
+        Pose start = startPose();
+        if (start != null) {
+            robot.setPose(start);
+        }
+        display.show("Alliance", this::getAlliance);
+        display.show("Auto", this::status);
+    }
+
+    @Override
+    final void robotStart() {
+        routine = Objects.requireNonNull(routine(), getClass().getSimpleName() + ".routine() returned null");
+        startNanos = System.nanoTime();
+        schedule(routine);
+    }
+
+    @Override
+    final void robotTick() {
+        robot.update();
+        if (routine != null && Double.isNaN(endedAfterSeconds) && !isScheduled(routine)) {
+            endedAfterSeconds = (System.nanoTime() - startNanos) / 1e9;
+        }
+    }
+
+    private String status() {
+        if (routine == null) {
+            return "waiting for start";
+        }
+        if (!Double.isNaN(endedAfterSeconds)) {
+            return String.format(Locale.US, "routine ended after %.1f s", endedAfterSeconds);
+        }
+        return String.format(Locale.US, "running, %.1f s", (System.nanoTime() - startNanos) / 1e9);
+    }
+}
