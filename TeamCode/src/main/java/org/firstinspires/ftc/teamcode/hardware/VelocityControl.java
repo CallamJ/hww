@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
+import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.hardware.controllers.VelocityControlAlgorithm;
 import org.firstinspires.ftc.teamcode.hardware.filters.SlewRateLimiter;
 
@@ -66,6 +67,22 @@ public final class VelocityControl implements Updatable {
     /** Slows to a stop under control; the mechanism is driven toward 0. */
     public void stop() {
         setTarget(0);
+    }
+
+    /**
+     * @return a command that sets the speed to {@code speed} and finishes once it's up to speed (no
+     * longer {@link #isBusy()}). It requires this control. Cancelling it leaves the speed set.
+     */
+    public Command spinUpTo(double speed) {
+        return Command.build()
+                .onStart(() -> setTarget(speed))
+                .doneWhen(() -> !isBusy())
+                .requires(this);
+    }
+
+    /** @return a command that slows to a stop under control and finishes once stopped. It requires this control. */
+    public Command spinDown() {
+        return spinUpTo(0);
     }
 
     /** @return the speed being held; NaN before the first target. */

@@ -6,7 +6,8 @@ import java.util.function.DoubleSupplier;
 
 /**
  * Builder settings shared by {@link PID} and {@link VelocityPID}. Every gain takes either a number
- * or a {@link DoubleSupplier} for live tuning, e.g. {@code kP(() -> LiveMatchTuning.turretKP)}.
+ * or a {@link DoubleSupplier} for live tuning, e.g. {@code kP(() -> TurretTuning.kP)} with a static
+ * field on a Panels {@code @Configurable} class.
  */
 public abstract class CoefficientBuilderBase<T extends CoefficientBuilderBase<T>> {
     protected DoubleSupplier kP = () -> 0;

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
+import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.hardware.controllers.PositionControlAlgorithm;
 import org.firstinspires.ftc.teamcode.hardware.controllers.TrapezoidProfile;
 
@@ -115,6 +116,19 @@ public final class PositionControl implements Updatable {
     /** @return the position being driven to, after {@link Travel}; NaN before the first target. */
     public double getTarget() {
         return hasTarget ? target : Double.NaN;
+    }
+
+    /**
+     * @return a command that sets the target to {@code target} and finishes once the mechanism has
+     * arrived (no longer {@link #isBusy()}). It requires this control, so it interrupts any other
+     * command moving it. Cancelling it doesn't stop the mechanism: the control keeps its target.
+     * A new command each call.
+     */
+    public Command moveTo(double target) {
+        return Command.build()
+                .onStart(() -> setTarget(target))
+                .doneWhen(() -> !isBusy())
+                .requires(this);
     }
 
     /** @return the current position, in mechanism units. */

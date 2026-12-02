@@ -22,12 +22,12 @@ If you find yourself wanting to add a file path, mechanism name, or pitfall patt
      - `git diff --name-only <base>..<head>`
 
 2. **Identify high-risk paths via AGENTS.md.**
-   - Cross-reference the changed files against AGENTS.md's *Project Map*, *Primary Entry Points*, and *Active Control Surfaces*. Anything those sections name is high-signal.
+   - Cross-reference the changed files against AGENTS.md's *Project Map* and *Primary Entry Points*. Anything those sections name is high-signal.
    - Treat the entrypoints AGENTS.md identifies as likely execution hubs even if they were not directly edited.
 
 3. **Follow each risky diff into live behavior.**
    - Don't stop at changed lines. Walk the diff into the opmode that constructs or calls it, the subsystem coordinator it touches, and the hardware wrapper or persistence bridge it depends on.
-   - Use AGENTS.md's *Key Non-Obvious Contracts*, *State Machines And Coordinators*, and *Implicit Bridges Between Systems* as the map for what the diff might break.
+   - Use AGENTS.md's *Key Non-Obvious Contracts*, *Persistence*, and the command scheduling rules as the map for what the diff might break.
 
 4. **Check the diff against AGENTS.md's *Repo-Specific Failure Patterns*.**
    - That section enumerates failure modes tied to this codebase's conventions. Run it as a checklist against the changed paths.

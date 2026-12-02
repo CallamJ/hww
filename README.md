@@ -38,6 +38,8 @@ Everything is under `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`:
 | --- | --- |
 | `core/` | OpMode base classes |
 | `core/implementations/` | OpModes that use the wrapper (write your code here!) |
+| `commands/` | Commands and the scheduler, for autos and button macros |
+| `hardware/` | Hardware wrappers, mechanism control, gearing and vendor parts |
 
 ## Build
 
