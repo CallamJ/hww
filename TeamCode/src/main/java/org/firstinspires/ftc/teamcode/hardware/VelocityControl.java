@@ -16,6 +16,7 @@ import java.util.function.LongSupplier;
  *         .unitsPerTick(Gearing.encoder(28).rpmPerTick())   // RPM
  *         .controller(VelocityPID.builder().kP(0.0005).kV(0.00042).kS(0.03).build())
  *         .maxAcceleration(3000)                          // RPM per second
+ *         .referenceVoltage(12.5)                         // output scaled against the battery
  *         .tolerance(100)
  *         .build();
  *
@@ -33,6 +34,8 @@ public final class VelocityControl implements Updatable {
     private final VelocityControlAlgorithm controller;
     private final double tolerance;
     private final SlewRateLimiter ramp;
+    private final double referenceVolts;
+    private final DoubleSupplier batteryVolts;
 
     private boolean enabled = true;
     private boolean hasTarget;
@@ -45,6 +48,8 @@ public final class VelocityControl implements Updatable {
         this.rawVelocity = builder.rawVelocity;
         this.unitsPerTick = builder.unitsPerTick;
         this.controller = builder.controller;
+        this.referenceVolts = builder.referenceVolts;
+        this.batteryVolts = builder.batteryVolts;
         this.tolerance = builder.tolerance;
         this.ramp = builder.maxAcceleration > 0 ? new TimedSlewRateLimiter(builder.maxAcceleration, builder.clock) : null;
     }
@@ -122,7 +127,8 @@ public final class VelocityControl implements Updatable {
             return;
         }
         command = ramp != null ? ramp.compute(target) : target;
-        power = controller.calculate(command, getVelocity());
+        power = BatteryMonitor.compensate(controller.calculate(command, getVelocity()),
+                referenceVolts, referenceVolts > 0 ? batteryVolts.getAsDouble() : Double.NaN);
         output.accept(power);
     }
 
@@ -152,6 +158,8 @@ public final class VelocityControl implements Updatable {
         private double tolerance = Double.NaN;
         private double maxAcceleration;
         private LongSupplier clock = System::nanoTime;
+        private double referenceVolts;
+        private DoubleSupplier batteryVolts;
 
         Builder(List<? extends Device> devices, DoubleConsumer output, DoubleSupplier rawVelocity, Runnable prepare) {
             this.devices = devices;
@@ -196,6 +204,36 @@ public final class VelocityControl implements Updatable {
             return this;
         }
 
+        /**
+         * Scales the output against the battery: power x {@code referenceVolts} / battery voltage,
+         * limited to ±1, so the mechanism behaves the same however charged the battery is, and a flywheel holds its speed as the battery drains.
+         * Covers every term. It can't add voltage that isn't there: full power on a weak
+         * battery stays full power. Reads {@code Hardware.getBatteryVoltage()}.
+         * <p>
+         * Two ways to use it:
+         * <ul>
+         *   <li><b>On before tuning</b> (simplest): pick any fixed value, e.g. 12, and tune as usual;
+         *   the gains absorb it.</li>
+         *   <li><b>Added to gains you've already tuned</b>: pass the battery voltage you tuned them
+         *   at, so they behave as they did then.</li>
+         * </ul>
+         *
+         * @param referenceVolts the battery voltage the output is scaled relative to, e.g. 12.5.
+         */
+        public Builder referenceVoltage(double referenceVolts) {
+            if (!(referenceVolts >= 6 && referenceVolts <= 20)) {
+                throw new IllegalArgumentException("referenceVoltage is a battery voltage, e.g. 12.5, not " + referenceVolts);
+            }
+            this.referenceVolts = referenceVolts;
+            return this;
+        }
+
+        /** For tests: where the battery voltage comes from. */
+        Builder batteryVoltage(DoubleSupplier batteryVolts) {
+            this.batteryVolts = batteryVolts;
+            return this;
+        }
+
         /** For tests: the clock used for ramping. */
         Builder clock(LongSupplier clock) {
             this.clock = clock;
@@ -209,6 +247,7 @@ public final class VelocityControl implements Updatable {
             if (Double.isNaN(tolerance)) {
                 throw new IllegalStateException("VelocityControl needs a tolerance, so isBusy() knows when it's up to speed");
             }
+            batteryVolts = PositionControl.batterySource(referenceVolts, batteryVolts, devices);
             Hardware owner = Device.claimForControl(devices);
             prepare.run();
             VelocityControl control = new VelocityControl(this);

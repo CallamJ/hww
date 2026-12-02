@@ -11,10 +11,11 @@ import org.firstinspires.ftc.teamcode.hardware.SmartAnalogInput;
  * or both:
  * <pre>{@code
  * AnalogEncoder absolute = Melonbotics.analogEncoder(hub.analog(0));
- * PositionControl arm = hub.motor(1).positionControl()
- *         .unitsPerTick(Melonbotics.encoder().degreesPerTick())   // encoder on the arm's shaft
+ * PositionControl arm = hub.motor(1).positionControl()              // quadrature in motor port 1's encoder input
+ *         .unitsPerTick(Melonbotics.encoder().degreesPerTick())       // encoder on the arm's shaft
+ *         .absolute(absolute, 1)                                      // its analog side, one arm degree per degree
+ *         .startNear(45)                                              // arm travels -30 to 120, so 45 is its middle
  *         ...
- * arm.resetPosition(absolute.getAngleNear(45));   // arm travels -30 to 120, so 45 is its middle
  * }</pre>
  * Figures are from Melonbotics' docs: 1024 quadrature cycles per revolution, and an analog output
  * from 0 V to 3.2 V when powered at 3.3 V. They don't state the analog direction or zero, so check

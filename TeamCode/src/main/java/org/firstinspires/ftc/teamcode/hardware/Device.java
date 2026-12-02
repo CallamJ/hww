@@ -78,6 +78,16 @@ public abstract class Device {
 	 *
 	 * @return the {@link Hardware} that should update the control, or null if none came from one
 	 */
+	/** @return the {@link Hardware} the first of {@code devices} came from, or null if none came from one. */
+	static Hardware ownerOf(List<? extends Device> devices){
+		for (Device device : devices) {
+			if (device.owner != null) {
+				return device.owner;
+			}
+		}
+		return null;
+	}
+
 	static Hardware claimForControl(List<? extends Device> devices){
 		for (Device device : devices) {
 			if (device.controlled) {

@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.configuration.LynxConstants;
 import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.internal.usb.EthernetOverUsbSerialNumber;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraName;
+import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
 
 import java.net.InetAddress;
@@ -60,6 +61,7 @@ public class Hardware {
     private final List<Caching> caches = new ArrayList<>();
     private final List<Map.Entry<String, Runnable>> closeActions = new ArrayList<>();
     private final List<Updatable> controls = new ArrayList<>();
+    private final BatteryMonitor battery = new BatteryMonitor(this::readBatteryVoltage, System::nanoTime);
     /** Registry key for a Limelight that {@link #limelight()} is still looking for. */
     private static final Object USB_LIMELIGHT_SEARCH = new Object();
     private SmartLimelight3A usbLimelight;
@@ -296,8 +298,33 @@ public class Hardware {
      * cleared first so devices that refresh on invalidation read new data.
      */
     public void invalidateCaches() {
+        battery.update();
         hubs.forEach(hub -> hub.getModule().clearBulkCache());
         caches.forEach(Caching::invalidateCache);
+    }
+
+    /**
+     * @return the battery voltage, smoothed, or NaN if no reading has come in. The first call reads
+     * it, and from then on it is re-read at the start of a loop every
+     * {@link #setBatteryReadIntervalMs interval} (100 ms by default). A battery read is its own
+     * request to the hub, so it costs a few milliseconds; nothing reads it unless asked.
+     */
+    public double getBatteryVoltage() {
+        return battery.getVoltage();
+    }
+
+    /**
+     * How often {@link #getBatteryVoltage()} is re-read once in use. Longer costs less loop time but
+     * follows the battery's sag under load less closely; a very long interval effectively reads it
+     * once at the start.
+     */
+    public void setBatteryReadIntervalMs(long intervalMs) {
+        battery.setIntervalMs(intervalMs);
+    }
+
+    private double readBatteryVoltage() {
+        Hub hub = controlHub != null ? controlHub : hubs.isEmpty() ? null : hubs.get(0);
+        return hub == null ? Double.NaN : hub.getModule().getInputVoltage(VoltageUnit.VOLTS);
     }
 
     /**

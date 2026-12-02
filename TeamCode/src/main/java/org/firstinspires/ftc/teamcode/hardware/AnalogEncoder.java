@@ -13,10 +13,15 @@ import org.firstinspires.ftc.teamcode.utilities.Direction;
  * // On the mechanism itself: absolute, and Travel.continuous() handles the 0/360 seam
  * crServo.positionControl(steer::getAngle).travel(Travel.continuous())...
  *
- * // On the motor side of a 20 -> 60 stage: count turns, then gear down
+ * // Geared to the mechanism (on the 20-tooth side of a 20 -> 60 stage): count turns, and tell the
+ * // control the scale, as with any encoder
  * motor.positionControl(armEncoder::getTotalAngle)
  *      .unitsPerTick(Gearing.encoder(360).stage(20, 60).degreesPerTick())...
  * }</pre>
+ * Readings are always in degrees of the encoder's own shaft, like a motor encoder's ticks; whatever
+ * uses them is told how they become mechanism units ({@code Gearing.encoder(360)}, since a sensor
+ * reporting degrees counts 360 per turn).
+ * <p>
  * <b>Absolute only within one turn of the encoder.</b> On the mechanism itself (1:1), the angle is
  * known at power-on. Geared, one encoder turn covers less of the mechanism (a third, through a
  * 20 -> 60 stage); if the mechanism can move further than that, the reading at power-on is
@@ -28,20 +33,11 @@ import org.firstinspires.ftc.teamcode.utilities.Direction;
  * per loop: fine on a slow output (a 312 RPM shaft turns about a tenth of a turn per 20 ms loop),
  * hopeless on a bare motor shaft.
  * <p>
- * <b>With a quadrature output too</b> (Melonbotics' Encoder or AndyMark's HexBore, which have
- * helpers in their vendor classes): plug the quadrature side into a motor port's encoder input for
- * fast, fine, multi-turn counting, and start that count from the absolute reading. Set both
- * directions first so they count the same way:
- * <pre>{@code
- * AnalogEncoder absolute = AndyMark.hexBoreAnalogEncoder(hub.analog(0));   // its output tops out near 1 V
- * PositionControl turret = hub.motor(1).positionControl()     // quadrature in motor port 1's encoder input
- *         .unitsPerTick(AndyMark.hexBore().degreesPerTick())
- *         ...
- *         .build();
- * turret.resetPosition(absolute.getAngleNear(0));             // reads -10, not 350, just right of centre
- * }</pre>
- * If the mechanism can travel more than one turn (a cabled turret going 200° each way), angles in
- * the overlap are ambiguous: pass the last known position as the reference instead of 0.
+ * <b>With a quadrature sensor too</b> (the other output of Melonbotics' Encoder or AndyMark's
+ * HexBore, or the motor's own encoder): steer by the quadrature for fast, fine, multi-turn counting,
+ * and give this to the control as its absolute sensor, which sets the starting position and can
+ * keep correcting slips. See {@code PositionControl.Builder.absolute}. Set both directions first so
+ * they count the same way.
  * <p>
  * This reads the input's unfiltered voltage, because a filter would average readings across the
  * seam (3.3 V and 0 V average to 180°). Like other sensor wrappers it holds no cache of its own;
@@ -103,8 +99,8 @@ public class AnalogEncoder extends Device {
     }
 
     /** Degrees added to the angle, e.g. to make the mechanism's zero read 0. Restarts the turn count. */
-    public void setOffset(double degrees) {
-        offset = degrees;
+    public void setOffset(double offset) {
+        this.offset = offset;
         restartTurnCount();
     }
 
@@ -112,7 +108,7 @@ public class AnalogEncoder extends Device {
         return offset;
     }
 
-    /** Makes the current position read 0 degrees, and the total angle 0. */
+    /** Makes the current position read 0, and the total angle 0. */
     public void reset() {
         offset = 0;
         offset = -getAngle();
@@ -137,8 +133,7 @@ public class AnalogEncoder extends Device {
      * arm that goes from -30 to 120).
      */
     public double getAngleNear(double reference) {
-        double difference = wrap(getAngle() - reference + 180) - 180;
-        return reference + difference;
+        return reference + wrap(getAngle() - reference + 180) - 180;
     }
 
     /**

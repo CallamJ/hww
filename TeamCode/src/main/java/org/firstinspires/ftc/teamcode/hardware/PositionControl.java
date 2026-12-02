@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.hardware.controllers.TrapezoidProfile;
 import java.util.List;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
+import java.util.function.DoubleUnaryOperator;
 import java.util.function.LongSupplier;
 
 /**
@@ -30,6 +31,19 @@ import java.util.function.LongSupplier;
  * With {@link Builder#profile(double, double)}, the target moves smoothly toward the goal at
  * limited speed and acceleration, and the controller follows it; {@link Builder#kV} and
  * {@link Builder#kA} add power for the planned speed and acceleration.
+ * <p>
+ * <b>Two sensors.</b> With {@link Builder#absolute}, the control also reads an absolute sensor (a
+ * potentiometer or {@link AnalogEncoder}) told its own scale, alongside the one it steers by. It
+ * takes its starting position from the absolute sensor, so there's no homing, and with a time
+ * constant it keeps pulling toward it, correcting slips and backlash while steering by the smooth
+ * quadrature:
+ * <pre>{@code
+ * PositionControl arm = hub.motor(1).positionControl()
+ *         .unitsPerTick(Melonbotics.encoder().stage(20, 60).degreesPerTick())         // quadrature -> arm
+ *         .absolute(absolute, Gearing.encoder(360).stage(20, 60).degreesPerTick())    // absolute -> arm
+ *         .startNear(45)                                                              // middle of travel
+ *         ...
+ * }</pre>
  */
 public final class PositionControl implements Updatable {
     private final DoubleConsumer output;
@@ -41,8 +55,11 @@ public final class PositionControl implements Updatable {
     private final double maxVelocity, maxAcceleration;
     private final DoubleSupplier kV, kA;
     private final LongSupplier clock;
+    private final double referenceVolts;
+    private final DoubleSupplier batteryVolts;
 
     private double offset;
+    private final FusedPosition fused;
     private boolean enabled = true;
     private boolean hasTarget;
     private double requested = Double.NaN;
@@ -57,6 +74,8 @@ public final class PositionControl implements Updatable {
         this.rawPosition = builder.rawPosition;
         this.unitsPerTick = builder.unitsPerTick;
         this.controller = builder.controller;
+        this.referenceVolts = builder.referenceVolts;
+        this.batteryVolts = builder.batteryVolts;
         this.travel = builder.travel;
         this.tolerance = builder.tolerance;
         this.maxVelocity = builder.maxVelocity;
@@ -64,6 +83,14 @@ public final class PositionControl implements Updatable {
         this.kV = builder.kV;
         this.kA = builder.kA;
         this.clock = builder.clock;
+        if (builder.absolute == null) {
+            this.fused = null;
+        } else {
+            DoubleSupplier raw = builder.rawPosition;
+            double scale = builder.unitsPerTick;
+            this.fused = new FusedPosition(() -> raw.getAsDouble() * scale, builder.absolute,
+                    builder.absoluteTimeConstant, builder.clock).startNear(builder.startReference);
+        }
     }
 
     /**
@@ -92,7 +119,16 @@ public final class PositionControl implements Updatable {
 
     /** @return the current position, in mechanism units. */
     public double getPosition() {
-        return rawPosition.getAsDouble() * unitsPerTick + offset;
+        return fused != null ? fused.get() : rawPosition.getAsDouble() * unitsPerTick + offset;
+    }
+
+    /**
+     * @return how far the absolute sensor disagreed with the one steered by at the last reading,
+     * before correcting, in mechanism units; NaN without {@link Builder#absolute}. Hovering near 0 is
+     * healthy; a steady gap means one of the two scales is off; sudden jumps are slips.
+     */
+    public double getAbsoluteDisagreement() {
+        return fused != null ? fused.getDisagreement() : Double.NaN;
     }
 
     /** @return target minus position, the short way round for continuous travel; 0 before the first target. */
@@ -133,9 +169,13 @@ public final class PositionControl implements Updatable {
 
     /**
      * Declares the current position to be {@code position}, e.g. 0 at a known starting point. If a
-     * target was set, the mechanism holds here instead of jumping to the old target.
+     * target was set, the mechanism holds here instead of jumping to the old target. Not available
+     * with {@link Builder#absolute}, where the absolute sensor decides where zero is.
      */
     public void resetPosition(double position) {
+        if (fused != null) {
+            throw new IllegalStateException("This control takes its position from its absolute sensor; calibrate that sensor's offset instead");
+        }
         offset += position - getPosition();
         controller.reset();
         if (hasTarget) {
@@ -192,7 +232,8 @@ public final class PositionControl implements Updatable {
             aim = setpoint.getPosition();
             feedforward = kV.getAsDouble() * setpoint.getVelocity() + kA.getAsDouble() * setpoint.getAcceleration();
         }
-        power = controller.calculate(aim, position) + feedforward;
+        power = BatteryMonitor.compensate(controller.calculate(aim, position) + feedforward,
+                referenceVolts, referenceVolts > 0 ? batteryVolts.getAsDouble() : Double.NaN);
         output.accept(power);
     }
 
@@ -220,6 +261,23 @@ public final class PositionControl implements Updatable {
         return (clock.getAsLong() - profileStartNanos) / 1e9;
     }
 
+    /**
+     * Where a control with voltage compensation reads the battery: the supplier given for tests, or
+     * the {@link Hardware} its device came from. Checked before the device is claimed, so a refusal
+     * leaves it free.
+     */
+    static DoubleSupplier batterySource(double referenceVolts, DoubleSupplier given, List<? extends Device> devices) {
+        if (referenceVolts <= 0 || given != null) {
+            return given;
+        }
+        Hardware owner = Device.ownerOf(devices);
+        if (owner == null) {
+            throw new IllegalStateException("referenceVoltage reads the battery through Hardware, so the device must come from hardware or a hub");
+        }
+        owner.getBatteryVoltage(); // starts the periodic reads
+        return owner::getBatteryVoltage;
+    }
+
     /** Settings for a {@link PositionControl}; start from {@code motor.positionControl()}. */
     public static final class Builder {
         private final List<? extends Device> devices;
@@ -233,6 +291,12 @@ public final class PositionControl implements Updatable {
         private double maxVelocity, maxAcceleration;
         private DoubleSupplier kV, kA;
         private LongSupplier clock = System::nanoTime;
+        private double referenceVolts;
+        private DoubleSupplier batteryVolts;
+        private DoubleUnaryOperator absolute;
+        private double absoluteTimeConstant = Double.POSITIVE_INFINITY;
+        private double startReference;
+        private boolean startNearSet;
 
         Builder(List<? extends Device> devices, DoubleConsumer output, DoubleSupplier rawPosition, Runnable prepare) {
             this.devices = devices;
@@ -294,6 +358,100 @@ public final class PositionControl implements Updatable {
 
         public Builder kA(DoubleSupplier kA) { this.kA = kA; return this; }
 
+        /**
+         * Adds an absolute encoder, told its own scale like the sensor this control steers by: how
+         * far the mechanism moves per encoder degree, e.g.
+         * {@code Gearing.encoder(360).stage(20, 60).degreesPerTick()}. The control takes its starting
+         * position from it (matched to {@link #startNear}, so its 0/360 seam never matters) and then
+         * steers by its main sensor. Only the start comes from it; add a time constant to keep
+         * correcting.
+         */
+        public Builder absolute(AnalogEncoder encoder, double unitsPerDegree) {
+            return absolute(encoder, unitsPerDegree, Double.POSITIVE_INFINITY);
+        }
+
+        /**
+         * Like {@link #absolute(AnalogEncoder, double)}, and keeps pulling toward the absolute
+         * encoder, correcting slips and backlash over about {@code timeConstantSeconds} (shorter fixes
+         * them faster but lets more of its noise through; 0.5-2 s is typical).
+         */
+        public Builder absolute(AnalogEncoder encoder, double unitsPerDegree, double timeConstantSeconds) {
+            requireScale(unitsPerDegree, "unitsPerDegree");
+            this.absolute = estimate -> unitsPerDegree * encoder.getAngleNear(estimate / unitsPerDegree);
+            return absoluteTimeConstant(timeConstantSeconds);
+        }
+
+        /**
+         * Adds an absolute sensor that doesn't wrap, such as a potentiometer ({@code pot::getAngle}),
+         * scaled into mechanism units by {@code unitsPerUnit}. Only the starting position comes from it.
+         */
+        public Builder absolute(DoubleSupplier source, double unitsPerUnit) {
+            return absolute(source, unitsPerUnit, Double.POSITIVE_INFINITY);
+        }
+
+        /** Like {@link #absolute(DoubleSupplier, double)}, and keeps correcting over about {@code timeConstantSeconds}. */
+        public Builder absolute(DoubleSupplier source, double unitsPerUnit, double timeConstantSeconds) {
+            requireScale(unitsPerUnit, "unitsPerUnit");
+            this.absolute = estimate -> unitsPerUnit * source.getAsDouble();
+            return absoluteTimeConstant(timeConstantSeconds);
+        }
+
+        /**
+         * The middle of the mechanism's travel, in mechanism units (default 0). An absolute encoder
+         * repeats every turn, so its first reading is taken as the position closest to this. Needs
+         * {@link #absolute}. Geared, one encoder turn covers less of the mechanism (120° through
+         * 20 -> 60), so the true starting position must be within half that of this value.
+         */
+        public Builder startNear(double reference) {
+            this.startReference = reference;
+            this.startNearSet = true;
+            return this;
+        }
+
+        private Builder absoluteTimeConstant(double timeConstantSeconds) {
+            if (!(timeConstantSeconds > 0)) {
+                throw new IllegalArgumentException("timeConstantSeconds must be positive (Double.POSITIVE_INFINITY for the start only)");
+            }
+            this.absoluteTimeConstant = timeConstantSeconds;
+            return this;
+        }
+
+        private static void requireScale(double scale, String name) {
+            if (scale == 0 || Double.isNaN(scale) || Double.isInfinite(scale)) {
+                throw new IllegalArgumentException(name + " must be non-zero");
+            }
+        }
+
+        /**
+         * Scales the output against the battery: power x {@code referenceVolts} / battery voltage,
+         * limited to ±1, so the mechanism behaves the same however charged the battery is.
+         * Covers every term (PID, feedforward, {@link #kV}, {@link #kA}). It can't add voltage that isn't there: full power on a weak
+         * battery stays full power. Reads {@code Hardware.getBatteryVoltage()}.
+         * <p>
+         * Two ways to use it:
+         * <ul>
+         *   <li><b>On before tuning</b> (simplest): pick any fixed value, e.g. 12, and tune as usual;
+         *   the gains absorb it.</li>
+         *   <li><b>Added to gains you've already tuned</b>: pass the battery voltage you tuned them
+         *   at, so they behave as they did then.</li>
+         * </ul>
+         *
+         * @param referenceVolts the battery voltage the output is scaled relative to, e.g. 12.5.
+         */
+        public Builder referenceVoltage(double referenceVolts) {
+            if (!(referenceVolts >= 6 && referenceVolts <= 20)) {
+                throw new IllegalArgumentException("referenceVoltage is a battery voltage, e.g. 12.5, not " + referenceVolts);
+            }
+            this.referenceVolts = referenceVolts;
+            return this;
+        }
+
+        /** For tests: where the battery voltage comes from. */
+        Builder batteryVoltage(DoubleSupplier batteryVolts) {
+            this.batteryVolts = batteryVolts;
+            return this;
+        }
+
         /** For tests: the clock used for profile timing. */
         Builder clock(LongSupplier clock) {
             this.clock = clock;
@@ -312,6 +470,10 @@ public final class PositionControl implements Updatable {
             }
             if (kV == null) kV = () -> 0;
             if (kA == null) kA = () -> 0;
+            if (startNearSet && absolute == null) {
+                throw new IllegalStateException("startNear only applies with an absolute sensor; add .absolute(...)");
+            }
+            batteryVolts = batterySource(referenceVolts, batteryVolts, devices);
             Hardware owner = Device.claimForControl(devices);
             prepare.run();
             PositionControl control = new PositionControl(this);

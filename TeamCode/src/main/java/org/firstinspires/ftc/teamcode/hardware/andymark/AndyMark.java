@@ -13,8 +13,9 @@ import org.firstinspires.ftc.teamcode.hardware.SmartAnalogInput;
  * AnalogEncoder absolute = AndyMark.hexBoreAnalogEncoder(hub.analog(0));
  * PositionControl turret = hub.motor(1).positionControl()
  *         .unitsPerTick(AndyMark.hexBore().degreesPerTick())
+ *         .absolute(absolute, 1)          // its analog side, on the same shaft
+ *         .startNear(0)                   // the turret's travel is centred on 0
  *         ...
- * turret.resetPosition(absolute.getAngleNear(0));
  * }</pre>
  * Figures are from AndyMark's specifications: 4096 quadrature counts per revolution, and an analog
  * output of "0 -> ~1V" with a "scale factor to 3.3V" of 3.125, so its top is 3.3 / 3.125 = 1.056 V.
