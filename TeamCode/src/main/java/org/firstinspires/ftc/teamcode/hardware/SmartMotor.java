@@ -4,38 +4,126 @@ import com.qualcomm.robotcore.hardware.*;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Rotation;
 
 import java.util.Collections;
 import java.util.function.DoubleSupplier;
+import java.util.function.LongSupplier;
 
 /**
- * A motor that behaves exactly like the SDK's {@link DcMotorEx}, with position and velocity cached
- * once per loop. Every method here uses the hub's own counts and the motor's direction, so
+ * A motor that behaves like the SDK's {@link DcMotorEx}, with position and velocity cached once per
+ * loop. Every method here uses the motor's direction, and positions and targets share one zero, so
  * {@link #getCurrentPosition()}, {@link #setTargetPosition(int)}, {@link #getVelocity()} and
- * {@link #setVelocity(double)} always agree.
+ * {@link #setVelocity(double)} always agree, including in {@code RUN_TO_POSITION}.
  * <p>
- * For a zero offset, a direction independent of the motor, or high-speed velocity correction, use
- * {@link #getEncoder()}. Its readings are deliberately separate from the motor's.
+ * Where it differs from the SDK:
+ * <ul>
+ *   <li>Velocities above 32,767 ticks/s, which the hub sends wrapped (an 8192-count Through Bore
+ *   above about 240 RPM), are corrected. Slower readings are the SDK's.</li>
+ *   <li>{@link #resetEncoder()} zeroes in software: the hub's count is untouched, the motor keeps
+ *   running, and a {@linkplain Hardware#encoder(String) separate encoder} on this port never
+ *   notices. {@link #resetHubCount()} (or {@code setMode(STOP_AND_RESET_ENCODER)}) zeroes the count on
+ *   the hub itself, which lasts until the hub loses power.</li>
+ * </ul>
+ * {@link #getEncoder()} is a view that follows this motor, with an extra zero and direction flip of
+ * its own. Anything given {@link #getRaw()} sees the hub's own counts.
  */
 public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMotorEx> {
 
     private final DcMotorEx motor;
 
-    private final HardwareCache<Integer> positionCache;
-    private final HardwareCache<Double> velocityCache;
+    // Counts are kept as a "continuous count": the hub's raw count (before the SDK applies the
+    // motor's direction and type) plus `shift`, which takes in the old count at each firmware
+    // reset, so the continuous count never jumps. Every software zero on this port (this motor's,
+    // its view's, a separate encoder's) is a position in it.
+    private final HardwareCache<Integer> rawPosition;
+    private final HardwareCache<Double> rawVelocity;
+    private final VelocityUnwrapper unwrapper = new VelocityUnwrapper(System::nanoTime);
+    private final LongSupplier loop;
+    private int shift;
+    private int zero;
+    // A firmware reset shows in readings from the next loop on (until then the bulk cache still
+    // holds the old count), so its count joins `shift` once that loop's readings arrive.
+    private boolean hubResetPending;
+    private int hubResetFrom;
+    private long hubResetLoop;
     private final SmartEncoder encoder;
+    private SmartEncoder separateEncoder;
 
     SmartMotor(DcMotorEx motor, String name){
-        this(motor, name, false);
+        this(motor, name, null);
     }
 
-    SmartMotor(DcMotorEx motor, String name, boolean hasExternalEncoder){
+    /** @param loop counts loops (cache refreshes); null for its {@link Hardware}'s. */
+    SmartMotor(DcMotorEx motor, String name, LongSupplier loop){
         super(name);
         this.motor = motor;
-        this.positionCache = cache(motor::getCurrentPosition);
-        this.velocityCache = cache(motor::getVelocity);
-        this.encoder = new SmartEncoder(motor, name, hasExternalEncoder);
-        include(encoder);
+        this.loop = loop != null ? loop : this::ownerLoop;
+        this.rawPosition = cache(this::readRawPosition);
+        this.rawVelocity = cache(this::readRawVelocity);
+        this.encoder = new SmartEncoder(this, name, true);
+    }
+
+    private long ownerLoop() {
+        Hardware owner = getOwner();
+        return owner == null ? 0 : owner.getLoop();
+    }
+
+    private int readRawPosition() {
+        applyHubReset();
+        return motor.getCurrentPosition() * sdkSign();
+    }
+
+    private double readRawVelocity() {
+        applyHubReset();
+        int sign = sdkSign();
+        unwrapper.observe(motor.getCurrentPosition() * sign + shift);
+        return unwrapper.correct(motor.getVelocity() * sign);
+    }
+
+    private void applyHubReset() {
+        if (hubResetPending && loop.getAsLong() > hubResetLoop) {
+            shift += hubResetFrom;
+            hubResetPending = false;
+        }
+    }
+
+    /**
+     * The sign the SDK puts on this motor's counts: -1 when reversed, flipped again for motor types
+     * the SDK marks CCW (goBILDA 5202/5203, REV HD Hex and Core Hex, NeveRest).
+     */
+    int sdkSign() {
+        int sign = motor.getDirection() == Direction.REVERSE ? -1 : 1;
+        return motor.getMotorType().getOrientation() == Rotation.CCW ? -sign : sign;
+    }
+
+    /** This loop's continuous count, in the hub's raw direction. */
+    int getCount() {
+        int raw = rawPosition.read();  // may take in a firmware reset, so read shift after it
+        return raw + shift;
+    }
+
+    /** This loop's corrected velocity, in the hub's raw direction. */
+    double getRawVelocity() {
+        return rawVelocity.read();
+    }
+
+    /** The continuous count where this motor reads 0. */
+    int getZero() {
+        return zero;
+    }
+
+    /** Where this motor's zero is in the hub's own count right now. */
+    private int hubZero() {
+        return zero - shift - (hubResetPending ? hubResetFrom : 0);
+    }
+
+    /** The encoder on this port counted the way the hub counts, for {@link Hardware#encoder}. */
+    SmartEncoder separateEncoder() {
+        if (separateEncoder == null) {
+            separateEncoder = new SmartEncoder(this, getName(), false);
+        }
+        return separateEncoder;
     }
 
     @Override
@@ -70,7 +158,7 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
 
     /**
      * Velocity control measured by another source, e.g. {@code motor.getEncoder()::getVelocity} for
-     * a high-speed external encoder.
+     * an encoder that counts against the motor, with {@code getEncoder().setDirection(REVERSE)}.
      */
     public VelocityControl.Builder velocityControl(DoubleSupplier velocity) {
         return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, velocity, this::useRawPower);
@@ -82,8 +170,11 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
     }
 
     /**
-     * @return this motor's encoder as an adjustable view: it can be zeroed, reversed independently
-     * of the motor, and corrects high-speed velocity. Its readings don't affect the motor's own.
+     * @return this motor's encoder as a view that follows the motor (its direction and
+     * {@link #resetEncoder()}), with an extra zero and direction flip of its own, e.g. for an
+     * external encoder on this port that counts against the motor's power. Its settings don't
+     * affect the motor's own readings. For an encoder that only borrows this port, use
+     * {@link Hardware#encoder(String)} instead.
      */
     public SmartEncoder getEncoder(){
         return encoder;
@@ -219,7 +310,7 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
      */
     @Override
     public void setTargetPosition(int position) {
-        motor.setTargetPosition(position);
+        motor.setTargetPosition(position + hubZero() * sdkSign());
     }
 
     /**
@@ -230,7 +321,7 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
      */
     @Override
     public int getTargetPosition() {
-        return motor.getTargetPosition();
+        return motor.getTargetPosition() - hubZero() * sdkSign();
     }
 
     /**
@@ -245,9 +336,9 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
     }
 
     /**
-     * Returns the last bulk-read position of the encoder for this motor. The units for this reading,
-     * that is, the number of ticks per revolution, are specific to the motor/encoder in question,
-     * and thus are not specified here.
+     * Returns the last bulk-read position of the encoder for this motor, from its zero (see
+     * {@link #resetEncoder()}). The units for this reading, that is, the number of ticks per
+     * revolution, are specific to the motor/encoder in question, and thus are not specified here.
      *
      * @return the current reading of the encoder for this motor
      * @see #getTargetPosition()
@@ -255,11 +346,13 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
      */
     @Override
     public int getCurrentPosition() {
-        return positionCache.read();
+        return (getCount() - zero) * sdkSign();
     }
 
     /**
-     * Sets the current run mode for this motor
+     * Sets the current run mode for this motor. {@code STOP_AND_RESET_ENCODER} zeroes the hub's count
+     * as in the SDK (see {@link #resetHubCount()}); a separate encoder on this port carries on
+     * unbroken.
      *
      * @param mode the new current run mode for this motor
      * @see RunMode
@@ -267,6 +360,15 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
      */
     @Override
     public void setMode(RunMode mode) {
+        if (mode == RunMode.STOP_AND_RESET_ENCODER) {
+            int raw = rawPosition.read();
+            // The hub's count is about to be 0, and this loop's readings still show `raw`.
+            hubResetFrom = raw;
+            hubResetPending = true;
+            hubResetLoop = loop.getAsLong();
+            zero = raw + shift;
+            encoder.clearOffset();
+        }
         motor.setMode(mode);
     }
 
@@ -446,13 +548,14 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
     }
 
     /**
-     * Returns the current velocity of the motor, in ticks per second
+     * Returns the current velocity of the motor, in ticks per second, corrected above 32,767
+     * ticks/s where the hub's reading wraps.
      *
      * @return the current velocity of the motor
      */
     @Override
     public double getVelocity() {
-        return velocityCache.read();
+        return rawVelocity.read() * sdkSign();
     }
 
     /**
@@ -464,7 +567,8 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
      */
     @Override
     public double getVelocity(AngleUnit unit) {
-        return motor.getVelocity(unit);
+        // Converted the way the SDK does it, from the corrected ticks per second.
+        return unit.getUnnormalized().fromDegrees(getVelocity() / motor.getMotorType().getTicksPerRev() * 360.0);
     }
 
     /**
@@ -633,11 +737,26 @@ public class SmartMotor extends Device implements DcMotorEx, WrappedDevice<DcMot
     }
 
     /**
-     * Resets the encoder position of this motor to zero.
+     * Makes this motor's position read 0 here, in software: positions, targets and
+     * {@link #getEncoder()} (whose own zero is cleared) all count from here, from this loop on. Nothing is sent to the hub, so the
+     * motor keeps running, and a separate encoder on this port never notices. The zero lasts until
+     * the opmode ends; for one that lasts into the next opmode, use {@link #resetHubCount()}.
      */
     public void resetEncoder() {
+        zero = getCount();
+        encoder.clearOffset();
+    }
+
+    /**
+     * Zeroes the count on the hub itself ({@code STOP_AND_RESET_ENCODER}, then back to the current
+     * mode), so it lasts until the hub loses power: a later opmode that doesn't reset reads from
+     * here. The motor stops for the reset. This motor and {@link #getEncoder()} read 0 at once; a
+     * separate encoder on this port carries on unbroken (if the motor was moving, the few
+     * milliseconds between this loop's reading and the reset are lost).
+     */
+    public void resetHubCount() {
         RunMode initial = motor.getMode();
-        motor.setMode(RunMode.STOP_AND_RESET_ENCODER);
+        setMode(RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(initial);
     }
 }

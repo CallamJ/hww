@@ -2,10 +2,24 @@ package org.firstinspires.ftc.teamcode.core;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 
+/**
+ * One gamepad as it was this loop: buttons and sticks, presses and releases since last loop
+ * ({@code aPressed()}, {@code aReleased()}), and rumble and lights. Teleops get one per driver as
+ * {@code gamepad1} and {@code gamepad2}, refreshed every loop; the values don't change partway
+ * through a loop.
+ */
 public class SmartGamepad {
-    private Gamepad base;
-    private Gamepad baseLast;
-    public SmartGamepad(Gamepad gamepad, Gamepad lastGamepad) {
+    private final Gamepad live;
+    private final Gamepad base;
+    private final Gamepad baseLast;
+
+    /**
+     * @param live        the SDK gamepad, for rumble and lights.
+     * @param gamepad     this loop's state, a copy that won't change.
+     * @param lastGamepad last loop's state, a copy that won't change.
+     */
+    SmartGamepad(Gamepad live, Gamepad gamepad, Gamepad lastGamepad) {
+        this.live = live;
         this.base = gamepad;
         this.baseLast = lastGamepad;
         this.a = gamepad.a;
@@ -57,9 +71,46 @@ public class SmartGamepad {
     public final boolean start, options, guide, back, share;
     public final boolean touchpad, touchpadFinger1, touchpadFinger2;
 
-    public double leftTrigger, rightTrigger;
-    public double leftStickX, leftStickY, rightStickX, rightStickY;
-    public double touchpadFinger1X, touchpadFinger1Y, touchpadFinger2X, touchpadFinger2Y;
+    public final double leftTrigger, rightTrigger;
+    public final double leftStickX, leftStickY, rightStickX, rightStickY;
+    public final double touchpadFinger1X, touchpadFinger1Y, touchpadFinger2X, touchpadFinger2Y;
+
+    // ---------------------------------------------------------------------------------------------
+    // Rumble and lights, sent to the real gamepad
+    // ---------------------------------------------------------------------------------------------
+
+    /** Rumbles both motors at full strength for {@code milliseconds}. */
+    public void rumble(int milliseconds) {
+        live.rumble(milliseconds);
+    }
+
+    /** Rumbles each motor at its own strength (0-1) for {@code milliseconds}. */
+    public void rumble(double left, double right, int milliseconds) {
+        live.rumble(left, right, milliseconds);
+    }
+
+    /** Short rumbles, {@code count} of them: easy to feel without looking. */
+    public void rumbleBlips(int count) {
+        live.rumbleBlips(count);
+    }
+
+    public void stopRumble() {
+        live.stopRumble();
+    }
+
+    public boolean isRumbling() {
+        return live.isRumbling();
+    }
+
+    /** Sets the light bar (on gamepads that have one) to a colour, each part 0-1, for {@code milliseconds}. */
+    public void setLedColor(double red, double green, double blue, int milliseconds) {
+        live.setLedColor(red, green, blue, milliseconds);
+    }
+
+    /** @return the SDK gamepad, for anything not covered here, such as custom rumble or light effects. */
+    public Gamepad getRaw() {
+        return live;
+    }
 
     public boolean aPressed(){
         return a && !baseLast.a;

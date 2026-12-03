@@ -79,19 +79,24 @@ public final class Hub {
     }
 
     public SmartMotor motor(int port) {
-        return motor(port, false);
-    }
-
-    public SmartMotor motor(int port, boolean hasExternalEncoder) {
         String configured = configuredName(Kind.MOTOR, port);
         if (configured != null) {
-            return hardware.motor(configured, hasExternalEncoder);
+            return hardware.motor(configured);
         }
         return hardware.obtain(SmartMotor.class, new Port(Kind.MOTOR, port), () -> new SmartMotor(
                 new DcMotorImplEx(controller(DcMotorController.class), port,
                         DcMotorSimple.Direction.FORWARD, MotorConfigurationType.getUnspecifiedMotorType()),
-                label(Kind.MOTOR, port),
-                hasExternalEncoder));
+                label(Kind.MOTOR, port)));
+    }
+
+    /**
+     * The encoder on this motor port, standing alone: it counts the way the hub does, and nothing
+     * done to the port's motor changes it (see {@link SmartEncoder}). Works on configured and
+     * unconfigured ports, and is the same object as {@code hardware.encoder(name)} for a configured
+     * one. For the motor's own encoder, use {@code motor(port).getEncoder()}.
+     */
+    public SmartEncoder encoder(int port) {
+        return motor(port).separateEncoder();
     }
 
     /**

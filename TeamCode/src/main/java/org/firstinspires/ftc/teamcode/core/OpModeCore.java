@@ -49,6 +49,22 @@ public abstract class OpModeCore extends LinearOpMode {
 	@Deprecated
 	protected final UseHardwareInstead hardwareMap = null;
 
+	/**
+	 * Not available outside teleops: extend {@link TeleOpCore} (or {@link RobotTeleOp}), whose
+	 * {@code gamepad1} and {@code gamepad2} are {@link SmartGamepad}s with presses, releases and rumble.
+	 */
+	@Deprecated
+	protected final UseTeleOpCoreForGamepads gamepad1 = null;
+
+	/** See {@link #gamepad1}. */
+	@Deprecated
+	protected final UseTeleOpCoreForGamepads gamepad2 = null;
+
+	/** Placeholder for the SDK's gamepads, so using them fails to compile with this name; teleops get {@link SmartGamepad}s. */
+	public static final class UseTeleOpCoreForGamepads {
+		private UseTeleOpCoreForGamepads(){}
+	}
+
 	/** Placeholder for the SDK's {@code telemetry}, so using it fails to compile with this name; use {@code display}. */
 	public static final class UseDisplayInstead {
 		private UseDisplayInstead(){}
@@ -174,6 +190,15 @@ public abstract class OpModeCore extends LinearOpMode {
 	// ---------------------------------------------------------------------------------------------
 	// Framework steps. Package-private, so only the framework's own classes can hook in.
 	// ---------------------------------------------------------------------------------------------
+
+	/** The SDK's gamepads, for the framework's own classes. */
+	com.qualcomm.robotcore.hardware.Gamepad sdkGamepad1(){
+		return super.gamepad1;
+	}
+
+	com.qualcomm.robotcore.hardware.Gamepad sdkGamepad2(){
+		return super.gamepad2;
+	}
 
 	/** Framework setup before {@link #onInitialize()}. */
 	void frameworkInitialize(){}

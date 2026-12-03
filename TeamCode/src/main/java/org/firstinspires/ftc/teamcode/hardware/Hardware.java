@@ -62,6 +62,7 @@ public class Hardware {
     private final List<Map.Entry<String, Runnable>> closeActions = new ArrayList<>();
     private final List<Updatable> controls = new ArrayList<>();
     private final BatteryMonitor battery = new BatteryMonitor(this::readBatteryVoltage, System::nanoTime);
+    private long loop;
     /** Registry key for a Limelight that {@link #limelight()} is still looking for. */
     private static final Object USB_LIMELIGHT_SEARCH = new Object();
     private SmartLimelight3A usbLimelight;
@@ -129,12 +130,17 @@ public class Hardware {
     // ---------------------------------------------------------------------------------------------
 
     public SmartMotor motor(String name) {
-        return motor(name, false);
+        return obtain(SmartMotor.class, name, () -> new SmartMotor(lookup(DcMotorEx.class, name), name));
     }
 
-    public SmartMotor motor(String name, boolean hasExternalEncoder) {
-        return obtain(SmartMotor.class, name,
-                () -> new SmartMotor(lookup(DcMotorEx.class, name), name, hasExternalEncoder));
+    /**
+     * The encoder on the port of the motor configured as {@code name}, standing alone: it counts the
+     * way the hub does, and nothing done to that port's motor changes it (see {@link SmartEncoder}).
+     * For an encoder that borrows a motor's port, such as a dead wheel. The same object every time;
+     * for the motor's own encoder, use {@code motor(name).getEncoder()}.
+     */
+    public SmartEncoder encoder(String name) {
+        return motor(name).separateEncoder();
     }
 
     /**
@@ -305,7 +311,16 @@ public class Hardware {
     public void invalidateCaches() {
         battery.update();
         hubs.forEach(hub -> hub.getModule().clearBulkCache());
+        loop++;
         caches.forEach(Caching::invalidateCache);
+    }
+
+    /**
+     * Counts cache refreshes (init loops and loops). Readings taken in a later loop than something
+     * sent to a hub are known to show it, since the bulk caches were cleared in between.
+     */
+    long getLoop() {
+        return loop;
     }
 
     /**

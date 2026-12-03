@@ -11,7 +11,7 @@ import java.util.Objects;
  * <pre>{@code
  * public abstract class MainTeleOp extends RobotTeleOp<Chip> {
  *     @Override protected void onInitialize() { setDefault(robot.turret.autoAim()); }
- *     @Override protected void checkGamepads(SmartGamepad g1, SmartGamepad g2) { ... }
+ *     @Override protected void onTick() { if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28)); }
  * }
  *
  * @TeleOp(name = "Red TeleOp")

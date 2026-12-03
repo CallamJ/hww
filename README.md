@@ -4,11 +4,11 @@ A hardware wrapper for the [FTC SDK](https://github.com/FIRST-Tech-Challenge/Ftc
 
 ## Usage
 
-Extend `OpModeCore`. It creates `hardware`, refreshes the caches every loop and closes everything when the OpMode ends.
+Extend `TeleOpCore` for a teleop (or `OpModeCore` for anything without gamepads). It creates `hardware` and `display`, refreshes the caches every loop and closes everything when the OpMode ends.
 
 ```java
 @TeleOp(name = "Example")
-public class ExampleOpMode extends OpModeCore {
+public class ExampleOpMode extends TeleOpCore {
     private SmartMotor intake;
     private SmartServo claw;
 
@@ -22,13 +22,14 @@ public class ExampleOpMode extends OpModeCore {
 
     @Override
     protected void onTick() {
-        intake.setPower(gamepad1.right_trigger);
-        claw.setPosition(gamepad1.a ? 1 : 0);
+        intake.setPower(gamepad1.rightTrigger);
+        if (gamepad1.aPressed()) claw.setPosition(1);
+        if (gamepad1.bPressed()) claw.setPosition(0);
     }
 }
 ```
 
-`onInitialize` runs on init, `onInitLoop` every loop until start (nothing moves yet), `onRun` once on start and `onTick` every loop. Extend `TeleOpCore` instead to get edge-detected gamepads. Hooks must return quickly; to wait for something, schedule a command (see `commands/`).
+`onInitialize` runs on init, `onInitLoop` every loop until start (nothing moves yet), `onRun` once on start and `onTick` every loop. In a teleop, `gamepad1` and `gamepad2` are `SmartGamepad`s (presses, releases, rumble), usable in any hook. The SDK's own `telemetry`, `hardwareMap` and gamepads aren't available: use `display`, `hardware` and the smart gamepads. Hooks must return quickly; to wait for something, schedule a command (see `commands/`).
 
 For a robot shared by several opmodes, write its mechanisms once in a `Robot` and name it in each opmode:
 
