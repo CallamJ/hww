@@ -17,7 +17,7 @@ public class ExampleOpMode extends TeleOpCore {
         intake = hardware.motor("intake");       // by config name
         claw = hardware.controlHub().servo(0);   // by hub port, no config needed
 
-        display.show("Intake position", intake::getCurrentPosition);
+        display.show("Intake position", intake::getPosition);
     }
 
     @Override

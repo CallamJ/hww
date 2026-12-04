@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,7 +21,9 @@ import java.util.function.DoubleSupplier;
  *         .build();
  * }</pre>
  * Direction stays on each motor: if two motors face each other, reverse one with
- * {@code motor.setDirection(REVERSE)} so that positive power moves the mechanism the same way on both.
+ * {@code motor.setDirection(Direction.REVERSE)} so that positive power moves the mechanism the same way on both.
+ * Groups use software control only: the hub's own loops ({@code hubPositionControl()}) steer each
+ * motor by its own port's encoder, so they're on single motors.
  * <p>
  * The group is measured by the first motor's encoder, so a follower whose encoder is unplugged
  * can't throw the reading off. Use {@link #averaged()} to average every motor's encoder instead,
@@ -84,20 +85,21 @@ public final class MotorGroup {
         return motors.get(0).getPower();
     }
 
-    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
+    /** Whether every motor brakes at zero power (true) or coasts (false). */
+    public void setBrake(boolean brake) {
         for (SmartMotor motor : motors) {
-            motor.setZeroPowerBehavior(behavior);
+            motor.setBrake(brake);
         }
     }
 
     /** @return the measured position in encoder ticks: the first motor's, or the average if {@link #averaged()}. */
-    public double getCurrentPosition() {
+    public double getPosition() {
         if (!averaged) {
-            return motors.get(0).getCurrentPosition();
+            return motors.get(0).getPosition();
         }
         double sum = 0;
         for (SmartMotor motor : motors) {
-            sum += motor.getCurrentPosition();
+            sum += motor.getPosition();
         }
         return sum / motors.size();
     }
@@ -115,11 +117,11 @@ public final class MotorGroup {
     }
 
     /**
-     * Starts building position control on the whole group, measured by {@link #getCurrentPosition()}.
+     * Starts building position control on the whole group, measured by {@link #getPosition()}.
      * See {@link PositionControl}.
      */
     public PositionControl.Builder positionControl() {
-        return new PositionControl.Builder(motors, this::setPower, this::getCurrentPosition, this::useRawPower);
+        return new PositionControl.Builder(motors, this::setPower, this::getPosition, this::useRawPower);
     }
 
     /** Position control on the whole group, measured by another sensor, e.g. {@code potentiometer::getAngle}. */

@@ -40,8 +40,9 @@ import java.util.Objects;
  * matching name-based getter on {@link Hardware}, including the configured motor or servo type.
  * If it isn't, the device is created directly on the hub:
  * <ul>
- *   <li>Motors start as the SDK's unspecified motor type. Call {@link SmartMotor#setMotorType}
- *   before relying on {@code RUN_USING_ENCODER}, {@code RUN_TO_POSITION}, or {@code setVelocity}.</li>
+ *   <li>Motors start as the SDK's unspecified motor type, so the hub's own loops
+ *   ({@link SmartMotor#hubPositionControl()}, {@link SmartMotor#hubVelocityControl()}) start from
+ *   its generic gains: give the gains, or set the type with {@code getRaw().setMotorType(...)}.</li>
  *   <li>Color sensors default to {@link RevColorSensorV3}; pass another sensor class if needed.</li>
  * </ul>
  * Asking for the same port twice returns the same object; parameters on later calls are ignored.

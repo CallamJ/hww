@@ -91,7 +91,7 @@ public abstract class Device {
 	static Hardware claimForControl(List<? extends Device> devices){
 		for (Device device : devices) {
 			if (device.controlled) {
-				throw new IllegalStateException(device.name + " already has a PositionControl or VelocityControl; a device can only have one.");
+				throw new IllegalStateException(device.name + " already has a control (position, velocity, or a hub control); a device can only have one.");
 			}
 		}
 		Hardware owner = null;

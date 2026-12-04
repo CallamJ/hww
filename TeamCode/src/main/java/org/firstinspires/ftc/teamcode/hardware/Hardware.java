@@ -348,7 +348,8 @@ public class Hardware {
     }
 
     /**
-     * Runs every {@link PositionControl} and {@link VelocityControl}, in the order they were built.
+     * Runs every control ({@link PositionControl}, {@link VelocityControl}, {@link HubPositionControl},
+     * {@link HubVelocityControl}), in the order they were built.
      * {@code OpModeCore} calls this at the end of each loop, after {@code onTick()}, so targets set
      * anywhere in the loop take effect in the same loop.
      */

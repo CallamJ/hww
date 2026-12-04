@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.utilities.Direction;
  * apart by where they come from:
  * <ul>
  *   <li>{@code motor.getEncoder()} follows the motor: FORWARD counts like
- *   {@link SmartMotor#getCurrentPosition()}, from the motor's zero. Reversing the motor reverses
+ *   {@link SmartMotor#getPosition()}, from the motor's zero. Reversing the motor reverses
  *   this too, and resetting the motor ({@link SmartMotor#resetEncoder()} or
  *   {@link SmartMotor#resetHubCount()}) makes this read 0 as well. Use it for the motor's own
  *   encoder, or an external one on the mechanism that motor drives.</li>
