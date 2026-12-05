@@ -8,18 +8,27 @@ import java.util.Objects;
 
 /**
  * An autonomous for a {@link Robot}: name the robot, say where it starts, and give the routine.
- * Write one class per routine and a one-line class per alliance:
+ * Write one class per routine, with its poses written once for one alliance, and a one-line class
+ * per alliance:
  * <pre>{@code
  * public abstract class FarAuto extends RobotAuto<Chip> {
- *     @Override protected Pose startPose() { return getAlliance().pick(RED_START, BLUE_START); }
- *     @Override protected Command routine() {
- *         return sequence(follow(robot.follower, toGoal()), robot.shooter.fireAll());
- *     }
- * }
+ *     static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45);   // red's
  *
- * @Autonomous(name = "Red Far")
- * public class RedFar extends FarAuto { @Override protected Alliance alliance() { return Alliance.RED; } }
+ *     @Override protected Pose startPose() { return robot.fromRed(START); }
+ *     @Override protected Command routine() {
+ *         return sequence(robot.drive.fromRed().lineTo(SCORING), robot.shooter.fireAll());
+ *     }
+ *
+ *     @Autonomous(name = "Red Far")
+ *     public static class Red extends FarAuto { @Override protected Alliance alliance() { return Alliance.RED; } }
+ *
+ *     @Autonomous(name = "Blue Far")
+ *     public static class Blue extends FarAuto { @Override protected Alliance alliance() { return Alliance.BLUE; } }
+ * }
  * }</pre>
+ * {@code fromRed} maps red's poses to blue's by the robot's {@link Robot#fieldSymmetry()};
+ * {@code robot.drive} comes from {@link PedroRobot}. The SDK only runs opmode classes that are
+ * top-level or {@code static}.
  * The robot is built and moved to {@link #startPose()} at INIT, before {@link #onInitialize()}.
  * {@link #routine()} is built when start is pressed, right after {@link #onRun()}, so it can use
  * anything worked out during init (e.g. in {@link #onInitLoop()}), and then scheduled. Telemetry
@@ -82,7 +91,7 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
 
     @Override
     final void robotTick() {
-        robot.update();
+        robot.frameworkUpdate();
         if (routine != null && Double.isNaN(endedAfterSeconds) && !isScheduled(routine)) {
             endedAfterSeconds = (System.nanoTime() - startNanos) / 1e9;
         }

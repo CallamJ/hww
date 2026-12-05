@@ -469,6 +469,11 @@ public class Pose {
         return new Pose(x, y, 0, yaw, 0, 0, AngleUnit.DEGREES, DistanceUnit.INCH, acquisitionTime);
     }
 
+    /** This pose with a new x, y and heading, keeping z, pitch, roll and the acquisition time. */
+    Pose mapped(double xInches, double yInches, double headingDegrees) {
+        return new Pose(xInches, yInches, z, headingDegrees, pitch, roll, AngleUnit.DEGREES, DistanceUnit.INCH, acquisitionTime);
+    }
+
     /**
      * @return the distance to the other pose on the field plane, ignoring z, in inches.
      */
@@ -576,14 +581,16 @@ public class Pose {
     }
 
     /**
-     * Provides a formatted string representation of the Pose.
-     *
-     * @return A string representing the Pose's position and orientation.
+     * @return the pose to 1 decimal place, inches and degrees, e.g. {@code (x=12.0, y=-34.5, heading=90.0)}
+     * on the field plane, or with z, yaw, pitch and roll when any of z, pitch or roll isn't 0.
      */
     @NonNull
     @Override
     public String toString() {
-        return String.format(Locale.ROOT, "Position(x=%.3f, y=%.3f, z=%.3f, yaw=%.3f, pitch=%.3f, roll=%.3f)",
+        if (z == 0 && pitch == 0 && roll == 0) {
+            return String.format(Locale.ROOT, "(x=%.1f, y=%.1f, heading=%.1f)", x, y, yaw);
+        }
+        return String.format(Locale.ROOT, "(x=%.1f, y=%.1f, z=%.1f, yaw=%.1f, pitch=%.1f, roll=%.1f)",
                 x, y, z, yaw, pitch, roll);
     }
 }

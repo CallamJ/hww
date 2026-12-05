@@ -10,7 +10,7 @@ import java.util.Objects;
  * per alliance:
  * <pre>{@code
  * public abstract class MainTeleOp extends RobotTeleOp<Chip> {
- *     @Override protected void onInitialize() { setDefault(robot.turret.autoAim()); }
+ *     @Override protected void onInitialize() { setDefault(robot.aimAtGoal()); }
  *     @Override protected void onTick() { if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28)); }
  * }
  *
@@ -51,6 +51,6 @@ public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
 
     @Override
     final void robotTick() {
-        robot.update();
+        robot.frameworkUpdate();
     }
 }

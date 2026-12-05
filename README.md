@@ -34,27 +34,35 @@ public class ExampleOpMode extends TeleOpCore {
 For a robot shared by several opmodes, write its mechanisms once in a `Robot` and name it in each opmode:
 
 ```java
-public class Chip extends Robot {
+public class Chip extends PedroRobot {                           // Robot, if you don't drive with Pedro
     public final PositionControl lift;
     public Chip(RobotContext context) {
-        super(context);
+        super(context, Constants::create);
         lift = hardware().expansionHub().motor(0).positionControl()...build();
     }
+    @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }   // this season's field
 }
 
 public abstract class MainTeleOp extends RobotTeleOp<Chip> { ... }   // robot.lift
 @TeleOp(name = "Red TeleOp")
 public class RedTeleOp extends MainTeleOp { @Override protected Alliance alliance() { return Alliance.RED; } }
 
-public abstract class FarAuto extends RobotAuto<Chip> {          // one routine...
-    @Override protected Pose startPose() { return getAlliance().pick(RED_START, BLUE_START); }
-    @Override protected Command routine() { return sequence(robot.lift.moveTo(28), ...); }
+public abstract class FarAuto extends RobotAuto<Chip> {          // one routine, poses written for red...
+    static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45),
+            BACK_OFF = new Pose(-36, 24, 45), PARK = new Pose(-12, 48, 90);
+    @Override protected Pose startPose() { return robot.fromRed(START); }
+    @Override protected Command routine() {
+        return sequence(
+                robot.drive.fromRed().lineTo(SCORING),
+                robot.lift.moveTo(28),
+                robot.drive.fromRed().lineTo(BACK_OFF).curveTo(PARK, new Pose(-36, 48)));   // curves via a control point
+    }
 }
 @Autonomous(name = "Red Far")                                     // ...and one line per alliance
 public class RedFar extends FarAuto { @Override protected Alliance alliance() { return Alliance.RED; } }
 ```
 
-The framework builds the robot for each run, moves an auto to its start pose, and runs its routine at start.
+The framework builds the robot for each run, moves an auto to its start pose, and runs its routine at start. A `PedroRobot` updates its follower every loop, and `robot.drive` drives paths: a chain of waypoints from wherever the robot is, which turns to each waypoint's heading unless told otherwise and stops only at the end. `fromRed` returns red's poses unchanged on red and mirrors them on blue.
 
 ## Layout
 
