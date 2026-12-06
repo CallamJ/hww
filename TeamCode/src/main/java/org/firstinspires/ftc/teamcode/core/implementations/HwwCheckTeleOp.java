@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorController;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
 import org.firstinspires.ftc.teamcode.core.Alliance;
+import org.firstinspires.ftc.teamcode.core.BlueAlliance;
 import org.firstinspires.ftc.teamcode.core.Display;
 import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
 import org.firstinspires.ftc.teamcode.hardware.Hub;
@@ -33,7 +34,7 @@ import static org.firstinspires.ftc.teamcode.commands.Commands.run;
  * the Limelight to pipeline 0/1. Motor checks are in HWW Check: Motors.
  */
 @TeleOp(name = "HWW Check: TeleOp", group = "HWW checks")
-public class HwwCheckTeleOp extends RobotTeleOp<CheckRobot> {
+public class HwwCheckTeleOp extends RobotTeleOp<CheckRobot> implements BlueAlliance {
     /** Survives between runs, for the stop-during-init check. */
     private static String lastRunPhase;
 
@@ -54,11 +55,6 @@ public class HwwCheckTeleOp extends RobotTeleOp<CheckRobot> {
 
     private SmartLimelight3A limelight;
     private volatile int backgroundCount;
-
-    @Override
-    protected Alliance alliance() {
-        return Alliance.BLUE;
-    }
 
     @Override
     protected void onInitialize() {

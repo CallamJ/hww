@@ -10,12 +10,14 @@ import java.util.Objects;
  * per alliance:
  * <pre>{@code
  * public abstract class MainTeleOp extends RobotTeleOp<Chip> {
- *     @Override protected void onInitialize() { setDefault(robot.aimAtGoal()); }
+ *     @Override protected void onInitialize() {
+ *         setDefault(robot.drive.fieldCentric(() -> -gamepad1.leftStickY, () -> -gamepad1.leftStickX, () -> -gamepad1.rightStickX));
+ *     }
  *     @Override protected void onTick() { if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28)); }
- * }
  *
- * @TeleOp(name = "Red TeleOp")
- * public class RedTeleOp extends MainTeleOp { @Override protected Alliance alliance() { return Alliance.RED; } }
+ *     @TeleOp(name = "Red TeleOp")  public static class Red extends MainTeleOp implements RedAlliance {}
+ *     @TeleOp(name = "Blue TeleOp") public static class Blue extends MainTeleOp implements BlueAlliance {}
+ * }
  * }</pre>
  * The robot is built, and moved to {@link #startPose()} if there is one, before
  * {@link #onInitialize()}.
@@ -25,8 +27,13 @@ public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
     protected R robot;
     private Alliance alliance;
 
-    /** The alliance this teleop plays for. Each alliance's version says which. */
-    protected abstract Alliance alliance();
+    /**
+     * The alliance this teleop plays for: red if the opmode {@code implements RedAlliance}, blue if
+     * it {@code implements BlueAlliance}. Neither or both throws at INIT. You can override it instead.
+     */
+    protected Alliance alliance() {
+        return Alliance.ofOpMode(this);
+    }
 
     /** Where the robot starts on the field; null (the default) leaves it as the robot set itself up. */
     protected Pose startPose() {

@@ -8,12 +8,14 @@ import com.qualcomm.robotcore.hardware.Gamepad;
  * {@link #onTick()}, which also has this loop's fresh readings:
  * <pre>{@code
  * @Override protected void onTick() {
- *     drive.drive(-gamepad1.leftStickY, gamepad1.leftStickX, gamepad1.rightStickX);
+ *     intake.setPower(gamepad1.rightTrigger);
  *     if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28));
  * }
  * }</pre>
  * They also work in {@link #onInitLoop()}. A button already held when start is pressed doesn't
- * count as a fresh press. The SDK's own gamepads aren't available; {@link SmartGamepad#getRaw()}
+ * count as a fresh press. Because they're new objects each loop, anything that reads them later
+ * (a command) reads them in a lambda, {@code () -> gamepad1.leftStickX}, not from a saved
+ * {@code gamepad1}. The SDK's own gamepads aren't available; {@link SmartGamepad#getRaw()}
  * reaches them for anything not covered.
  */
 public abstract class TeleOpCore extends OpModeCore {

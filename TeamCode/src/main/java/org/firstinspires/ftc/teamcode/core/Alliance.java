@@ -17,4 +17,22 @@ public enum Alliance {
     public Alliance opposite() {
         return this == RED ? BLUE : RED;
     }
+
+    /**
+     * @return the alliance {@code opMode} is marked with ({@link RedAlliance} or
+     * {@link BlueAlliance}). Throws, naming the opmode and the fix, if it's marked with neither or both.
+     */
+    static Alliance ofOpMode(Object opMode) {
+        boolean red = opMode instanceof RedAlliance;
+        boolean blue = opMode instanceof BlueAlliance;
+        if (red != blue) {
+            return red ? RED : BLUE;
+        }
+        String name = opMode.getClass().getName();
+        name = name.substring(name.lastIndexOf('.') + 1).replace('$', '.');
+        throw new IllegalStateException(red
+                ? name + " implements both RedAlliance and BlueAlliance; give it one."
+                : name + " doesn't say which alliance it plays for. Add implements RedAlliance or implements "
+                + "BlueAlliance to it, or override alliance().");
+    }
 }

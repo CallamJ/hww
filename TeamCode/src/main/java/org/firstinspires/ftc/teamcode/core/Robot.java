@@ -93,6 +93,27 @@ public abstract class Robot {
         return forAlliance(Alliance.RED, redPose);
     }
 
+    /**
+     * The field heading, in degrees, that red's drivers face from their station: pushing the stick
+     * up drives this way in field-centric teleop. For example 90 if they face +y. Override it once
+     * in your robot, with {@link #fieldSymmetry()}, which gives blue's. Not set (the default) makes
+     * {@link #driverHeading()} throw.
+     */
+    protected double redDriverHeading() {
+        return Double.NaN;
+    }
+
+    /** @return the field heading this run's drivers face, in degrees; see {@link #redDriverHeading()}. */
+    public final double driverHeading() {
+        double red = redDriverHeading();
+        if (Double.isNaN(red)) {
+            throw new IllegalStateException(getClass().getSimpleName() + " doesn't say which way its drivers face, "
+                    + "so field-centric driving can't tell which way is forward. Override redDriverHeading() in "
+                    + getClass().getSimpleName() + ", e.g. to return 90 if red's drivers face +y.");
+        }
+        return fromRed(new Pose(0, 0, red)).heading();
+    }
+
     /** @return {@code bluePose}, written for the blue alliance, on this run's alliance; see {@link #fromRed}. */
     public final Pose fromBlue(Pose bluePose) {
         return forAlliance(Alliance.BLUE, bluePose);

@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.drive;
 
-import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.api.Paths;
 import com.pedropathing.config.Modifier;
 import com.pedropathing.follower.Follower;
@@ -44,7 +43,7 @@ import java.util.function.UnaryOperator;
  * Pedro's hold end on, the default), or stopped. Interrupted, the robot holds where it is.</li>
  * <li><b>Already there</b>: a first segment shorter than half an inch, from where the robot is, is
  * skipped. If that leaves nothing, the robot holds the last waypoint instead, turning in place,
- * and the command finishes once it's settled.</li>
+ * and the command finishes like {@link PedroDrive#turnTo}.</li>
  * <li><b>Mistakes</b> throw as the path is written, naming the segment: a later segment shorter than
  * half an inch, a second heading rule or speed for one segment, or adding to a path after it
  * has started.</li>
@@ -63,12 +62,15 @@ public final class DrivePath implements Command {
     private final UnaryOperator<Pose> toField;
     private final Modifier pathSpeed;
     private final List<Segment> segments = new ArrayList<>();
+    private final TurnInPlace turn;
     private boolean started;
+    private boolean turning;   // this run is a turn in place: the robot was already at every waypoint
 
     private DrivePath(Start start) {
         this.drive = start.drive;
         this.toField = start.toField;
         this.pathSpeed = start.speed;
+        this.turn = new TurnInPlace(drive.follower);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -143,7 +145,7 @@ public final class DrivePath implements Command {
         if (last.speed != null) {
             throw new IllegalStateException(last + " already has a maxSpeed; give each segment one.");
         }
-        last.speed = speedLimit(drive.follower, inchesPerSecond);
+        last.speed = speedLimit(drive, inchesPerSecond);
         return this;
     }
 
@@ -180,10 +182,9 @@ public final class DrivePath implements Command {
             heading = path.endPose().heading();
             from = segment.end;
         }
-        if (paths.isEmpty()) {
-            Segment last = segments.get(segments.size() - 1);
-            follower.algorithm().reset();   // hold() alone keeps the last "done", so isBusy() would be false at once
-            follower.hold(last.holdPose(Pose.fromPedro(here)).toPedro());
+        turning = paths.isEmpty();
+        if (turning) {
+            turn.start(segments.get(segments.size() - 1).holdPose(Pose.fromPedro(here)));
         } else {
             follower.follow(paths.size() == 1 ? paths.get(0) : Paths.path(paths.toArray(new Path[0])));
         }
@@ -191,7 +192,7 @@ public final class DrivePath implements Command {
 
     @Override
     public boolean isDone() {
-        return !drive.follower.isBusy();
+        return turning ? turn.isDone() : !drive.follower.isBusy();
     }
 
     @Override
@@ -251,15 +252,11 @@ public final class DrivePath implements Command {
         }
     }
 
-    private static Modifier speedLimit(Follower follower, double inchesPerSecond) {
+    private static Modifier speedLimit(PedroDrive drive, double inchesPerSecond) {
         if (!(inchesPerSecond > 0) || Double.isInfinite(inchesPerSecond)) {
             throw new IllegalArgumentException("maxSpeed takes a speed in inches per second above 0, not " + inchesPerSecond);
         }
-        if (!(follower.algorithm() instanceof Foresight)) {
-            throw new IllegalStateException("maxSpeed needs Pedro's Foresight algorithm, but this follower uses "
-                    + follower.algorithm().getClass().getSimpleName() + ".");
-        }
-        return ((Foresight) follower.algorithm()).config.maxVelocityConstraint.at(inchesPerSecond);
+        return drive.foresight("maxSpeed").config.maxVelocityConstraint.at(inchesPerSecond);
     }
 
     private static Pose[] prepend(Pose first, Pose[] rest) {
@@ -375,7 +372,7 @@ public final class DrivePath implements Command {
             if (speed != null) {
                 throw new IllegalStateException("This path already has a maxSpeed; give it one.");
             }
-            speed = speedLimit(drive.follower, inchesPerSecond);
+            speed = speedLimit(drive, inchesPerSecond);
             return this;
         }
 
@@ -392,6 +389,26 @@ public final class DrivePath implements Command {
         /** See {@link DrivePath#curveThrough}. */
         public DrivePath curveThrough(Pose first, Pose second, Pose... more) {
             return new DrivePath(this).curveThrough(first, second, more);
+        }
+
+        /**
+         * Turns in place to {@code headingDegrees}, mapped like a waypoint's heading; see
+         * {@link PedroDrive#turnTo}. Throws after {@code maxSpeed}, which doesn't limit turning.
+         */
+        public Command turnTo(double headingDegrees) {
+            if (speed != null) {
+                throw new IllegalStateException("maxSpeed limits driving along a path, not turning in place, so it can't go with turnTo.");
+            }
+            double heading = toField.apply(new Pose(0, 0, headingDegrees)).heading();
+            TurnInPlace turn = new TurnInPlace(drive.follower);
+            return Command.build()
+                    .onStart(() -> {
+                        Pose here = Pose.fromPedro(drive.follower.pose());
+                        turn.start(new Pose(here.x(), here.y(), heading));
+                    })
+                    .doneWhen(turn::isDone)
+                    .onEnd(drive::holdIfInterrupted)
+                    .requires(drive);
         }
 
         private Start map(UnaryOperator<Pose> mapping, String written) {

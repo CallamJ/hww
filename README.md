@@ -41,11 +41,18 @@ public class Chip extends PedroRobot {                           // Robot, if yo
         lift = hardware().expansionHub().motor(0).positionControl()...build();
     }
     @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }   // this season's field
+    @Override protected double redDriverHeading() { return 90; }                          // red's drivers face +y
 }
 
-public abstract class MainTeleOp extends RobotTeleOp<Chip> { ... }   // robot.lift
-@TeleOp(name = "Red TeleOp")
-public class RedTeleOp extends MainTeleOp { @Override protected Alliance alliance() { return Alliance.RED; } }
+public abstract class MainTeleOp extends RobotTeleOp<Chip> {
+    @Override protected void onInitialize() {                    // your controls: forward, left, counter-clockwise
+        setDefault(robot.drive.fieldCentric(() -> -gamepad1.leftStickY, () -> -gamepad1.leftStickX, () -> -gamepad1.rightStickX));
+    }
+    @Override protected void onTick() { if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28)); }
+
+    @TeleOp(name = "Red TeleOp")  public static class Red extends MainTeleOp implements RedAlliance {}    // one line per alliance
+    @TeleOp(name = "Blue TeleOp") public static class Blue extends MainTeleOp implements BlueAlliance {}
+}
 
 public abstract class FarAuto extends RobotAuto<Chip> {          // one routine, poses written for red...
     static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45),
@@ -57,12 +64,13 @@ public abstract class FarAuto extends RobotAuto<Chip> {          // one routine,
                 robot.lift.moveTo(28),
                 robot.drive.fromRed().lineTo(BACK_OFF).curveTo(PARK, new Pose(-36, 48)));   // curves via a control point
     }
+
+    @Autonomous(name = "Red Far")  public static class Red extends FarAuto implements RedAlliance {}      // ...and one line per alliance
+    @Autonomous(name = "Blue Far") public static class Blue extends FarAuto implements BlueAlliance {}
 }
-@Autonomous(name = "Red Far")                                     // ...and one line per alliance
-public class RedFar extends FarAuto { @Override protected Alliance alliance() { return Alliance.RED; } }
 ```
 
-The framework builds the robot for each run, moves an auto to its start pose, and runs its routine at start. A `PedroRobot` updates its follower every loop, and `robot.drive` drives paths: a chain of waypoints from wherever the robot is, which turns to each waypoint's heading unless told otherwise and stops only at the end. `fromRed` returns red's poses unchanged on red and mirrors them on blue.
+`implements RedAlliance` / `BlueAlliance` says which alliance each opmode plays for. The framework builds the robot for each run, moves an auto to its start pose, and runs its routine at start. A `PedroRobot` updates its follower every loop, and `robot.drive` drives paths: a chain of waypoints from wherever the robot is, which turns to each waypoint's heading unless told otherwise and stops only at the end. It also turns in place (`turnTo`) and drives from whatever controls the teleop gives it (`fieldCentric`, `robotCentric`), which paths and turns take over from while they run. `fromRed` returns red's poses unchanged on red and mirrors them on blue.
 
 ## Layout
 

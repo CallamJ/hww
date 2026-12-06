@@ -19,11 +19,8 @@ import java.util.Objects;
  *         return sequence(robot.drive.fromRed().lineTo(SCORING), robot.shooter.fireAll());
  *     }
  *
- *     @Autonomous(name = "Red Far")
- *     public static class Red extends FarAuto { @Override protected Alliance alliance() { return Alliance.RED; } }
- *
- *     @Autonomous(name = "Blue Far")
- *     public static class Blue extends FarAuto { @Override protected Alliance alliance() { return Alliance.BLUE; } }
+ *     @Autonomous(name = "Red Far")  public static class Red extends FarAuto implements RedAlliance {}
+ *     @Autonomous(name = "Blue Far") public static class Blue extends FarAuto implements BlueAlliance {}
  * }
  * }</pre>
  * {@code fromRed} maps red's poses to blue's by the robot's {@link Robot#fieldSymmetry()};
@@ -56,8 +53,13 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     private long startNanos;
     private double endedAfterSeconds = Double.NaN;
 
-    /** The alliance this auto plays for. Each alliance's version of a routine says which. */
-    protected abstract Alliance alliance();
+    /**
+     * The alliance this auto plays for: red if the opmode {@code implements RedAlliance}, blue if it
+     * {@code implements BlueAlliance}. Neither or both throws at INIT. You can override it instead.
+     */
+    protected Alliance alliance() {
+        return Alliance.ofOpMode(this);
+    }
 
     /** Where the robot starts on the field, for {@link #getAlliance()}; null leaves it as the robot set it up. */
     protected abstract Pose startPose();

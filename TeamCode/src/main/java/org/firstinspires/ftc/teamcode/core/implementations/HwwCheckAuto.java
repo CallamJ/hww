@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.core.Alliance;
+import org.firstinspires.ftc.teamcode.core.RedAlliance;
 import org.firstinspires.ftc.teamcode.core.RobotAuto;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
 
@@ -17,18 +18,13 @@ import static org.firstinspires.ftc.teamcode.commands.Commands.waitSeconds;
  * devices: press INIT, wait a moment, press START, and watch the Checks section and the Auto line.
  */
 @Autonomous(name = "HWW Check: Auto", group = "HWW checks")
-public class HwwCheckAuto extends RobotAuto<CheckRobot> {
+public class HwwCheckAuto extends RobotAuto<CheckRobot> implements RedAlliance {
     private Checks checks;
     private int initLoops;
     private int loops;
     private boolean onRunCalled;
     private long firstStepNanos;
     private double waitedSeconds = Double.NaN;
-
-    @Override
-    protected Alliance alliance() {
-        return Alliance.RED;
-    }
 
     @Override
     protected Pose startPose() {
