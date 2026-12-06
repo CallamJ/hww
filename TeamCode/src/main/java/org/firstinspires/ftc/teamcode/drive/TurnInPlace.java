@@ -13,7 +13,7 @@ final class TurnInPlace {
     static final double TOLERANCE_DEGREES = 2;
     /** Turning slower than this, the robot counts as stopped. */
     static final double STOPPED_DEGREES_PER_SECOND = 10;
-    /** Stopped short of the tolerance for this long, the robot isn't going to get closer, so the turn is done. */
+    /** Seconds below the stopped-speed threshold before a turn outside tolerance finishes. */
     static final double STALL_SECONDS = 0.5;
 
     private final Follower follower;

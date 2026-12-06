@@ -26,8 +26,8 @@ import java.util.function.LongSupplier;
  * }</pre>
  * Building it takes over the motor: it switches the motor to plain power ({@code RUN_WITHOUT_ENCODER})
  * and sets its power every loop. Direction comes from the motor ({@code motor.setDirection(...)}),
- * which flips both the power and the encoder. Nothing moves until the first {@link #setTarget},
- * and loops don't run during init, so targets set in init apply once the opmode starts.
+ * which flips both the power and the encoder. The control starts moving toward its first
+ * {@link #setTarget} at the end of the loop, including during INIT.
  * <p>
  * With {@link Builder#profile(double, double)}, the target moves smoothly toward the goal at
  * limited speed and acceleration, and the controller follows it; {@link Builder#kV} and

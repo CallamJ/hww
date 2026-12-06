@@ -27,11 +27,9 @@ import org.firstinspires.ftc.teamcode.utilities.Direction;
  * 20 -> 60 stage); if the mechanism can move further than that, the reading at power-on is
  * ambiguous and it needs homing like any other encoder.
  * <p>
- * <b>Counting turns.</b> {@link #getTotalAngle()} keeps counting past 360 by noticing the jump each
- * time the reading crosses the seam, so the encoder must move less than half a turn between
- * readings. It is read every loop once the opmode is running, so that means less than half a turn
- * per loop: fine on a slow output (a 312 RPM shaft turns about a tenth of a turn per 20 ms loop),
- * hopeless on a bare motor shaft.
+ * <b>Counting turns.</b> {@link #getTotalAngle()} tracks full turns across the 0°/360° boundary.
+ * The encoder shaft must move less than half a turn between loop readings for the count to stay
+ * accurate. At 312 RPM it moves about a tenth of a turn in a 20 ms loop.
  * <p>
  * <b>With a quadrature sensor too</b> (the other output of Melonbotics' Encoder or AndyMark's
  * HexBore, or the motor's own encoder): steer by the quadrature for fast, fine, multi-turn counting,

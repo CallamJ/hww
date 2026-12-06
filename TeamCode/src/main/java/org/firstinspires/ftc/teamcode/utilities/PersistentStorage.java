@@ -9,9 +9,8 @@ import java.lang.reflect.Type;
 import java.util.Set;
 
 /**
- * A utility class for persistent data storage using SharedPreferences and Gson.
- * Supports saving and retrieving primitive types, strings, sets, and most objects.
- * This class is used statically and requires initialization in the OpMode.
+ * Stores values by key across opmode runs and app restarts. HWW initializes storage before
+ * {@code onInitialize()}, so robot code can read and write values from its first hook.
  */
 public class PersistentStorage {
     private static final String PREFS_NAME = "FTC_Persistent_Storage";
@@ -20,7 +19,8 @@ public class PersistentStorage {
     private static final Gson gson = new Gson();
 
     /**
-     * Initializes the storage system. Must be called once in OpMode before usage.
+     * Initializes storage from the application context. In an SDK opmode outside HWW, call
+     * this before the first read or write.
      *
      * @param hardwareMap The HardwareMap from the OpMode, used to get application context.
      */

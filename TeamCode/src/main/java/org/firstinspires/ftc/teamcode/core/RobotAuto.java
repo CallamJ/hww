@@ -92,8 +92,8 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     }
 
     @Override
-    final void robotTick() {
-        robot.frameworkUpdate();
+    final void robotTick(boolean started) {
+        robot.frameworkUpdate(started);
         if (routine != null && Double.isNaN(endedAfterSeconds) && !isScheduled(routine)) {
             endedAfterSeconds = (System.nanoTime() - startNanos) / 1e9;
         }

@@ -8,7 +8,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import java.util.Locale;
 
 /**
- * Provides a simpler and more concise interaction API for AprilTagDetections.
+ * An AprilTag observation with the tag's ID, name, and estimated robot pose on the field.
  */
 public class Detection {
     AprilTagDetection tagDetection;
@@ -18,7 +18,10 @@ public class Detection {
     }
 
     /**
-     * @return the absolute 3D pose of the robot based on the april tag detection.
+     * HWW adds 180° to the SDK robot yaw. This correction still needs verification on the robot
+     * with a known field heading and the configured camera mounting pose.
+     *
+     * @return the robot's field pose in inches and degrees. Requires an SDK detection with a robot pose.
      */
     public Pose getRobotPose(){
         // Turned 180 degrees from the AprilTag library's robotPose. This used to happen inside

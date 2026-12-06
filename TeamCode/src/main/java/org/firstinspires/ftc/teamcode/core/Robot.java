@@ -12,17 +12,17 @@ import java.util.Objects;
  * builds a fresh one for each opmode run, before {@code onInitialize()}:
  * <pre>{@code
  * public class Chip extends PedroRobot {          // or Robot, without Pedro
- *     public final PositionControl lift;
+ *     public final SmartMotor intake;
  *
  *     public Chip(RobotContext context) {
  *         super(context, Constants::create);
- *         lift = hardware().expansionHub().motor(0).positionControl()...build();
+ *         intake = hardware().motor("intake");
  *     }
  *
  *     @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }
  * }
  *
- * public abstract class MainTeleOp extends RobotTeleOp<Chip> { ... }   // robot.lift, robot.drive.lineTo(..)
+ * public abstract class MainTeleOp extends RobotTeleOp<Chip> { ... }   // robot.intake, robot.drive.lineTo(..)
  * }</pre>
  * A robot class needs a constructor taking a {@link RobotContext}, as above; the framework calls
  * it. A missing device fails here, at INIT, naming the device.
@@ -62,8 +62,10 @@ public abstract class Robot {
     }
 
     /** The framework's step each loop; {@link PedroRobot} updates its follower first. */
-    void frameworkUpdate() {
-        update();
+    void frameworkUpdate(boolean started) {
+        if (started) {
+            update();
+        }
     }
 
     /** @return where the robot is on the field, or null if it doesn't track that. */

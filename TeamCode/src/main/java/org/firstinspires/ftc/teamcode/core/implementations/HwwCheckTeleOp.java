@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -92,8 +93,7 @@ public class HwwCheckTeleOp extends RobotTeleOp<CheckRobot> implements BlueAllia
             orderProbe.setTarget(0);
         }
 
-        // Scheduled now, but commands only run once the opmode has started
-        schedule(instant(() -> scheduledInInitRanAt = loops));
+        schedule(instant(() -> scheduledInInitRanAt = initLoops));
 
         // put() from another thread while the screen renders
         Thread background = new Thread(() -> {
@@ -112,12 +112,10 @@ public class HwwCheckTeleOp extends RobotTeleOp<CheckRobot> implements BlueAllia
 
     @Override
     protected void onInitLoop() {
+        events.clear();
         initLoops++;
         if (gamepad1.aPressed()) {
             initAPresses++;
-        }
-        if (scheduledInInitRanAt != -1) {
-            checks.check("Commands wait for start", false, "a command ran during init");
         }
     }
 
@@ -125,9 +123,11 @@ public class HwwCheckTeleOp extends RobotTeleOp<CheckRobot> implements BlueAllia
     protected void onRun() {
         lastRunPhase = "started";
         checks.check("Init loop ran", initLoops > 5, initLoops + " init loops");
-        if (scheduledInInitRanAt == -1) {
-            checks.check("Commands wait for start", true, "nothing ran during init");
-        }
+        checks.check("Scheduled command ran on first init loop", scheduledInInitRanAt == 1,
+                "ran on init loop " + scheduledInInitRanAt);
+        List<String> expected = freeHub == null ? Collections.emptyList() : Collections.singletonList("control");
+        checks.check("Init runs controls and defers default commands and robot.update", events.equals(expected),
+                "last init loop: " + events);
     }
 
     @Override
@@ -160,10 +160,6 @@ public class HwwCheckTeleOp extends RobotTeleOp<CheckRobot> implements BlueAllia
             } else {
                 checks.look("Held through start isn't a press", "hold B while pressing START");
             }
-        }
-        if (loops == 2) {
-            checks.check("Command scheduled in init runs on the first loop", scheduledInInitRanAt == 1,
-                    "ran on loop " + scheduledInInitRanAt);
         }
         if (loops == 3) {
             checks.check("robot.update every loop", robot.updates == 3, robot.updates + " updates in 3 loops");

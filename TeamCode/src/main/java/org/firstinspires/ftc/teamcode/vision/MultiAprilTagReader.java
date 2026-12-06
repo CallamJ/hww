@@ -60,7 +60,9 @@ public class MultiAprilTagReader {
     }
 
     /**
-     * @return an optional pose based on the first detection found.
+     * @return the robot's field pose from the first detection in camera order, or
+     * {@link Optional#empty()} if all detection lists are empty.
+     * @see Detection#getRobotPose()
      */
     public Optional<Pose> getFirstPose(){
         try{
@@ -74,7 +76,9 @@ public class MultiAprilTagReader {
     }
 
     /**
-     * @return an optional pose based on the first detection found.
+     * @return the robot's field pose from the first tag detected by camera {@code cameraNum}
+     * (zero-based), or {@link Optional#empty()} if the index is out of range or the list is empty.
+     * @see Detection#getRobotPose()
      */
     public Optional<Pose> getFirstPose(int cameraNum){
         try{

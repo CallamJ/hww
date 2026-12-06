@@ -1,9 +1,9 @@
 package org.firstinspires.ftc.teamcode.utilities;
 
 /**
- * How one alliance's half of the field maps onto the other's. Every FTC field so far has been one
- * of these. Give your season's to the robot once ({@code Robot.fieldSymmetry()}), write each pose
- * for one alliance, and {@code robot.fromRed(pose)} gives this run's version of it.
+ * Maps a field pose between alliances. Override {@code Robot.fieldSymmetry()} with the rotation
+ * or reflection for the season's field. Then {@code robot.fromRed(pose)} takes a waypoint written
+ * for red and returns the waypoint for the current alliance.
  * <p>
  * Coordinates are FTC field coordinates, with the origin at the centre of the field, the same as
  * the AprilTag and Limelight field poses. Only x, y and heading change; z, pitch, roll and the

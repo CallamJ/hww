@@ -29,7 +29,12 @@ abstract class Group implements Command {
         this.parts = Collections.unmodifiableList(Arrays.asList(parts.clone()));
         Set<Object> all = new LinkedHashSet<>();
         for (Command part : parts) {
-            all.addAll(part.requirements());
+            for (Object requirement : part.requirements()) {
+                if (!all.add(requirement) && partsRunTogether) {
+                    throw new IllegalArgumentException(kind + " has two commands requiring " + requirement
+                            + ". Use a sequence to run them one after the other.");
+                }
+            }
         }
         this.requirements = Collections.unmodifiableSet(all);
     }

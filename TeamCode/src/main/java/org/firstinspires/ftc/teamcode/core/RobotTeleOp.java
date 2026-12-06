@@ -13,6 +13,10 @@ import java.util.Objects;
  *     @Override protected void onInitialize() {
  *         setDefault(robot.drive.fieldCentric(() -> -gamepad1.leftStickY, () -> -gamepad1.leftStickX, () -> -gamepad1.rightStickX));
  *     }
+ *     @Override protected void onInitLoop() {
+ *         // Face away from the driver, then press Options.
+ *         if (gamepad1.optionPressed()) robot.drive.resetHeading();
+ *     }
  *     @Override protected void onTick() { if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28)); }
  *
  *     @TeleOp(name = "Red TeleOp")  public static class Red extends MainTeleOp implements RedAlliance {}
@@ -57,7 +61,7 @@ public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
     }
 
     @Override
-    final void robotTick() {
-        robot.frameworkUpdate();
+    final void robotTick(boolean started) {
+        robot.frameworkUpdate(started);
     }
 }

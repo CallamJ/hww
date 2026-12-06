@@ -98,11 +98,12 @@ public final class PedroDrive {
     }
 
     /**
-     * Turns in place, where the robot is when the command starts, to field heading
-     * {@code headingDegrees}, the short way. Done once it's within
-     * {@value TurnInPlace#TOLERANCE_DEGREES}° and has stopped turning, or has stopped short of that
-     * for {@value TurnInPlace#STALL_SECONDS} s (it isn't going to get closer); the robot keeps
-     * holding the heading afterwards. Interrupted, it holds where it is.
+     * Holds the current position and turns to field heading {@code headingDegrees} by the shortest
+     * route. The command finishes within {@value TurnInPlace#TOLERANCE_DEGREES}° of the target
+     * when the angular speed falls below {@value TurnInPlace#STOPPED_DEGREES_PER_SECOND}°/s.
+     * It also finishes if the speed stays below that threshold for {@value TurnInPlace#STALL_SECONDS} s
+     * outside tolerance. The follower keeps holding the target after completion. Interrupting the
+     * command holds the pose reached at interruption.
      */
     public Command turnTo(double headingDegrees) {
         return start().turnTo(headingDegrees);

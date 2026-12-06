@@ -59,7 +59,9 @@ public class AprilTagReader {
 
 
     /**
-     * @return an optional pose based on the first detection found.
+     * @return the robot's field pose from the first detected tag, or {@link Optional#empty()}
+     * if the detection list is empty.
+     * @see Detection#getRobotPose()
      */
     public Optional<Pose> getFirstPose(){
         try{

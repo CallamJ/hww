@@ -10,7 +10,7 @@ import java.util.Set;
 
 /**
  * Runs {@link Command}s, one step per loop. {@code OpModeCore} owns one per opmode run and steps it
- * every loop after {@code onTick()}, before controls update, so you normally just call
+ * every loop after {@code onInitLoop()} or {@code onTick()}, before controls update, so you normally just call
  * {@code schedule(...)}.
  * <p>
  * <b>Sharing.</b> A command holds everything it {@link Command#requirements() requires} while it
@@ -20,7 +20,7 @@ import java.util.Set;
  * {@link IfBusy#WAIT}).
  * <p>
  * <b>Defaults.</b> {@link #setDefault} registers a background command, such as auto-aim, that runs
- * whenever nothing else is using what it requires. Any other command takes over from it, whatever
+ * after START whenever nothing else is using what it requires. Any other command takes over from it, whatever
  * its options, and the default starts again, from the beginning, once its requirements are free.
  */
 public final class Scheduler {
@@ -33,7 +33,7 @@ public final class Scheduler {
     /**
      * Queues {@code command} to start at the beginning of the next {@link #update()} (for code in an
      * opmode's hooks, later in the same loop), where it starts, waits or is skipped per the rules
-     * above, then runs its first step. Nothing starts during init. Scheduling a command that's
+     * above, then runs its first step. This includes init loops. Scheduling a command that's
      * already running restarts it.
      * <p>
      * Options like {@code ifBusy}, {@code uninterruptible} and {@code requires} return a new command:
@@ -148,6 +148,15 @@ public final class Scheduler {
      * command start in the next loop.
      */
     public void update() {
+        update(true);
+    }
+
+    /** Steps scheduled commands during INIT. Automatic defaults begin at START. */
+    public void updateDuringInit() {
+        update(false);
+    }
+
+    private void update(boolean startDefaults) {
         List<Command> scheduled = new ArrayList<>(pending);
         pending.clear();
         for (Command command : scheduled) {
@@ -165,9 +174,11 @@ public final class Scheduler {
                 begin(command);
             }
         }
-        for (Command command : defaults) {
-            if (!running.contains(command) && allFree(command)) {
-                begin(command);
+        if (startDefaults) {
+            for (Command command : defaults) {
+                if (!running.contains(command) && allFree(command)) {
+                    begin(command);
+                }
             }
         }
         for (Command command : new ArrayList<>(running)) {

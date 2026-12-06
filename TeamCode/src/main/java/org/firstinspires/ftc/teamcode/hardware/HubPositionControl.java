@@ -8,38 +8,23 @@ import java.util.Collections;
 import java.util.function.DoubleSupplier;
 
 /**
- * Holds a mechanism at a position in its own units, using the hub's built-in loop
- * ({@code RUN_TO_POSITION}) on the motor's encoder. Build one from the motor, then just set targets:
- * {@link Hardware} sends them at the end of every loop.
+ * Holds a single motor at a position in mechanism units using the hub's
+ * {@code RUN_TO_POSITION} loop. The example lift measures height in inches from the motor's zero.
  * <pre>{@code
  * HubPositionControl lift = hardware.motor("lift").hubPositionControl()
  *         .unitsPerTick(GoBilda.yellowJacket(312).spool(38, DistanceUnit.MM).inchesPerTick())
  *         .tolerance(0.25)
  *         .maxPower(0.8)
- *         .positionKP(5)            // optional: the hub's own gains, see below
  *         .build();
- *
- * lift.setTarget(12);
- * schedule(lift.moveTo(12));
  * }</pre>
- * The hub runs two loops: one turns the position error into a speed goal (only its P is used,
- * {@code positionKP}), and the speed loop chases that goal ({@code velocityKP/KI/KD/KF}, the same
- * gains as the hub's velocity mode). These gains are in the hub's own units, working on raw ticks
- * rather than {@code unitsPerTick}, so numbers tuned on a {@code PID} don't carry over. Unset gains
- * keep the SDK's defaults for the configured motor type, which it restores at the start of every
- * opmode. Each gain also takes a {@code DoubleSupplier} for live tuning; gains are re-sent only
- * when one changes.
+ * Call {@code lift.setTarget(12)} to set the goal and continue immediately. In a command
+ * sequence, use {@code lift.moveTo(12)} to wait until the lift is within 0.25 inches of the target.
+ * The hub continues holding the target after the command finishes.
  * <p>
- * Compared with {@link PositionControl}: the loop runs on the hub, so it keeps working however slow
- * the opmode loop gets, but there are no motion profiles, feedforward, gravity compensation,
- * absolute sensors, wrapping travel or motor groups. Use {@link PositionControl} for those.
- * <p>
- * Building it takes over the motor like any control: a second control on it throws, and it
- * switches the motor to plain power until the first target. Targets count from the motor's zero,
- * so {@code resetEncoder()} and {@code resetHubCount()} keep them right. A target is sent only when
- * it changes (each send is its own hub request). Nothing moves until the first {@link #setTarget}.
- * {@link #isBusy()} compares this loop's position with the target using the tolerance, which is
- * also set as the hub's own.
+ * Building this control claims the motor. The first target starts the hub loop, which continues
+ * between opmode updates. {@link #isBusy()} checks the current reading against the target using
+ * the configured tolerance. Use {@link PositionControl} for motion profiles, feedforward, absolute
+ * sensors, wrapping travel, or a group of motors.
  */
 public final class HubPositionControl implements Updatable {
     private final SmartMotor motor;
@@ -224,12 +209,20 @@ public final class HubPositionControl implements Updatable {
             return this;
         }
 
-        /** The hub's position gain: speed goal per tick of error, in the hub's units. */
+        /**
+         * Sets the hub's position-loop P gain, which converts encoder error in ticks to a speed goal.
+         * The hub uses raw ticks even when targets are in mechanism units. Omitted gains keep the
+         * SDK's defaults for the configured motor type.
+         */
         public Builder positionKP(double kP) { return positionKP(() -> kP); }
 
         public Builder positionKP(DoubleSupplier kP) { this.positionP = kP; return this; }
 
-        /** The hub's speed-loop gains, in the hub's units (shared with its velocity mode). */
+        /**
+         * Sets the P gain of the hub velocity loop that tracks the position loop's speed goal.
+         * The I, D and F setters configure the same loop. Each gain accepts a fixed value or a
+         * {@link DoubleSupplier} for live tuning. Changes are sent on the next control update.
+         */
         public Builder velocityKP(double kP) { return velocityKP(() -> kP); }
 
         public Builder velocityKP(DoubleSupplier kP) { this.velocityP = kP; return this; }

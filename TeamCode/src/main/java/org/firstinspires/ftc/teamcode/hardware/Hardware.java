@@ -350,7 +350,7 @@ public class Hardware {
     /**
      * Runs every control ({@link PositionControl}, {@link VelocityControl}, {@link HubPositionControl},
      * {@link HubVelocityControl}), in the order they were built.
-     * {@code OpModeCore} calls this at the end of each loop, after {@code onTick()}, so targets set
+     * {@code OpModeCore} calls this after scheduled commands in both init and active loops, so targets set
      * anywhere in the loop take effect in the same loop.
      */
     public void updateControls() {

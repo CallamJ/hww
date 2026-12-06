@@ -10,7 +10,9 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Building blocks for {@link Command}s. Import them all at once:
+ * Commands that run together in {@link #parallel}, {@link #race}, or {@link #deadline} must
+ * have disjoint requirements. A {@link #sequence} can use the same mechanism in multiple steps.
+ * Import the factories all at once:
  * {@code import static org.firstinspires.ftc.teamcode.commands.Commands.*;}
  * <pre>{@code
  * schedule(sequence(

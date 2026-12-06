@@ -6,31 +6,19 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import java.util.Locale;
 
 /**
- * Works out a mechanism's units per encoder tick from its parts, for
- * {@code PositionControl.Builder.unitsPerTick} and {@code VelocityControl.Builder.unitsPerTick}.
- * Start from the encoder, add every stage between it and the mechanism, then ask for the units:
+ * Converts encoder ticks to mechanism units. Start with the motor or encoder, then add the
+ * gears, pulleys or spool between its shaft and the mechanism.
  * <pre>{@code
- * // goBILDA 312 RPM motor (19.2:1) driving an arm through a 20-tooth to 60-tooth gear pair
- * .unitsPerTick(Gearing.encoder(28).gearbox(19.2).stage(20, 60).degreesPerTick())
+ * // Arm driven by a 312 RPM Yellow Jacket through a 20-tooth to 60-tooth gear pair
+ * double armDegreesPerTick = GoBilda.yellowJacket(312).stage(20, 60).degreesPerTick();
  *
- * // REV Through Bore encoder on the arm shaft itself: nothing in between
- * .unitsPerTick(Gearing.encoder(8192).degreesPerTick())
- *
- * // Lift: same motor winding a 1.5 inch spool
- * .unitsPerTick(Gearing.encoder(28).gearbox(19.2).spool(1.5, DistanceUnit.INCH).inchesPerTick())
- *
- * // Flywheel speed in RPM, for a VelocityControl
- * .unitsPerTick(Gearing.encoder(28).rpmPerTick())
+ * // Encoder with 1024 ticks per revolution, mounted directly on a flywheel
+ * double flywheelRpmPerTick = Gearing.encoder(1024).rpmPerTick();
  * }</pre>
- * Each step returns a new {@code Gearing}, so a shared start such as
- * {@code Gearing.encoder(28).gearbox(19.2)} can be kept and reused.
- * <p>
- * For common motors and encoders, start from the vendor helpers instead, which use the exact
- * ratios: {@code GoBilda.yellowJacket(312)}, {@code Rev.hdHex(4, 3)}, {@code Rev.coreHex()},
- * {@code Rev.throughBore()}.
- * <p>
- * Don't take tick counts from the motor's configured type: the SDK has one type for the whole
- * goBILDA 5202/3/4 series that assumes the 60 RPM gearbox, and REV's UltraPlanetary type assumes 20:1.
+ * Pass the scale to the position or velocity control's {@code unitsPerTick} setter.
+ * Vendor helpers such as {@code GoBilda.yellowJacket(312)} and {@code Rev.hdHex(4, 3)} include
+ * the exact gearbox ratios. For other encoders, supply the tick count per revolution of the
+ * measured shaft. One SDK motor type can represent several gearboxes with different tick counts.
  */
 public final class Gearing {
     private final double ticksPerRevolution;
@@ -52,10 +40,8 @@ public final class Gearing {
     }
 
     /**
-     * Adds a gearbox, e.g. {@code 19.2} for a 19.2:1 goBILDA gearbox or {@code 3.61} for a REV
-     * UltraPlanetary "4:1" cartridge (use the actual ratio, not the nominal one). The ratio printed on
-     * a goBILDA motor is rounded; for the exact count use {@code Gearing.encoder(537.7)} from the
-     * product page instead.
+     * Adds a reduction between shafts. For example, a reduction of 5 means the input shaft turns
+     * five times per output revolution. Use the actual ratio when the gearbox label is rounded.
      */
     public Gearing gearbox(double reduction) {
         requirePositive(reduction, "reduction");

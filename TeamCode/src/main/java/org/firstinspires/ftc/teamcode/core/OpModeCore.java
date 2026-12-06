@@ -13,8 +13,8 @@ import org.firstinspires.ftc.teamcode.utilities.PersistentStorage;
  * commands and controls, and cleans up. Put your code in the hooks; none of them need {@code super}:
  * <ul>
  *   <li>{@link #onInitialize()}: once, when INIT is pressed.</li>
- *   <li>{@link #onInitLoop()}: every loop between INIT and start. Readings are live and telemetry
- *   updates, but commands and controls don't run, so nothing moves.</li>
+ *   <li>{@link #onInitLoop()}: every loop between INIT and START. Scheduled commands and
+ *   mechanism controls run after this hook.</li>
  *   <li>{@link #onRun()}: once, when start is pressed.</li>
  *   <li>{@link #onTick()} (and {@link #beforeTick()}): every loop after start.</li>
  * </ul>
@@ -137,7 +137,10 @@ public abstract class OpModeCore extends LinearOpMode {
 	private void initTick(){
 		hardware.invalidateCaches();
 		frameworkInitTick();
+		robotTick(false);
 		watched("onInitLoop", HOOK_LIMIT_MS, this::onInitLoop);
+		watched("a command", HOOK_LIMIT_MS, scheduler::updateDuringInit);
+		hardware.updateControls();
 		display.update();
 	}
 
@@ -150,7 +153,7 @@ public abstract class OpModeCore extends LinearOpMode {
 	public final void tick(){
 		watched("beforeTick", HOOK_LIMIT_MS, this::beforeTick);
 		frameworkTick();
-		robotTick();
+		robotTick(true);
 		watched("onTick", HOOK_LIMIT_MS, this::onTick);
 		watched("a command", HOOK_LIMIT_MS, scheduler::update);
 		hardware.updateControls();
@@ -175,7 +178,7 @@ public abstract class OpModeCore extends LinearOpMode {
 	/** Once, when INIT is pressed, after {@link #hardware} and telemetry are ready. */
 	protected void onInitialize(){}
 
-	/** Every loop between INIT and start. Readings are live; nothing moves until start. */
+	/** Every loop between INIT and START, with fresh readings. Commands scheduled here run this loop. */
 	protected void onInitLoop(){}
 
 	/** Once, when start is pressed. */
@@ -218,11 +221,13 @@ public abstract class OpModeCore extends LinearOpMode {
 	/** Right after {@link #onRun()}. */
 	void robotStart(){}
 
-	/** Each loop after the framework step, before {@link #onTick()}. */
-	void robotTick(){}
+	/** Updates framework-owned robot hardware each loop and runs the user robot update after START. */
+	void robotTick(boolean started){}
 
 	/** When the opmode ends, however it ends, before hardware is closed. */
-	void robotStop(){}
+	void robotStop(){
+		scheduler.cancelAll();
+	}
 
 	/** Runs {@code code}, warning on the Driver Station if it hasn't returned after {@code limitMs}. */
 	final void watched(String hook, long limitMs, Runnable code){
@@ -236,8 +241,7 @@ public abstract class OpModeCore extends LinearOpMode {
 
 	// ---------------------------------------------------------------------------------------------
 	// Commands. The scheduler belongs to this opmode run, so nothing carries over to the next one.
-	// Commands only run once the opmode has started; scheduling during init queues them for the
-	// first loop.
+	// Explicitly scheduled commands run during INIT too. Defaults begin at START.
 	// ---------------------------------------------------------------------------------------------
 
 	/** Starts {@code command}; see {@link Scheduler#schedule}. */
@@ -260,7 +264,7 @@ public abstract class OpModeCore extends LinearOpMode {
 		return scheduler.isScheduled(command);
 	}
 
-	/** Runs {@code command} whenever nothing else is using what it requires; see {@link Scheduler#setDefault}. */
+	/** After START, runs {@code command} whenever nothing else is using what it requires; see {@link Scheduler#setDefault}. */
 	protected final void setDefault(Command command){
 		scheduler.setDefault(command);
 	}

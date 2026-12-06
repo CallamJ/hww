@@ -8,33 +8,17 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * <h3>A class intended to be a simple, universal bridge between different Pose classes.</h3>
- * Immutable. Stores inches and degrees whatever units it was built from, and normalizes angles to
- * [-180, 180). The {@code plus...} and {@link #withOffset} methods add along the field axes, not
- * relative to the pose's own heading.
- * <pre><code>
- *     // Create a pose (inches and degrees)
- *     Pose pose2D = new Pose(15, 25, 45);                 // x, y, heading
- *     Pose pose3D = new Pose(15, 25, 5, 120, 30, 0);      // x, y, z, yaw, pitch, roll
- *
- *     // Convert from FTC navigation poses, in any units
- *     Pose fromNav2D = Pose.from(new Pose2D(DistanceUnit.INCH, 5, 10, AngleUnit.DEGREES, 45));
- *     Pose fromNav3D = Pose.from(new Pose3D(
- *             new Position(DistanceUnit.METER, 1, 2, 0, 0),
- *             new YawPitchRollAngles(AngleUnit.DEGREES, 90, 0, 0, 0)));
- *
- *     // Convert back
- *     Pose2D nav2D = pose2D.toPose2D();
- *     Pose3D nav3D = pose3D.toPose3D();
- *
- *     // Pedro Pathing (same axes and origin; heading in radians on Pedro's side)
- *     Pose robot = Pose.fromPedro(follower.pose());
- *     follower.setPose(new Pose(9, 60, 0).toPedro());
- * </code></pre>
- * <hr>
- * <br>
- * <h1>Visualizing Coordinates:</h1>
- *
+ * An immutable pose with distances in inches and angles in degrees, normalized to [-180, 180).
+ * For a field pose, {@link #plusX} moves along the field's x axis. {@link #transformBy} applies
+ * an offset in the pose's own frame.
+ * <pre>{@code
+ * Pose robot = new Pose(10, 20, 90);
+ * Pose alongFieldX = robot.plusX(12);                   // (22, 20), heading 90°
+ * Pose alongRobotX = robot.transformBy(new Pose(12, 0)); // (10, 32), heading 90°
+ * }</pre>
+ * Use {@link #from(Pose2D)} or {@link #from(Pose3D)} for FTC SDK poses, and {@link #fromPedro}
+ * or {@link #toPedro()} for Pedro Pathing.
+ * <p><b>Field coordinates</b>
  * <pre>
  *                               ,_,
  *                               |_/
@@ -47,7 +31,7 @@ import java.util.Objects;
  *           /          / /#/                      |  /                      \  /#/    /          /
  *          /          / /#/                       | /                        \/#/    /          /
  *         /          / /#/                        |/                         /#/    /   BLUE   /
- *        /   RED    / /#/          -x ____________|____________ +y          /#/    /          /
+ *        /   RED    / /#/          -y ____________|____________ +y          /#/    /          /
  *       /          / /#/                         /               _,_,      /#/    /          /
  *      /          / /#/ \                       /                \|./     /#/    /          /
  *     /          / /#/   \                     /                 _| |    /#/    /          /
@@ -57,9 +41,7 @@ import java.util.Objects;
  *               |/      /                                       / | | |/
  *               +-----------------------------------------------------+
  *  </pre>
- *  <br>
- *  <h1>Visualizing Orientation:</h1>
- *  <hr>
+ *  <p><b>Orientation</b>
  *  <pre>
  *              &#x293A; yaw (heading)
  *              |

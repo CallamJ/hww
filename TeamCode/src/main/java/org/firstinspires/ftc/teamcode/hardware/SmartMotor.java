@@ -13,9 +13,9 @@ import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
 
 /**
- * A motor, with position and velocity read once per loop. This is HWW's own motor rather than the
- * SDK's {@code DcMotorEx}: it has what robot code needs, and drives the hub's built-in control
- * loops only through {@link #hubPositionControl()} and {@link #hubVelocityControl()}.
+ * An FTC motor with cached position and velocity readings. Use {@link #setPower(double)} for
+ * direct power control, or {@link #hubPositionControl()} and {@link #hubVelocityControl()} to
+ * run a closed loop on the hub.
  * <pre>{@code
  * SmartMotor lift = hardware.motor("lift");
  * lift.setDirection(Direction.REVERSE);
