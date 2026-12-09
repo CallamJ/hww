@@ -1,10 +1,11 @@
 # HWW
 
-A hardware wrapper for the [FTC SDK](https://github.com/FIRST-Tech-Challenge/FtcRobotController) (11.2.0).
+HWW is an opmode framework and hardware wrapper for the [FTC SDK](https://github.com/FIRST-Tech-Challenge/FtcRobotController) (11.2.0). You write a few short hooks that say what the robot should do. HWW runs the loop, reads every device once per loop, steps your commands and mechanism controls, and sends the telemetry.
 
-## Usage
+## Quickstart
 
-Extend `TeleOpCore` for a teleop (or `OpModeCore` for anything without gamepads). It creates `hardware` and `display`, refreshes the caches every loop and closes everything when the OpMode ends.
+1. Fork this repository and open it in Android Studio Ladybug (2024.2) or later.
+2. Add a class in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`:
 
 ```java
 @TeleOp(name = "Example")
@@ -14,8 +15,8 @@ public class ExampleOpMode extends TeleOpCore {
 
     @Override
     protected void onInitialize() {
-        intake = hardware.motor("intake");       // by config name
-        claw = hardware.controlHub().servo(0);   // by hub port, no config needed
+        intake = hardware.motor("intake");       // by robot configuration name
+        claw = hardware.controlHub().servo(0);   // by hub port: the port needs no configuration
 
         display.show("Intake position", intake::getPosition);
     }
@@ -29,83 +30,84 @@ public class ExampleOpMode extends TeleOpCore {
 }
 ```
 
-INIT runs `onInitialize()` once, then `onInitLoop()` each loop. You can schedule commands and move mechanisms in either hook. A command in progress continues across START.
+3. Run the **TeamCode** configuration to install the app, then choose **Example** on the Driver Station.
 
-START runs `onRun()`, then `onTick()` each loop. Default commands and an auto's `routine()` begin at START. Keep hooks short and use commands to wait for a time or condition. Teleops read sticks and button presses through `gamepad1` and `gamepad2`, get devices from `hardware`, and send telemetry through `display`.
+What that shows:
 
-For a robot shared by several opmodes, write its mechanisms once in a `Robot` and name it in each opmode. This lift uses a 312 RPM Yellow Jacket driving a 1.5-inch-diameter spool directly, with one inch of lift travel per inch of cable. Use your motor, measured spool diameter, and actual lift travel per revolution. Tune the gain and arrival tolerance on your mechanism.
+- **Hooks instead of a loop.** `onInitialize()` runs when INIT is pressed and `onTick()` runs every loop after START. You never write the loop, and hooks don't call `super`.
+- **`hardware`** hands out devices by robot configuration name or by hub port.
+- **`gamepad1`** knows about presses: `aPressed()` is true only on the loop the button goes down.
+- **`display`** is the telemetry. It reads the lambda every loop, so you set it up once.
 
-`Constants::create` builds the Pedro follower for four mecanum motors and a goBILDA Pinpoint. Set the device names, motor directions, odometry pod settings, and drive tuning for your robot in [Constants.java](TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drive/pedroPathing/Constants.java).
+## Where it goes from there
+
+A bigger robot keeps its mechanisms in one class that every opmode shares, moves them with commands, and drives paths that are written once for both alliances:
 
 ```java
-public class Chip extends PedroRobot {                           // Robot, if you don't drive with Pedro
+public class Chip extends PedroRobot {                       // every mechanism, shared by every opmode
     public final PositionControl lift;
+
     public Chip(RobotContext context) {
-        super(context, Constants::create);
-        lift = hardware().expansionHub().motor(0).positionControl()
+        super(context, Constants::create);                   // driving, from your Pedro Pathing constants
+        lift = hardware().motor("lift").positionControl()    // a lift that works in inches
                 .unitsPerTick(GoBilda.yellowJacket(312).spool(1.5, DistanceUnit.INCH).inchesPerTick())
                 .controller(PID.builder().kP(0.12).build())
-                .tolerance(0.25)     // inches
+                .tolerance(0.25)
                 .build();
-        lift.resetPosition(0);      // this example starts with the lift fully lowered
     }
-    @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }   // this season's field
-    @Override protected double redDriverHeading() { return 90; }                          // red's drivers face +y
+
+    @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }   // how the field maps red onto blue
 }
 ```
 
-In `MainTeleOp.java`, set up driver control and calibrate field-centric forward during init.
-
 ```java
-public abstract class MainTeleOp extends RobotTeleOp<Chip> {
-    @Override protected void onInitialize() {                    // your controls: forward, left, counter-clockwise
-        setDefault(robot.drive.fieldCentric(() -> -gamepad1.leftStickY, () -> -gamepad1.leftStickX, () -> -gamepad1.rightStickX));
-    }
-    @Override protected void onInitLoop() {
-        // Face the robot away from the driver, then press Options to set field-centric forward.
-        if (gamepad1.optionPressed()) robot.drive.resetHeading();
-    }
-    @Override protected void onTick() {
-        if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28));   // inches above the bottom
-    }
+public abstract class FarAuto extends RobotAuto<Chip> {
+    static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45), PARK = new Pose(-12, 48, 90);   // red's
 
-    @TeleOp(name = "Red TeleOp")  public static class Red extends MainTeleOp implements RedAlliance {}    // one line per alliance
-    @TeleOp(name = "Blue TeleOp") public static class Blue extends MainTeleOp implements BlueAlliance {}
-}
-```
-
-In `FarAuto.java`, build one routine for both alliances.
-
-```java
-public abstract class FarAuto extends RobotAuto<Chip> {          // one routine, poses written for red...
-    static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45),
-            BACK_OFF = new Pose(-36, 24, 45), PARK = new Pose(-12, 48, 90);
     @Override protected Pose startPose() { return robot.fromRed(START); }
+
     @Override protected Command routine() {
-        return Commands.sequence(
-                robot.drive.fromRed().lineTo(SCORING),
-                robot.lift.moveTo(28),
-                robot.drive.fromRed().lineTo(BACK_OFF).curveTo(PARK, new Pose(-36, 48)));   // curves via a control point
+        return sequence(
+                robot.drive.fromRed().lineTo(SCORING),       // drive there,
+                robot.lift.moveTo(28),                       // raise the lift to 28 inches,
+                robot.drive.fromRed().lineTo(PARK));         // and park
     }
 
-    @Autonomous(name = "Red Far")  public static class Red extends FarAuto implements RedAlliance {}      // ...and one line per alliance
+    @Autonomous(name = "Red Far")  public static class Red extends FarAuto implements RedAlliance {}
     @Autonomous(name = "Blue Far") public static class Blue extends FarAuto implements BlueAlliance {}
 }
 ```
 
-Write the waypoints for red. In the blue opmode, `fromRed()` maps them using the robot’s `fieldSymmetry()`. The sequence drives to `SCORING`, waits for the lift to reach 28 inches within its tolerance, then follows the path through `BACK_OFF` to `PARK`.
+[Getting started](docs/getting-started.md) builds up to this one step at a time.
 
-## Layout
+## Documentation
 
-Everything is under `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`:
+Start here:
 
-| Folder | Contents |
+| Page | What it covers |
 | --- | --- |
-| `core/` | OpMode base classes |
-| `core/implementations/` | OpModes that use the wrapper (write your code here!) |
-| `commands/` | Commands and the scheduler, for autos and button macros |
-| `hardware/` | Hardware wrappers, mechanism control, gearing and vendor parts |
+| [Getting started](docs/getting-started.md) | Setting up, a first opmode, then a robot with a lift, commands, driving and an autonomous |
+| [Your team's repo](docs/team-repo.md) | Where your code goes, and how to pull in HWW updates |
+
+Then look things up by topic:
+
+| Page | What it covers |
+| --- | --- |
+| [Opmodes and the loop](docs/opmodes.md) | Base classes, hooks, what runs when, gamepads |
+| [The robot class](docs/robot.md) | Sharing mechanisms between opmodes, alliances, start poses, autonomous routines |
+| [Hardware](docs/hardware.md) | Getting motors, servos and sensors, and how readings work |
+| [Mechanism control](docs/controls.md) | Moving a mechanism to a position or speed in its own units |
+| [Commands](docs/commands.md) | Doing things in order, at the same time, or by default |
+| [Driving](docs/driving.md) | Paths, turns and driver control with Pedro Pathing |
+| [Poses and the field](docs/poses.md) | Positions, headings, and mapping between alliances |
+| [Display](docs/display.md) | Telemetry and logging |
+| [Vision](docs/vision.md) | Limelight and webcam AprilTags |
+| [Between opmodes](docs/between-opmodes.md) | What carries over from one opmode to the next, and saving values |
+| [Build, deploy and tune](docs/tools.md) | Installing, hot reload, live tuning |
+| [Troubleshooting](docs/troubleshooting.md) | Error messages and common surprises |
+
+Most HWW classes also have a Javadoc with the rules and an example: hover over a name in Android Studio.
 
 ## Build
 
-Use Android Studio Ladybug (2024.2) or later. The shared run configs are **TeamCode**, which installs the full app, and **Deploy Sloth**, which hot-reloads changes after the first install. To build from the command line, run `./gradlew :TeamCode:assembleDebug`.
+Use Android Studio Ladybug (2024.2) or later. The shared run configurations are **TeamCode**, which installs the full app, and **Deploy Sloth**, which hot-reloads your changes after the first install. From the command line, run `./gradlew :TeamCode:assembleDebug`.

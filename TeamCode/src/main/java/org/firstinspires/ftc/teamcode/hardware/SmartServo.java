@@ -3,6 +3,11 @@ package org.firstinspires.ftc.teamcode.hardware;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
 
+/**
+ * A servo with the SDK {@link Servo}'s methods: {@link #setPosition(double)} from 0 to 1,
+ * {@link #scaleRange(double, double)} and {@link #setDirection(Direction)}. {@link #getPosition()}
+ * is the position it was last told to go to, cached once per loop, not a measurement.
+ */
 public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     private final Servo baseServo;
 

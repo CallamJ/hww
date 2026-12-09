@@ -85,7 +85,7 @@ final class FusedPosition {
 
     /**
      * @return how far the absolute sensor disagreed with the relative one at the last read, before
-     * correcting. Hovering near 0 is healthy; a steady gap means the relative scale is off; jumps are slips.
+     * correcting. Hovering near 0 is healthy; a gap that grows as the mechanism moves means one of the scales is off; jumps are slips.
      */
     double getDisagreement() {
         return disagreement;

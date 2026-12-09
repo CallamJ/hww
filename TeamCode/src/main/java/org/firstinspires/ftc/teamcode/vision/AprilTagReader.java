@@ -10,6 +10,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * Reads AprilTags from one webcam with the SDK's AprilTag processor. Building one starts a
+ * VisionPortal on the camera:
+ * <pre>{@code
+ * AprilTagReader tags = new AprilTagReader(hardware.camera("Webcam 1", cameraOnRobot));
+ * for (Detection tag : tags.getDetections()) { ... }
+ * }</pre>
+ */
 public class AprilTagReader {
 
 

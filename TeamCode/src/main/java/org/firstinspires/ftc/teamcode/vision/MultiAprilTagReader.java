@@ -14,6 +14,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * Reads AprilTags from several webcams at once, each with its own AprilTag processor and
+ * VisionPortal. The constructor carries an unresolved note that setting up the multi-camera
+ * preview failed, so test this on the robot before relying on it.
+ */
 public class MultiAprilTagReader {
     private final List<AprilTagProcessor> processors;
     private final List<VisionPortal> portals;

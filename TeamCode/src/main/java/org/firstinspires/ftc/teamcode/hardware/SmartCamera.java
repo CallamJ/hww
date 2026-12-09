@@ -18,6 +18,16 @@ import org.firstinspires.ftc.vision.opencv.ImageRegion;
 
 import java.util.function.BiConsumer;
 
+/**
+ * A webcam, and where it sits on the robot, for the SDK's vision library. Get one with
+ * {@code hardware.camera(name, pose)}, then give it to an
+ * {@link org.firstinspires.ftc.teamcode.vision.AprilTagReader}, or read colors with
+ * {@link #asColorSensor()}.
+ * <p>
+ * The pose is handed to the SDK's AprilTag processor with 90 degrees taken off its pitch, so a
+ * pitch of 0 is a level camera (the SDK's own zero is a camera pointing straight up). The SDK
+ * sample {@code ConceptAprilTagLocalization} describes the axes that processor expects.
+ */
 public class SmartCamera extends Device implements CameraName, WrappedDevice<CameraName> {
     private final CameraName cameraName;
     private final Pose pose;

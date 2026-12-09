@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.hardware;
 
 import com.qualcomm.robotcore.hardware.TouchSensor;
 
+/** A touch sensor whose {@link #isPressed()} and {@link #getValue()} are cached once per loop. */
 public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevice<TouchSensor> {
 
     private final TouchSensor touchSensor;

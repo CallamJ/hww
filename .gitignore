@@ -80,3 +80,8 @@ lint/outputs/
 lint/tmp/
 # lint/reports/
 .claude/settings.local.json
+
+# Local agent instructions. In HWW's own checkout these hold the HWW development guide,
+# which forks must not receive; AGENTS.md is the guide that ships to forks.
+AGENTS.override.md
+CLAUDE.local.md

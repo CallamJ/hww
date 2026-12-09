@@ -3,8 +3,8 @@ package org.firstinspires.ftc.teamcode.utilities;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 /**
- * An enumeration representing the two possible directions: FORWARD and REVERSE.
- * This class provides methods for converting between custom `Direction` values and the corresponding `Encoder.Direction` values.
+ * Which way a motor or encoder counts: {@code motor.setDirection(Direction.REVERSE)} flips a motor's
+ * power and its readings together.
  */
 public enum Direction {
 

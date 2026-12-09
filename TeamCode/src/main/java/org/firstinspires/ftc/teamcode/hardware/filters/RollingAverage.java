@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import java.util.ArrayDeque;
 
+/** Averages the last {@code maxSize} values: {@link #compute(double)} adds one and returns the new average. */
 public class RollingAverage implements DataFilter {
 	private int maxSize;
 	private final ArrayDeque<Double> values;

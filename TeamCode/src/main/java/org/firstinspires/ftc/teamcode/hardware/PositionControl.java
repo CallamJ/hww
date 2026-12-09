@@ -139,7 +139,7 @@ public final class PositionControl implements Updatable {
     /**
      * @return how far the absolute sensor disagreed with the one steered by at the last reading,
      * before correcting, in mechanism units; NaN without {@link Builder#absolute}. Hovering near 0 is
-     * healthy; a steady gap means one of the two scales is off; sudden jumps are slips.
+     * healthy; a gap that grows as the mechanism moves means one of the two scales is off; sudden jumps are slips.
      */
     public double getAbsoluteDisagreement() {
         return fused != null ? fused.getDisagreement() : Double.NaN;

@@ -1,5 +1,9 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
+/**
+ * Something that keeps a reading instead of asking the hardware every time, and when it re-reads
+ * it. The default {@link Strategy} reads once at the start of every loop.
+ */
 public interface Caching {
     void invalidateCache();
 

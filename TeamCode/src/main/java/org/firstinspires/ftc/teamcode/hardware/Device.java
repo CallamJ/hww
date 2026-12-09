@@ -72,12 +72,6 @@ public abstract class Device {
 		return owner;
 	}
 
-	/**
-	 * Marks {@code devices} as driven by one control, since a second control on any of them would
-	 * fight the first. Checks them all before claiming any, so a refusal leaves none claimed.
-	 *
-	 * @return the {@link Hardware} that should update the control, or null if none came from one
-	 */
 	/** @return the {@link Hardware} the first of {@code devices} came from, or null if none came from one. */
 	static Hardware ownerOf(List<? extends Device> devices){
 		for (Device device : devices) {
@@ -88,6 +82,12 @@ public abstract class Device {
 		return null;
 	}
 
+	/**
+	 * Marks {@code devices} as driven by one control, since a second control on any of them would
+	 * fight the first. Checks them all before claiming any, so a refusal leaves none claimed.
+	 *
+	 * @return the {@link Hardware} that should update the control, or null if none came from one
+	 */
 	static Hardware claimForControl(List<? extends Device> devices){
 		for (Device device : devices) {
 			if (device.controlled) {

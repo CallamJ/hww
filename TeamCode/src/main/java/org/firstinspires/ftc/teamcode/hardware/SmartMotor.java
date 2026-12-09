@@ -146,7 +146,7 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
         motor.setCurrentAlert(current, unit);
     }
 
-    /** @return whether the current is above the alert level. A separate hub request on every call. */
+    /** @return whether the current is above the alert level. It comes with this loop's bulk reading, so it costs no extra hub request. */
     public boolean isOverCurrent() {
         return motor.isOverCurrent();
     }

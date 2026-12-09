@@ -41,8 +41,7 @@ import java.util.function.Supplier;
  *   See {@link Hub}.</li>
  * </ul>
  * Asking for the same device twice, by either route, returns the same object, so encoder offsets
- * and caches are shared. The first call creates the device; the external encoder flag passed on
- * later {@code motor(...)} calls is ignored.
+ * and caches are shared. The first call creates the device.
  * <p>
  * This class only hands out general device types. Sensor- or vendor-specific classes wrap one of
  * them, e.g. {@code GoBilda.ledIndicator(hardware.servo("led"))} or
