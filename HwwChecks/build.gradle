@@ -1,0 +1,19 @@
+//
+// build.gradle in HwwChecks
+//
+// HWW's build checks: code that runs inside the Java compiler while TeamCode is built and stops
+// the build, with a message at the line, for mistakes that would otherwise only show up on the
+// robot. Nothing here ends up in the robot app. TeamCode uses it through
+// annotationProcessor project(':HwwChecks').
+//
+// It needs nothing but the JDK that runs Gradle.
+//
+
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}

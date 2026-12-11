@@ -10,6 +10,7 @@ HWW's error messages try to say what's wrong and how to fix it. This page lists 
 | `UseHardwareInstead`, on a line using `hardwareMap` | Devices come from `hardware` | Use `hardware.motor("name")` and friends. A library that needs the map can have `hardware.getHardwareMap()` |
 | `UseTeleOpCoreForGamepads`, on a line using `gamepad1` | Only a teleop has gamepads | Extend `TeleOpCore` or `RobotTeleOp` |
 | `NoGamepadsInAuto`, on a line using `gamepad1` | An autonomous can't read gamepads | Take the gamepad code out of the autonomous |
+| `is null until INIT`, on a line using `robot`, `hardware`, `display` or a gamepad | An opmode's fields and constructor run before INIT | Declare the field with no value, and set it in `onInitialize()`. See [Fields that need hardware or the robot](opmodes.md#fields-that-need-hardware-or-the-robot) |
 
 Android Studio also underlines a motor speed that doesn't exist, such as `GoBilda.yellowJacket(300)`. It still builds, and then stops at INIT with `No Yellow Jacket is rated 300 RPM`. Use one of the listed speeds.
 
@@ -17,6 +18,7 @@ Android Studio also underlines a motor speed that doesn't exist, such as `GoBild
 
 | Message | What to do |
 | --- | --- |
+| `System exception: NullPointerException - ...`, and nothing runs until you choose Restart Robot | The opmode used `robot`, `hardware`, `display` or a gamepad while it was being created, before INIT. The build stops for the direct cases, so look for a field whose value comes from a method that uses one of them, and set that field in `onInitialize()` |
 | `waitForStart() isn't used in HWW opmodes` | Delete the call, wherever it is. Code for START goes in `onRun()` |
 | `No DcMotorEx named "lift" in the active robot configuration. Configured DcMotorEx devices: [...]` | The name isn't in the robot configuration. Fix the spelling, or the configuration. The list shows what is configured |
 | `"lift" is configured as a ..., not a ...` | The name exists, but as a different kind of device |

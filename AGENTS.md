@@ -12,7 +12,7 @@ Guidance for AI coding agents working in a repository built on HWW. HWW ships th
 
 - **The team's:** `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/` (the robot class and the opmodes), any packages the team has added of its own, and `ROBOT.md`.
 - **HWW's, but meant to be edited:** `drive/pedroPathing/Constants.java`, which describes this robot's drivetrain: motor names and directions, odometry settings, and tuning.
-- **HWW's:** everything else under `core/`, `commands/`, `hardware/`, `drive/`, `vision/` and `utilities/`, plus `docs/`, `README.md` and this file. Don't edit these to make robot code work. A fork that changes framework files gets a merge conflict every time HWW updates the same lines. If HWW has a bug or is missing something, say so plainly and suggest raising it with HWW. If the team needs it today, work around it in their own code, and say that it's a workaround.
+- **HWW's:** everything else under `core/`, `commands/`, `hardware/`, `drive/`, `vision/` and `utilities/`, plus `HwwChecks/`, `HwwLint/`, `docs/`, `README.md` and this file. Don't edit these to make robot code work. A fork that changes framework files gets a merge conflict every time HWW updates the same lines. If HWW has a bug or is missing something, say so plainly and suggest raising it with HWW. If the team needs it today, work around it in their own code, and say that it's a workaround.
 - **The FTC SDK's:** `FtcRobotController/`. Don't edit it.
 
 Before writing a helper, check whether HWW already has it. Controllers, filters, gearing maths, pose geometry, command combinators and vendor parts are all there, and the team's code should use them instead of carrying its own copies.
@@ -45,6 +45,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 - Extend `TeleOpCore` or `OpModeCore`, or `RobotTeleOp<R>` / `RobotAuto<R>` when there's a robot class. Put code in the hooks: `onInitialize`, `onInitLoop`, `onRun`, `beforeTick`, `onTick`. Hooks never call `super`.
 - Never write the loop yourself. Don't use `waitForStart()`, `sleep(...)`, `while (opModeIsActive())` or any other wait inside a hook or a command. To wait for a time or a condition, schedule a command.
 - `telemetry`, `hardwareMap` and, outside a teleop, the gamepads are hidden on purpose, and using them doesn't compile. Use `display`, `hardware` and the `SmartGamepad`s. Don't reach around them with casts or `super`.
+- `robot`, `hardware`, `display` and the gamepads are null until INIT. Never use them in an opmode's field initializer, initializer block or constructor. Declare the field and assign it in `onInitialize()`. Inside a lambda is fine, and so is a robot class's field, because a robot is built at INIT. The build stops on a direct use (`... is null until INIT ...`), but it can't see through a method call, so don't hide one there.
 - Each alliance is its own opmode: a one-line class, `static` if it's nested, that `implements RedAlliance` or `BlueAlliance`. An autonomous never reads a gamepad.
 
 **The robot class**
@@ -94,6 +95,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 ## Checking your work
 
 - Build with `./gradlew :TeamCode:assembleDebug` (`.\gradlew.bat :TeamCode:assembleDebug` on Windows). There are no unit tests, and `gradlew test` does nothing useful, so don't invent test commands.
+- The build runs HWW's own checks (`HwwChecks/`) and stops with a message at the line when one fails. Fix the code. Don't suppress a check, and don't take its line out of `TeamCode/build.gradle`.
 - A build that passes isn't a robot that works. Say what still needs checking on the robot: motor and encoder directions, units, gains, limits, paths, and the blue side of anything written for red.
 - Never say something was tested on the robot unless the user tested it.
 - This code moves real mechanisms near people. Keep travel limits in place, don't add opmodes that drive motor ports by number on a robot you haven't been told about, and point out anything that could move during INIT.

@@ -1,0 +1,33 @@
+//
+// build.gradle in HwwLint
+//
+// HWW's lint rules: the same mistakes HwwChecks stops the build for, as an Android lint rule, so
+// that Android Studio can underline them while you type. TeamCode uses it through
+// lintChecks project(':HwwLint').
+//
+// Nothing here is part of a normal build or a Sloth deploy, and nothing here ends up in the robot
+// app: only Android Studio and "gradlew lint" use it. If this module ever stops working, builds
+// carry on, and HwwChecks still catches the mistakes.
+//
+
+plugins {
+    id 'java-library'
+}
+
+java {
+    // Lint's own classes are built for Java 17.
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+dependencies {
+    // Lint's version is the Android Gradle Plugin's plus 23: AGP 8.7.0 goes with lint 31.7.0.
+    // Change the two together (the plugin's version is in the root build.gradle).
+    compileOnly 'com.android.tools.lint:lint-api:31.7.0'
+}
+
+jar {
+    manifest {
+        attributes('Lint-Registry-v2': 'hww.lint.HwwIssueRegistry')
+    }
+}

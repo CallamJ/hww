@@ -48,6 +48,33 @@ public class SimpleAuto extends OpModeCore {
 }
 ```
 
+## Fields that need hardware or the robot
+
+`hardware`, `display`, `robot` and the gamepads don't exist until INIT is pressed. An opmode's fields are filled in before that, when the opmode is created. So declare the field without a value, and give it one in `onInitialize()`:
+
+```java
+public class FieldsTeleOp extends TeleOpCore {
+    private SmartMotor intake;                   // declared here, with no value yet
+
+    @Override
+    protected void onInitialize() {
+        intake = hardware.motor("intake");       // given its value at INIT, now that hardware exists
+    }
+
+    @Override
+    protected void onTick() {
+        intake.setPower(gamepad1.rightTrigger);
+    }
+}
+```
+
+Writing it on one line, `private SmartMotor intake = hardware.motor("intake");`, stops the build with an error at that line. So does using one of them in an opmode's constructor.
+
+Two places are fine:
+
+- Inside a lambda, because a lambda runs later: `() -> gamepad1.leftStickY`.
+- In a robot class. A robot is built at INIT, so its fields can use `hardware()` straight away.
+
 ## What runs when
 
 **When INIT is pressed**
