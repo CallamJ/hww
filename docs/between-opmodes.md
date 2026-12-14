@@ -13,10 +13,102 @@ Every time an opmode is initialized, HWW starts fresh. Knowing what carries over
 
 | What | Until |
 | --- | --- |
+| Values you choose in a [MatchHandoff](#passing-values-from-autonomous-to-teleop) | By default, the next user INIT or 30 seconds, whichever comes first |
 | The hub's own encoder counts | The hub loses power, or you call `resetHubCount()` |
 | `static` fields in your classes | The Robot Controller app restarts, or new code is hot-reloaded |
 | Values in `PersistentStorage` | You remove them. They survive restarts and power cycles |
 | What a sensor keeps inside itself, such as a Pinpoint's position | That sensor loses power or is reset |
+
+## Passing values from autonomous to teleop
+
+Use `MatchHandoff` when one teleop should pick up where autonomous stopped. Both opmodes opt in. A practice teleop can start fresh by leaving it out.
+
+**Choose the values once in your robot class.** This example carries the robot's field pose, a lift's measured height and a count you keep yourself. Leave out any lines you don't need.
+
+```java
+private int collected;
+
+public static final MatchHandoff<Chip> MATCH = MatchHandoff.builder(Chip.class)
+        .pose()
+        .position("Lift (in)", r -> r.lift)
+        .value("Collected", r -> r.collected, (r, n) -> r.collected = n)
+        .maxAgeSeconds(30)
+        .build();
+```
+
+Import `org.firstinspires.ftc.teamcode.core.MatchHandoff`. The shared field describes what to save. The `r` in each lambda is the robot for that run.
+
+**Return the same object in both opmodes.** Put this method in your `RobotAuto<Chip>` and your `RobotTeleOp<Chip>`. You can put it in a shared base class for several routines.
+
+```java
+@Override
+protected MatchHandoff<Chip> handoff() {
+    return Chip.MATCH;
+}
+```
+
+**Check the Driver Station at teleop INIT.** You'll see the source, the age of the sample and the values that were applied, or the reason HWW skipped it.
+
+```text
+Alliance: RED
+Handoff: restored from RedFarAuto (4.2 s old)
+Restored at INIT
+  Pose: (x=-48.0, y=50.0, heading=90.0)
+  Lift (in): 6.5
+  Collected: 2
+```
+
+The saved readings disappear from the display at START. Use `display.show(...)` for live readings. In teleop, `restoredFromAuto()` tells you whether the handoff succeeded, starting in `onInitialize()`.
+
+### What the settings do
+
+- `pose()` reads `getPose()` and calls `setPose(...)` on the new robot. If the pose is restored, teleop skips `startPose()`. Otherwise it uses `startPose()` as usual, including when you only carry mechanism values.
+- `position(name, control)` reads a relative `PositionControl` with `getPosition()` and restores it with `resetPosition(...)`. A new control stays idle. Set any targets or holds in `onInitialize()`, after the restore. Leave out controls that have an absolute sensor.
+- `value(name, getter, setter)` reads from the auto robot and calls the setter once on the teleop robot. Each name must be unique. Use primitive values, strings, enum constants or HWW poses. For a hub position control you can write `.value("Arm (deg)", r -> r.arm.getPosition(), (r, angle) -> r.arm.resetPosition(angle))`. Keep getters quick and setters limited to restoring data. Setters run during INIT, when a motor or servo command could move the robot.
+- `maxAgeSeconds(...)` sets the limit from the last sample to the next INIT. The default is 30 seconds. The drivers can take their time before pressing START once a handoff has been accepted.
+
+### When it starts fresh
+
+HWW samples after commands and controls each active auto loop. STOP can come before the routine finishes. HWW uses the last completed loop, even if the next loop was interrupted. Stopping during INIT, running no active loops or crashing the auto leaves no usable sample.
+
+By default, only the **next user opmode to reach INIT** gets a chance to use it. An intervening test opmode, stopping and reinitializing teleop, choosing the wrong alliance, or using a different robot class or handoff all discard it. The sample stays in memory and disappears on an app restart. HWW leaves `PersistentStorage` alone.
+
+If a getter throws or returns null, a non-finite reading or an unsupported object, that whole loop's sample is invalid. A later good loop can replace it. If the last sample is invalid, teleop starts fresh. If a setter fails, INIT stops and names the value so you don't start driving with a partial restore.
+
+**If you moved the robot by hand**, the saved readings may be wrong. HWW can't detect that. Team code can set a known pose and re-zero any moved mechanisms during INIT. Reinitializing alone can't reset what a sensor or hub remembers.
+
+### Keeping or discarding a snapshot
+
+Suppose you sometimes run a sensor check between autonomous and teleop. You want that check to leave the snapshot available for teleop. You also want to discard short test runs.
+
+Add `import static org.firstinspires.ftc.teamcode.core.HandoffPolicy.Decision.*;` to the robot file. Here the team chose five seconds as its cutoff and `SensorCheck` is its diagnostic opmode.
+
+```java
+public static final MatchHandoff<Chip> MATCH = MatchHandoff.builder(Chip.class)
+        .pose()
+        .position("Lift (in)", r -> r.lift)
+        .policy((snapshot, next) -> {
+            if (snapshot.autoRunSeconds() < 5) return DISCARD.because("short test run");
+            if (next.is(SensorCheck.class)) return KEEP.because("checking sensors");
+            return DEFAULT;
+        })
+        .build();
+```
+
+| Decision | What happens at this INIT |
+| --- | --- |
+| `DEFAULT` | Restore if the teleop matches. Otherwise discard. This is what happens without a policy. |
+| `KEEP` | Start fresh. Offer the original snapshot again at the next user INIT. |
+| `DISCARD` | Start fresh and forget the snapshot. |
+| `RESTORE` | Apply the snapshot once if eligible. An incompatible opmode still discards it. |
+
+Use `next.canRestore()` to check eligibility. Only a teleop with the same robot class, alliance and handoff object qualifies. `next.is(...)` includes subclasses. For an exact class check use `next.opModeClass()`.
+
+The snapshot gives you `autoClass()`, `alliance()`, `ageSeconds()`, `autoRunSeconds()` and `interveningOpModes()` (zero at the first decision). `routineCompleted()` tells you whether the auto routine finished normally by the sampled loop. An interrupted or cancelled routine returns false. The run time counts from scheduling the routine through the sampled loop, even if the routine finished earlier.
+
+Only valid snapshots within `maxAgeSeconds` reach the policy. **Keeping a snapshot never resets its age.** A new auto that publishes a handoff replaces the old one. Once a teleop restores a snapshot, it's gone.
+
+HWW shows the decision and any `.because(...)` message at INIT and logs it. For an opmode outside HWW, the policy runs on the SDK event loop and the decision goes to the hub log only. Use only the supplied facts, return immediately and keep hardware and gamepads out of the policy.
 
 ## Encoder zeros
 
@@ -108,13 +200,6 @@ Settings loaded = PersistentStorage.getObject("settings", Settings.class);    //
 
 ## The robot's position
 
-HWW doesn't save the robot's pose or carry it from autonomous into teleop. What the pose is when an opmode starts depends on your localizer. With the Pinpoint settings in `Constants.java`, Pedro recalibrates the Pinpoint's IMU at INIT and doesn't ask it to reset its position.
+Without a restored pose or a `startPose()`, the starting pose depends on your localizer. With the Pinpoint settings in `Constants.java`, Pedro recalibrates the Pinpoint's IMU at INIT and doesn't ask it to reset its position.
 
 Don't leave it to chance. Give an opmode a `startPose()`, or give the drivers a button that calls `robot.setPose(...)` or `robot.drive.resetHeading()` with the robot in a known place.
-
-If you build your own handoff with `PersistentStorage`, decide what should happen when:
-
-- teleop is started without running autonomous first, as in practice
-- the robot was moved by hand between the two
-- the wrong alliance's teleop is chosen
-- the Control Hub restarted, or another opmode ran in between

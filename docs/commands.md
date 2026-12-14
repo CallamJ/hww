@@ -20,6 +20,8 @@ cancelAll();                          // stop everything; default commands then 
 
 `schedule`, `cancel`, `cancelAll`, `isScheduled`, `setDefault` and `removeDefault` are methods of every opmode.
 
+A [handoff policy](between-opmodes.md#keeping-or-discarding-a-snapshot) can check whether the auto routine finished normally. A cancelled, skipped or interrupted command doesn't count. If you run a separate scheduler, `new Scheduler(onFinished)` calls your `Consumer<Command>` after each scheduled command's `end(false)`.
+
 Scheduling a command that's already running restarts it. So schedule on a press, `gamepad1.aPressed()`, not while a button is held, or the command restarts every loop.
 
 ## From buttons

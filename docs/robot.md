@@ -45,7 +45,7 @@ public class Chip extends PedroRobot {                  // or Robot, if you don'
 - `update()` runs every loop after START, before the opmode's `onTick()`. Override it if the robot has something to do every loop. It doesn't call `super`, and like a hook it has to return quickly.
 - Make the mechanisms `public final` fields, so opmodes reach them as `robot.lift`.
 
-A new robot is built for every opmode run, so nothing is left over from the run before. See [Between opmodes](between-opmodes.md).
+A new robot is built for every opmode run. See [Between opmodes](between-opmodes.md) for what sensors remember and how to carry selected values over.
 
 ## Using it in opmodes
 
@@ -95,7 +95,7 @@ An autonomous has two extra parts:
 - `startPose()` is where the robot starts on the field. HWW reads it once at INIT, before `onInitialize()`, and gives it to the robot, so it can't depend on anything decided later. Return `null` to leave the robot's pose alone.
 - `routine()` returns the whole autonomous as one [command](commands.md). It's built when START is pressed, right after `onRun()`, so it can use anything worked out during INIT. HWW schedules it, and the Driver Station shows how long it ran.
 
-A teleop can override `startPose()` too. If it doesn't, the robot's pose is left alone.
+A teleop can override `startPose()` too. It's the fallback if teleop doesn't restore a pose. To pass a pose or other values from autonomous to teleop, return the same [MatchHandoff](between-opmodes.md#passing-values-from-autonomous-to-teleop) from `handoff()` in both. A successful handoff runs before `onInitialize()`, where you can check `restoredFromAuto()`.
 
 ## Alliances
 

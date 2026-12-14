@@ -74,8 +74,9 @@ public abstract class OpModeCore extends LinearOpMode {
 	public static final class UseHardwareInstead {
 		private UseHardwareInstead(){}
 	}
-	private final Scheduler scheduler = new Scheduler();
+	private final Scheduler scheduler = new Scheduler(this::commandFinished);
 	private final HookWatchdog watchdog = new HookWatchdog();
+	HandoffDelivery.Offer incomingHandoff;
 
 	/**
 	 * Returns the currently running {@link OpModeCore} instance.
@@ -117,6 +118,8 @@ public abstract class OpModeCore extends LinearOpMode {
 				watchdog.stop();
 			}
 		}
+		// Reached only after START and normal cleanup, never after an exception or STOP in INIT.
+		robotFinished();
 	}
 
 	private void initialize(){
@@ -131,6 +134,11 @@ public abstract class OpModeCore extends LinearOpMode {
 		Display.setCurrent(display);
 		frameworkInitialize();
 		robotInitialize();
+		// RobotTeleOp already considered its offer while choosing the start pose.
+		if (incomingHandoff != null) {
+			incomingHandoff.decide(this, null, null);
+			incomingHandoff = null;
+		}
 		watched("onInitialize", INIT_LIMIT_MS, this::onInitialize);
 	}
 
@@ -157,6 +165,7 @@ public abstract class OpModeCore extends LinearOpMode {
 		watched("onTick", HOOK_LIMIT_MS, this::onTick);
 		watched("a command", HOOK_LIMIT_MS, scheduler::update);
 		hardware.updateControls();
+		robotAfterTick();
 	}
 
 	/**
@@ -223,6 +232,15 @@ public abstract class OpModeCore extends LinearOpMode {
 
 	/** Updates framework-owned robot hardware each loop and runs the user robot update after START. */
 	void robotTick(boolean started){}
+
+	/** After commands and controls, while this loop's readings are still available. */
+	void robotAfterTick(){}
+
+	/** A scheduled command ended normally. */
+	void commandFinished(Command command){}
+
+	/** After a started opmode ends normally. Hardware has already closed. */
+	void robotFinished(){}
 
 	/** When the opmode ends, however it ends, before hardware is closed. */
 	void robotStop(){

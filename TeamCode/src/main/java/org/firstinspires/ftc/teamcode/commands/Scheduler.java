@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Runs {@link Command}s, one step per loop. {@code OpModeCore} owns one per opmode run and steps it
@@ -29,6 +30,16 @@ public final class Scheduler {
     private final Map<Object, Command> holders = new HashMap<>();
     private final List<Command> waiting = new ArrayList<>();
     private final List<Command> defaults = new ArrayList<>();
+    private final Consumer<Command> onFinished;
+
+    public Scheduler() {
+        this(command -> { });
+    }
+
+    /** Observes normal completions after end(false), preserving the scheduled command's identity. */
+    public Scheduler(Consumer<Command> onFinished) {
+        this.onFinished = Objects.requireNonNull(onFinished, "onFinished");
+    }
 
     /**
      * Queues {@code command} to start at the beginning of the next {@link #update()} (for code in an
@@ -210,6 +221,9 @@ public final class Scheduler {
             }
         }
         command.end(interrupted);
+        if (!interrupted) {
+            onFinished.accept(command);
+        }
     }
 
     private boolean allFree(Command command) {

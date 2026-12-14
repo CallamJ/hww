@@ -220,7 +220,7 @@ if (gamepad1.xPressed()) schedule(robot.drive.turnTo(180));             // or ju
 Field-centric driving depends on two things:
 
 - `redDriverHeading()` in the robot: the field heading red's drivers face from their station. Blue's is worked out from `fieldSymmetry()`.
-- The robot's heading being right. An autonomous sets it from its start pose. A teleop only sets it if it overrides `startPose()`, so give the drivers a way to fix it: point the robot directly away from the drivers and call `robot.drive.resetHeading()`.
+- The robot's heading being right. An autonomous sets it from its start pose. A teleop can [restore the auto's pose](between-opmodes.md#passing-values-from-autonomous-to-teleop) or give a `startPose()`. Give the drivers a way to correct the heading too. Point the robot directly away from the drivers and call `robot.drive.resetHeading()`.
 
 Check robot-centric first. If forward, left and turn are right there, they're right in field-centric too, because both read the same three numbers.
 

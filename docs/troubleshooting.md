@@ -36,6 +36,10 @@ Android Studio also underlines a motor speed that doesn't exist, such as `GoBild
 | `... doesn't say which alliance it plays for` | Add `implements RedAlliance` or `implements BlueAlliance` to the opmode, or override `alliance()` |
 | `... doesn't say how the field maps between alliances` | Override `fieldSymmetry()` in your robot |
 | `... doesn't say which way its drivers face` | Override `redDriverHeading()` in your robot |
+| `MatchHandoff needs a pose, position or value` | Add at least one value before `build()` |
+| `A handoff value needs a name` or `Duplicate handoff value: ...` | Give each value a different, nonempty display name. `pose()` already uses `Pose` |
+| `maxAgeSeconds must be finite and positive` | Choose a positive number of seconds or omit the setting for the 30 second default |
+| `Couldn't restore handoff value ...` | Check the named setter. For `The new position reading isn't finite`, check the teleop sensor. Leave absolute controls out of `position(...)` |
 
 ## It stops while running
 
@@ -52,6 +56,8 @@ Android Studio also underlines a motor speed that doesn't exist, such as `GoBild
 | `... the hub's velocity loop tops out at 32,767 ticks/s` | That speed is too fast for `hubVelocityControl()`. Use `velocityControl()` |
 
 ## A warning on the Driver Station
+
+`Handoff sample skipped.` Check the named auto getter for an exception, missing reading, non-finite number or unsupported type. HWW tries again on the next loop. If you see `Handoff skipped. Couldn't watch the next opmode INIT.` in the hub log, HWW couldn't reach the SDK opmode manager and passed nothing along.
 
 `onTick has been running for over 1 s, so the loop has stopped.` A hook, or a command, is waiting for something instead of returning. The message names the hook, or says `a command`, and `onInitialize` gets 10 seconds. While it waits, nothing else on the robot updates. Schedule a command to do the waiting. See [Keep hooks short](opmodes.md#keep-hooks-short).
 
@@ -71,7 +77,9 @@ PositionControl arm = motor.positionControl(motor.getEncoder()::getPosition)
         .build();
 ```
 
-**A mechanism's position is wrong in teleop.** A zero set in software lasts for one opmode run. See [Between opmodes](between-opmodes.md).
+**Teleop skipped the handoff.** Check the Handoff line at INIT. For `different handoff`, return the same shared field from both opmodes. Calling `build()` twice makes two different configurations. Even an aborted INIT uses up the previous auto's handoff unless the [policy](between-opmodes.md#keeping-or-discarding-a-snapshot) returned `KEEP`. For `discarded, policy failed`, check the exception or missing return value. Every policy must return a decision.
+
+**A mechanism's position is wrong in teleop.** A zero set in software lasts for one opmode run. If you restored its position, check for another reset in `onInitialize()` or movement between runs. See [Between opmodes](between-opmodes.md).
 
 **`spinUpTo` never finishes.** The tolerance may be tighter than the speed reading can resolve. See [Velocity control](controls.md#velocity-control).
 

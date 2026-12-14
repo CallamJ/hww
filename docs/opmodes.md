@@ -80,7 +80,7 @@ Two places are fine:
 **When INIT is pressed**
 
 1. HWW creates `hardware` and `display`.
-2. In a robot opmode, the robot is built and moved to its start pose.
+2. In a robot opmode, HWW builds the robot. It applies the start pose unless a teleop restores a pose through a [MatchHandoff](between-opmodes.md#passing-values-from-autonomous-to-teleop). Any other handoff values are also restored here.
 3. `onInitialize()` runs.
 
 **Every loop until START**
@@ -110,7 +110,7 @@ A command that's still running from INIT carries on.
 5. Commands run, including default commands.
 6. Mechanism controls run.
 
-Controls run last, so a target set anywhere in the loop, by your code or by a command, takes effect in that same loop.
+Targets set by your code or by a command take effect in the same loop. An auto with a `MatchHandoff` samples its values after the controls run.
 
 **When the opmode stops**, running commands are cancelled (their `end` code runs) and the hardware is closed. If STOP is pressed during INIT, `onRun()` never runs.
 

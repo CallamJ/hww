@@ -53,6 +53,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 - One class holds every mechanism, with a constructor that takes a `RobotContext`. Extend `PedroRobot` if the robot drives with Pedro, otherwise `Robot`.
 - A mechanism works in its own units. Logic that needs the field, such as aiming at a goal, goes in the robot class as a method that returns a command.
 - A new robot is built for every opmode run. Don't keep robot state in `static` fields.
+- For an auto-to-teleop handoff, see [Between opmodes](docs/between-opmodes.md#passing-values-from-autonomous-to-teleop). Share one `static final MatchHandoff<Chip>` configuration. Return that same object from `handoff()` in both opmodes. Keep practice opmodes opted out. Use `pose()`, `position(...)` for a relative control or `value(...)` for simple data. Getters run each active auto loop and setters run during teleop INIT. Never carry hardware, targets or motor powers across runs.
 
 **Hardware and controls**
 
@@ -89,7 +90,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 
 - `targetSdk` is pinned to 28. The FTC SDK requires it.
 - The source level is Java 8: no `var`, records, switch expressions or text blocks. Lambdas and method references are fine.
-- HWW doesn't carry the robot's pose from autonomous into teleop. Don't add a handoff unless the team asks for one and has decided how it should behave when teleop is started on its own.
+- Handoffs are off by default. The next user INIT consumes a fresh sample unless the sender's [policy](docs/between-opmodes.md#keeping-or-discarding-a-snapshot) returns `KEEP`. The age limit, robot, alliance and configuration checks always apply. Policies run even for non-HWW opmodes, so stick to the supplied metadata and return immediately. A restored pose replaces teleop's `startPose()`. Check `restoredFromAuto()` in teleop's `onInitialize()`. Keep the team's fallback for standalone teleop.
 - The SDK members that HWW hides are hidden so that mistakes fail at compile time.
 
 ## Checking your work

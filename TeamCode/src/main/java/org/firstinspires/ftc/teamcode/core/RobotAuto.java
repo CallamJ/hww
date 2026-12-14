@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.core;
 
+import android.os.SystemClock;
 import org.firstinspires.ftc.teamcode.commands.Command;
 import org.firstinspires.ftc.teamcode.utilities.Pose;
 
@@ -50,6 +51,9 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     }
     private Alliance alliance;
     private Command routine;
+    private MatchHandoff<R> handoff;
+    private MatchHandoff.Snapshot latest, sampling;
+    private boolean routineCompleted;
     private long startNanos;
     private double endedAfterSeconds = Double.NaN;
 
@@ -67,6 +71,14 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     /** The auto itself. Built when start is pressed, right after {@link #onRun()}. */
     protected abstract Command routine();
 
+    /**
+     * Return a shared configuration such as {@code Chip.MATCH} to pass measurements to the next
+     * teleop. Called once at INIT. The default is no handoff. See {@link MatchHandoff}.
+     */
+    protected MatchHandoff<R> handoff() {
+        return null;
+    }
+
     /** @return the alliance this run plays for. */
     protected final Alliance getAlliance() {
         return alliance;
@@ -82,12 +94,21 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
         }
         display.show("Alliance", this::getAlliance);
         display.show("Auto", this::status);
+        handoff = handoff();
+        if (handoff != null) {
+            latest = new MatchHandoff.Snapshot(handoff, getClass(), robot);
+            sampling = new MatchHandoff.Snapshot(handoff, getClass(), robot);
+            display.show("Handoff", () -> {
+                if (routine == null) return "enabled";
+                return latest.problem == null ? "ready" : latest.problem;
+            });
+        }
     }
 
     @Override
     final void robotStart() {
         routine = Objects.requireNonNull(routine(), getClass().getSimpleName() + ".routine() returned null");
-        startNanos = System.nanoTime();
+        startNanos = SystemClock.elapsedRealtimeNanos();
         schedule(routine);
     }
 
@@ -95,7 +116,44 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     final void robotTick(boolean started) {
         robot.frameworkUpdate(started);
         if (routine != null && Double.isNaN(endedAfterSeconds) && !isScheduled(routine)) {
-            endedAfterSeconds = (System.nanoTime() - startNanos) / 1e9;
+            endedAfterSeconds = (SystemClock.elapsedRealtimeNanos() - startNanos) / 1e9;
+        }
+    }
+
+    @Override
+    final void commandFinished(Command command) {
+        if (command == routine) {
+            routineCompleted = true;
+        }
+    }
+
+    @Override
+    final void robotAfterTick() {
+        // A hook can call tick() before START. STOP may also interrupt a loop partway through.
+        if (handoff != null && routine != null && !isStopRequested()) {
+            watched("handoff", HOOK_LIMIT_MS, this::sampleHandoff);
+        }
+    }
+
+    private void sampleHandoff() {
+        long now = SystemClock.elapsedRealtimeNanos();
+        sampling.autoRunSeconds = (now - startNanos) / 1e9;
+        sampling.routineCompleted = routineCompleted;
+        handoff.sample(robot, sampling, now);
+        // If STOP arrived inside a getter, keep the preceding completed loop intact.
+        if (isStopRequested()) return;
+        MatchHandoff.Snapshot previous = latest;
+        latest = sampling;
+        sampling = previous;
+        if (latest.problem != null && !latest.problem.equals(previous.problem)) {
+            display.log.warn("Handoff sample skipped. " + latest.problem);
+        }
+    }
+
+    @Override
+    final void robotFinished() {
+        if (latest != null) {
+            HandoffDelivery.send(this, latest);
         }
     }
 
@@ -106,6 +164,6 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
         if (!Double.isNaN(endedAfterSeconds)) {
             return String.format(Locale.US, "routine ended after %.1f s", endedAfterSeconds);
         }
-        return String.format(Locale.US, "running, %.1f s", (System.nanoTime() - startNanos) / 1e9);
+        return String.format(Locale.US, "running, %.1f s", (SystemClock.elapsedRealtimeNanos() - startNanos) / 1e9);
     }
 }
