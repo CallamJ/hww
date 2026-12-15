@@ -1,8 +1,12 @@
 # The robot class
 
-A robot class holds every mechanism on your robot. You write it once, and each opmode names it instead of setting up hardware itself.
+A [Robot](reference/robot.md) defines the devices, mechanisms and actions shared by opmodes. HWW constructs a new instance at every INIT. Use [MatchHandoff](between-opmodes.md) to transfer selected measurements between runs.
 
 ## Writing one
+
+See [Share a robot between opmodes](quickstarts/robot.md) for a complete robot class, teleop and autonomous routine.
+
+Extend [PedroRobot](reference/pedro-robot.md) for a Pedro follower or [Robot](reference/robot.md) for a custom drive. The concrete class needs a public constructor taking one [RobotContext](reference/robot-context.md).
 
 ```java
 public class Chip extends PedroRobot {                  // or Robot, if you don't drive with Pedro
@@ -37,17 +41,31 @@ public class Chip extends PedroRobot {                  // or Robot, if you don'
 
     @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }
     @Override protected double redDriverHeading() { return 90; }
+}
 ```
 
-- Extend `PedroRobot` if you drive with Pedro Pathing. It adds `drive`; see [Driving](driving.md). Otherwise extend `Robot`.
-- The constructor takes a `RobotContext` and passes it to `super`. HWW calls it at INIT, before `onInitialize()`. If a device is missing, the opmode stops there with a message naming it.
-- Inside the class, `hardware()` hands out devices and `display()` is the telemetry. `getAlliance()` is the alliance of the opmode that's running.
-- `update()` runs every loop after START, before the opmode's `onTick()`. Override it if the robot has something to do every loop. It doesn't call `super`, and like a hook it has to return quickly.
-- Make the mechanisms `public final` fields, so opmodes reach them as `robot.lift`.
+`hardware()` returns the current device registry, `display()` returns the display and `getAlliance()` returns the selected alliance. Make mechanisms `public final` for stable access through fields such as `robot.lift`. Override `update()` for work that runs every active loop before `onTick()`. HWW updates the Pedro follower even when the override omits `super`.
 
-A new robot is built for every opmode run. See [Between opmodes](between-opmodes.md) for what sensors remember and how to carry selected values over.
+## Where logic goes
+
+Define a mechanism in physical units such as inches or degrees. Put field calculations in the robot class so they can read `getPose()` and `getAlliance()` directly. For a single yaw axis, add this command inside `Chip`. It assumes that positive yaw is counter-clockwise.
+
+```java
+static final Pose GOAL = new Pose(-60, 60);   // red's goal, in inches from the field center
+
+/** Keeps the turret pointed at this alliance's goal for as long as it runs. */
+public Command aimAtGoal() {
+    return Command.build()
+            .onUpdate(() -> turret.setTarget(getPose().bearingTo(fromRed(GOAL))))
+            .requires(turret);
+}
+```
+
+The command requires the turret and updates its target each loop. The [manual override example](guides/manual-override.md) uses a non-static inner class to control two axes with direct access to the robot.
 
 ## Using it in opmodes
+
+The following examples are nested opmode classes. Use `Chip` as the type argument so HWW constructs it before `onInitialize()`. The teleop registers aiming as a [default command](commands.md#default-commands).
 
 ```java
 public abstract static class MainTeleOp extends RobotTeleOp<Chip> {
@@ -66,6 +84,8 @@ public abstract static class MainTeleOp extends RobotTeleOp<Chip> {
     @TeleOp(name = "Blue TeleOp") public static class Blue extends MainTeleOp implements BlueAlliance {}
 }
 ```
+
+The autonomous defines the initial pose and returns a command sequence.
 
 ```java
 public abstract static class FarAuto extends RobotAuto<Chip> {
@@ -88,29 +108,24 @@ public abstract static class FarAuto extends RobotAuto<Chip> {
 }
 ```
 
-`RobotTeleOp<Chip>` and `RobotAuto<Chip>` build the `Chip` and give it to you as `robot`. Everything else works as in any [opmode](opmodes.md).
-
-An autonomous has two extra parts:
-
-- `startPose()` is where the robot starts on the field. HWW reads it once at INIT, before `onInitialize()`, and gives it to the robot, so it can't depend on anything decided later. Return `null` to leave the robot's pose alone.
-- `routine()` returns the whole autonomous as one [command](commands.md). It's built when START is pressed, right after `onRun()`, so it can use anything worked out during INIT. HWW schedules it, and the Driver Station shows how long it ran.
-
-A teleop can override `startPose()` too. It's the fallback if teleop doesn't restore a pose. To pass a pose or other values from autonomous to teleop, return the same [MatchHandoff](between-opmodes.md#passing-values-from-autonomous-to-teleop) from `handoff()` in both. A successful handoff runs before `onInitialize()`, where you can check `restoredFromAuto()`.
+- [startPose()](reference/robot-auto.md#startpose) runs once before `onInitialize()`. Return `null` to leave the pose unchanged.
+- [routine()](reference/robot-auto.md#routine) runs after `onRun()` at START. It can use decisions made during INIT. HWW schedules the returned command and reports elapsed time on the Driver Station.
+- In a [RobotTeleOp](reference/robot-tele-op.md), `startPose()` supplies a fallback when the handoff restores no pose. Check `restoredFromAuto()` in `onInitialize()`.
 
 ## Alliances
 
-Each alliance needs its own entry on the Driver Station, and the SDK needs a class for each entry. Put the shared code in an abstract class, and add a one-line class per alliance that `implements RedAlliance` or `BlueAlliance`, as above. An opmode with neither, or with both, stops at INIT with a message saying so.
+Register a concrete class for each Driver Station entry. Each class implements exactly one of [RedAlliance](reference/red-alliance.md) or [BlueAlliance](reference/blue-alliance.md). With both markers or neither, the default `alliance()` fails at INIT.
 
-For an opmode where the alliance doesn't matter, override `alliance()` instead:
+A test opmode that always uses one side can override `alliance()`.
 
 ```java
 @TeleOp(name = "Lift Test")
 public static class LiftTest extends RobotTeleOp<Chip> {
-    @Override protected Alliance alliance() { return Alliance.RED; }   // a bench test: either alliance will do
+    @Override protected Alliance alliance() { return Alliance.RED; }   // Use red coordinates for this test.
 }
 ```
 
-The robot reads the alliance with `getAlliance()`, and `pick` chooses between two values:
+Use [Alliance.pick](reference/alliance.md#pick) to select between values. The first argument is red's value.
 
 ```java
 static final int RED_GOAL_TAG = 24, BLUE_GOAL_TAG = 20;
@@ -122,35 +137,13 @@ int goalTag() {
 
 ## Writing poses once
 
-Fields are symmetric, so you only need to write poses for one alliance. Override `fieldSymmetry()` in the robot to say how this season's field maps one side onto the other. Then:
+Override `fieldSymmetry()` with the season's [field transformation](poses.md#mapping-between-alliances). `fromRed(pose)` returns the original pose on red and the transformed pose on blue. `fromBlue(pose)` reverses those roles. `robot.drive.fromRed()` applies the mapping to each path input.
 
-- `robot.fromRed(pose)` takes a pose written for red. It returns it unchanged on red, and mapped across the field on blue. `robot.fromBlue(pose)` does the same for a pose written for blue.
-- `robot.drive.fromRed()` starts a path whose poses are all red's.
-
-Without `fieldSymmetry()`, these throw on both alliances, so a missing override shows up the first time you test and not at your first blue match. [Poses and the field](poses.md) describes the three symmetries.
-
-`redDriverHeading()` is the field heading red's drivers face from their station. Field-centric driving uses it to know which way "forward" is, and works out blue's from the symmetry.
-
-## Where logic goes
-
-A mechanism works in its own units: a lift in inches, a turret in degrees. Logic that needs the field belongs in the robot class, where the pose and the alliance are plain calls. Write it as a method that returns a command:
-
-```java
-static final Pose GOAL = new Pose(-60, 60);   // red's goal, in inches from the field center
-
-/** Keeps the turret pointed at this alliance's goal for as long as it runs. */
-public Command aimAtGoal() {
-    return Command.build()
-            .onUpdate(() -> turret.setTarget(getPose().bearingTo(fromRed(GOAL))))
-            .requires(turret);
-}
-```
-
-This command has no end condition, so it runs until something interrupts it. That makes it a good default: `setDefault(robot.aimAtGoal())` keeps the turret aimed whenever nothing else is using it.
+Both conversions throw on either alliance without an explicit symmetry. [Field-centric driving](guides/driver-control.md) also requires `redDriverHeading()`, the field heading that red drivers face from their station.
 
 ## Without Pedro
 
-A plain `Robot` doesn't track where it is: `getPose()` returns `null` and `setPose(...)` does nothing. If you track the pose yourself, override both:
+The base `Robot` returns `null` from `getPose()` and ignores `setPose(...)`. Override both methods to connect your own localizer.
 
 ```java
 public static class TankBot extends Robot {

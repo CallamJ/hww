@@ -1,0 +1,145 @@
+:root {
+  --md-text-font: system-ui;
+  --md-code-font: ui-monospace;
+}
+
+/* Lemon uses a darker shade for text on light backgrounds. */
+body[data-md-color-scheme][data-md-color-primary] {
+  --md-default-fg-color: #171f35;
+  --md-default-fg-color--light: #595b49;
+  --md-primary-fg-color: #665800;
+  --md-accent-fg-color--transparent: #fef9bd;
+  --md-code-bg-color: #f7f8ef;
+
+  --md-typeset-a-color: var(--md-primary-fg-color);
+  --md-accent-fg-color: var(--md-primary-fg-color);
+  --md-code-fg-color: var(--md-default-fg-color);
+  --md-code-bg-color--light: color-mix(in srgb, var(--md-code-bg-color) 90%, transparent);
+  --md-code-bg-color--lighter: color-mix(in srgb, var(--md-code-bg-color) 54%, transparent);
+  --md-code-hl-keyword-color: var(--md-primary-fg-color);
+  --md-code-hl-function-color: var(--md-primary-fg-color);
+  --md-code-hl-variable-color: var(--md-code-fg-color);
+  --md-code-hl-number-color: var(--md-code-fg-color);
+}
+
+body[data-md-color-scheme="slate"][data-md-color-primary] {
+  --md-default-fg-color: #fff9f3;
+  --md-default-fg-color--light: #d3d3b9;
+  --md-default-bg-color: #181916;
+  --md-default-bg-color--light: #181916b3;
+  --md-primary-fg-color: #fdf060;
+  --md-accent-fg-color--transparent: #3d3a13;
+  --md-code-bg-color: #27281f;
+}
+
+.highlight .nn {
+  color: var(--md-code-fg-color);
+}
+
+.md-header,
+.md-sidebar__scrollwrap {
+  background-color: var(--md-default-bg-color);
+}
+
+.md-header .md-header__button.md-logo {
+  display: flex;
+  align-items: center;
+  padding: 0 .12rem 0 .36rem;
+  height: 2rem;
+}
+
+.md-header .md-header__button.md-logo img {
+  height: 1.8rem;
+}
+
+.md-header__button[for="__drawer"] {
+  order: -1;
+}
+
+.md-header__title {
+  container-type: inline-size;
+  margin-left: .3rem;
+}
+
+/* Keep HWW in browser tabs and narrow headers. */
+@container (min-width: 8rem) {
+  .md-header__topic:first-child .md-ellipsis {
+    display: none;
+  }
+
+  .md-header__topic:first-child::before {
+    content: "Hardware Wrapper";
+    font-size: .87rem;
+    letter-spacing: -.04em;
+  }
+}
+
+@media (max-width: 650px) {
+  .md-header .md-header__button.md-logo {
+    padding: 0;
+    margin-right: .12rem;
+  }
+
+  .md-header .md-header__button.md-logo img {
+    height: 1.64rem;
+  }
+
+  .md-header__topic:first-child::before {
+    font-size: .76rem;
+  }
+}
+
+/* Keep the three starting points as a plain list in GitHub's Markdown view. */
+#hww-documentation + p + ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .6rem;
+  margin: 1.35rem 0;
+  list-style: none;
+}
+
+#hww-documentation + p + ul > li {
+  position: relative;
+  padding: .85rem;
+  margin: 0;
+  font-size: .7rem;
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: .4rem;
+}
+
+#hww-documentation + p + ul a {
+  display: inline-block;
+  margin-bottom: .25rem;
+  font-weight: 650;
+  font-size: .8rem;
+}
+
+#hww-documentation + p + ul a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+#hww-documentation + p + ul > li:is(:hover, :focus-within) {
+  background: var(--md-accent-fg-color--transparent);
+  border-color: var(--md-accent-fg-color);
+}
+
+.md-typeset__table {
+  width: 100%;
+}
+
+.md-typeset__table table:not([class]) {
+  display: table;
+  width: 100%;
+}
+
+.md-typeset table:not([class]) :is(td, th) {
+  padding: .55rem .7rem;
+}
+
+/* The class index only needs one letter in its first column. */
+#classes + * th:first-child {
+  min-width: 0;
+  width: 2.5rem;
+}

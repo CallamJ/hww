@@ -1,35 +1,40 @@
-# Display
+# Display and log values
 
-`display` is what the robot shows on the Driver Station. It takes the place of the SDK's `telemetry`. It's a field in an opmode, and a method, `display()`, in a robot class.
+[Display](reference/display.md) publishes telemetry to the Driver Station and [Panels](tools.md#panels). Use `display` in an opmode and `display()` in a robot class. HWW owns SDK telemetry updates.
 
-There are three kinds of entry.
+| Goal | Method |
+| --- | --- |
+| Monitor a changing value | [show](reference/display.md#show) |
+| Retain a value until explicitly changed | [put](reference/display.md#put) |
+| Graph a value only in Panels | [debug](reference/display.md#debug) |
+| Record timestamped events | [log](reference/display-log.md) |
 
-## Values that keep themselves current: `show`
+## Monitor a value with show
 
 ```java
 display.show("Lift", lift::getPosition, "in");          // read from the lambda every loop
 display.show("Samples", () -> samples);
 ```
 
-Give it a lambda once, usually in `onInitialize()` or the robot's constructor, and it's read every loop. The optional third argument is a unit, shown after the value.
+Register the supplier once in `onInitialize()` or the robot constructor. HWW reads it every loop. The optional unit appears after the value.
 
-## Values you set: `put`
+## Set a value with put
 
 ```java
 display.put("Intake", "jammed");                        // stays until you put the same key again
 display.put("Intake", "clear");                         // replaces it, in the same place
 ```
 
-Call it from anywhere, at any time. The value stays on screen until you put the same key again.
+A value persists until the key is replaced or removed. Reusing the key updates it in place. The two-argument overload preserves the unit. The three-argument overload sets the unit explicitly.
 
-## Things that happened: `log`
+## Record events with log
 
 ```java
 display.log.info("Picked up sample %d", samples);       // also warn(...) and error(...)
 display.log.debug("Lift error %.2f", lift.getError());  // hub log only, not the Driver Station
 ```
 
-Log lines pile up instead of replacing each other. The newest 5 show at the bottom of the Driver Station, newest first, with the time since INIT. Every line also goes to the Control Hub's log, tagged `HWW`, where you can read it after a match. `debug` lines go only to the log.
+[Display.Log](reference/display-log.md) appends each message to the Control Hub log under the tag `HWW`. The Driver Station shows the newest five non-debug messages, most recent first, with elapsed time since INIT. `display.log.debug` writes only to the hub log. `display.debug` publishes a live value only to Panels.
 
 ## Sections and options
 
@@ -47,25 +52,22 @@ display.debug("Intake ticks", intake::getPosition);                         // P
 display.remove("Samples");
 ```
 
-- Entries appear in the order they were first added, inside their section.
-- Decimal numbers show 1 decimal place unless an entry says otherwise with `decimals(n)`. Whole numbers show as they are.
-- `whenever(condition)` hides an entry, or a whole section, while the condition is false.
-- `debug(key, lambda)` sends a value to Panels without putting it on the Driver Station.
-- `display.remove(key)` takes a top-level entry away. For one inside a section, use the section's `remove(key)` or the entry's own `remove()`.
+Entries retain insertion order within their section. Each [section](reference/display-section.md) has independent keys. Decimal values default to one decimal place. Integers appear without a decimal point.
 
-## Good to know
+- [decimals](reference/display-entry.md#decimals) sets precision for one entry.
+- `whenever(condition)` hides an entry or section while the condition is false.
+- `display.remove(key)` removes a top-level entry. Use `section.remove(key)` or `entry.remove()` for a section entry.
 
-- If a lambda throws, its entry shows a warning in place of the value, and the error is logged once each time it starts failing. The opmode keeps running.
-- Everything on the display is mirrored to Panels, where numbers can be graphed. See [Build, deploy and tune](tools.md).
-- The Driver Station screen refreshes a few times a second, however fast the loop runs, because the SDK limits how often it's sent. Panels gets every loop.
-- `display` is safe to use from any thread.
-- A robot opmode adds an `Alliance` line itself, and an autonomous adds an `Auto` line showing how long its routine has run.
-- The SDK's `telemetry` isn't available in an HWW opmode, because `display` drives it.
+## Refresh and errors
 
-Code that is neither an opmode nor a robot class can reach the display of whichever opmode is running:
+Panels receives visible values every loop and preserves numeric types for graphs. The SDK limits Driver Station refreshes. Robot opmodes include the alliance, and autonomous opmodes also show routine timing.
+
+If a supplier throws, HWW shows a warning for the entry and logs the first failure. A later success resets the warning. The opmode continues.
+
+## Access from another class
+
+Display methods are thread-safe. [Display.current](reference/display.md#current) returns the active display, or an inactive display that ignores calls between runs.
 
 ```java
 Display.current().log.warn("Turret limit reached");     // from code that isn't an opmode or a robot
 ```
-
-When no opmode is running, that display shows nothing.

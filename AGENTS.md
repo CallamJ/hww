@@ -12,27 +12,32 @@ Guidance for AI coding agents working in a repository built on HWW. HWW ships th
 
 - **The team's:** `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/` (the robot class and the opmodes), any packages the team has added of its own, and `ROBOT.md`.
 - **HWW's, but meant to be edited:** `drive/pedroPathing/Constants.java`, which describes this robot's drivetrain: motor names and directions, odometry settings, and tuning.
-- **HWW's:** everything else under `core/`, `commands/`, `hardware/`, `drive/`, `vision/` and `utilities/`, plus `HwwChecks/`, `HwwLint/`, `docs/`, `README.md` and this file. Don't edit these to make robot code work. A fork that changes framework files gets a merge conflict every time HWW updates the same lines. If HWW has a bug or is missing something, say so plainly and suggest raising it with HWW. If the team needs it today, work around it in their own code, and say that it's a workaround.
+- **HWW's:** everything else under `core/`, `commands/`, `hardware/`, `drive/`, `vision/` and `utilities/`, plus `HwwChecks/`, `HwwLint/`, `docs/`, `zensical.toml`, `requirements-docs.txt`, `.github/workflows/docs.yml`, `README.md` and this file. Don't edit these to make robot code work. A fork that changes framework files gets a merge conflict every time HWW updates the same lines. If HWW has a bug or is missing something, say so plainly and suggest raising it with HWW. If the team needs it today, work around it in their own code, and say that it's a workaround.
 - **The FTC SDK's:** `FtcRobotController/`. Don't edit it.
 
 Before writing a helper, check whether HWW already has it. Controllers, filters, gearing maths, pose geometry, command combinators and vendor parts are all there, and the team's code should use them instead of carrying its own copies.
 
 ## Read before you write
 
-`docs/` has a page for every topic, written for students and kept in step with the code in this repository. Read the page for the area you're about to touch:
+Use the [local documentation](docs/README.md) for this checkout. The [class index](docs/reference/README.md) and [method index](docs/reference/methods.md) link to signatures and behavior. The online site tracks upstream HWW and may describe a different version.
 
 | Working on | Read |
 | --- | --- |
-| A new opmode, hooks, loop order, gamepads | `docs/opmodes.md` |
+| Standalone quickstarts for teleop, mechanism control, shared robots and autonomous | `docs/getting-started.md`, `docs/quickstarts/` |
+| Opmode hooks, loop order, gamepads | `docs/opmodes.md`, `docs/guides/gamepads.md` |
 | The robot class, alliances, an autonomous routine | `docs/robot.md` |
-| Getting a motor, servo or sensor | `docs/hardware.md` |
-| A lift, arm, turret or flywheel | `docs/controls.md` |
-| Sequences, button actions, default actions | `docs/commands.md` |
-| Paths, turns, driver control | `docs/driving.md` |
+| Getting a motor, servo or sensor | `docs/hardware.md`, `docs/reference/smart-motor.md` |
+| Encoder resets and homing | `docs/concepts/encoder-zeros.md`, `docs/guides/homing.md` |
+| Position targets, manual power and builder settings | `docs/quickstarts/position-control.md`, `docs/reference/position-control.md`, `docs/reference/position-control-builder.md` |
+| Overriding a default command with manual control | `docs/guides/manual-override.md` |
+| Units, sensors, control algorithms and profiles | `docs/controls.md`, `docs/concepts/units.md`, `docs/concepts/absolute-sensors.md`, `docs/concepts/controllers.md`, `docs/concepts/motion-profiles.md` |
+| Velocity, motor groups and hub loops | `docs/quickstarts/velocity-control.md`, `docs/guides/multiple-motors.md`, `docs/guides/hub-controls.md` |
+| Sequences, button actions, defaults and conflicts | `docs/commands.md`, `docs/guides/compose-commands.md` |
+| Paths, turns, driver control | `docs/driving.md`, `docs/guides/driver-control.md` |
 | Positions, headings, red and blue | `docs/poses.md` |
 | Telemetry and logging | `docs/display.md` |
-| A Limelight or a webcam | `docs/vision.md` |
-| Keeping something from autonomous into teleop | `docs/between-opmodes.md` |
+| A Limelight or a webcam | `docs/vision.md`, `docs/guides/webcam.md` |
+| Auto to teleop and persistent settings | `docs/between-opmodes.md`, `docs/guides/persistent-storage.md` |
 | Installing, hot reload, live tuning | `docs/tools.md` |
 | An error message, or something behaving oddly | `docs/troubleshooting.md` |
 
@@ -59,6 +64,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 
 - Get every device from `hardware` or a hub, by configuration name or by port.
 - A device has at most one control. Don't call `setPower` on a motor that has a control, and set its direction with `motor.setDirection(...)`.
+- For a manual override on a position control, schedule `lift.manualPower(() -> -gamepad2.leftStickY)` and cancel it on release to hold there. If no commands use it, `setManualPower(power)` followed by `holdCurrentPosition()` on release works directly. A new target also ends manual power.
 - Work out `unitsPerTick` with `Gearing` and the vendor helpers (`GoBilda`, `Rev`, `Melonbotics`, `AndyMark`). Don't hand-compute tick counts or take them from the SDK's motor type.
 - Numbers measured on the robot are calibration: offsets, gains, tolerances, limits, directions, poses. Never change, round, drop or invent one as a side effect of another edit. If a refactor moves one, check that every call site still has it.
 

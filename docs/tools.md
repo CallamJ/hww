@@ -2,33 +2,26 @@
 
 ## Installing
 
-Use Android Studio Ladybug (2024.2) or later. Two run configurations are shared with the project:
+Open the project in Android Studio Ladybug (2024.2) or later. Select a run configuration after Gradle sync completes.
 
-| Configuration | What it does | When to use it |
+| Run configuration | When to use it | Result |
 | --- | --- | --- |
-| **TeamCode** | Builds and installs the whole app | The first time, and whenever something outside your code changes |
-| **Deploy Sloth** | Hot-reloads your code into the app that's already installed | Day to day |
+| **TeamCode** | First install, dependency changes or code outside the teamcode package | Builds and installs the Robot Controller app |
+| **Deploy Sloth** | Java changes in `org.firstinspires.ftc.teamcode` or its subpackages | Loads updated classes into the installed app |
 
-From the command line, `./gradlew :TeamCode:assembleDebug` builds the app and `./gradlew :TeamCode:deploySloth` hot-reloads.
+From the repository root, `./gradlew :TeamCode:assembleDebug` builds the debug APK. `./gradlew :TeamCode:deploySloth` deploys a hot reload.
 
 ## Hot reload
 
-HWW includes Sloth, which swaps new code into the running Robot Controller app without reinstalling it.
-
-- Install normally once with **TeamCode**. After that, **Deploy Sloth** sends just your changes.
-- Sloth reloads classes in the `org.firstinspires.ftc.teamcode` package and its subpackages. A change anywhere else, or to the project's dependencies, needs a full install.
-- The **TeamCode** configuration runs `removeSlothRemote` first, which clears earlier hot-reloaded code off the robot so the fresh install is what runs.
+Install with **TeamCode** at least once before using **Deploy Sloth**. The **TeamCode** configuration runs `removeSlothRemote` before installation to clear previous hot reloads. Use it after changing dependencies or SDK code.
 
 ## Panels
 
-Panels is a dashboard that runs in a browser. Connect to the robot's Wi-Fi and open `http://192.168.43.1:8001`.
-
-- Everything on the [display](display.md) is mirrored to Panels, and `display.debug(...)` sends a value there without putting it on the Driver Station.
-- Panels can change numbers in your code while an opmode runs.
+Connect to the robot's Wi-Fi and open `http://192.168.43.1:8001`. Panels receives [display entries](display.md) and can edit tuning values during a run. `display.debug(...)` publishes a value only to Panels.
 
 ## Live tuning
 
-Put the numbers you want to tune in a class of their own, marked `@Configurable`:
+Import `com.bylazar.configurables.annotations.Configurable`. Declare tuning values in a separate `@Configurable` class. Use public static numeric or boolean fields. Keep objects, collections, arrays, enums and hardware in the robot code.
 
 ```java
 @Configurable
@@ -39,7 +32,7 @@ public class LiftTuning {
 }
 ```
 
-Then give a controller lambdas that read them. It reads them every loop, so a change on Panels takes effect at once:
+Supply lambdas so the controller reads the latest values at each update. Passing a number directly fixes its value at construction.
 
 ```java
 PositionControl lift = hardware.motor("lift").positionControl()
@@ -53,17 +46,22 @@ PositionControl lift = hardware.motor("lift").positionControl()
         .build();
 ```
 
-Two rules for a `@Configurable` class:
-
-- Keep it to `public static` numbers and booleans. No objects, enums, arrays, lists or hardware.
-- Don't put `@Configurable` on a robot, a mechanism or an opmode. Make a small class that holds only the numbers.
-
-When a number is right, type it back into the code. A change made on Panels isn't written to your source.
+Copy the final values back into source code. Edits in Panels apply to the running app only.
 
 ## Tuning the drive
 
-Pedro Pathing's settings live in `drive/pedroPathing/Constants.java`, and the tuners are listed in `drive/pedroPathing/Tuning.java`. Follow [Pedro's tuning guide](https://pedropathing.com/docs/pathing/tuning/constants) and copy the results into `Constants.java`. See [Driving](driving.md).
+Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning) for the AutoTune procedures. HWW already registers the three tuners for its default setup in [Tuning.java](reference/tuning.md). Skip the steps that add those same methods.
+
+After each procedure, copy the generated settings into the matching field in [`drive/pedroPathing/Constants.java`](reference/constants.md). Keep HWW's field names and set `globalDistanceUnit` to `DistanceUnit.INCH`.
+
+| Pedro tuning instructions, in order | HWW field |
+| --- | --- |
+| 1. [Mecanum drivetrain](https://pedropathing.com/docs/pathing/tuning/drivetrain/mecanum) | `drivetrainConfig` |
+| 2. [Pinpoint localizer](https://pedropathing.com/docs/pathing/tuning/localization/pinpoint) | `localizerConfig` |
+| 3. [Foresight](https://pedropathing.com/docs/pathing/tuning/foresight) | `foresightConfig` |
+
+For a different localizer, follow [Pedro's localization instructions](https://pedropathing.com/docs/pathing/tuning/localization). Use the same localizer in `Constants.create()` and `Tuning.foresightTuner()`.
 
 ## Reading the log
 
-`display.log` writes every line to the Control Hub's log with the tag `HWW`. While connected in Android Studio, open Logcat and filter for `HWW`.
+In Android Studio, open Logcat while connected to the Control Hub and filter by `HWW`. [Display.Log](reference/display-log.md) writes every severity level to this log.

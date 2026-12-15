@@ -1,0 +1,219 @@
+[project]
+site_name = "HWW"
+site_description = "FTC hardware wrapper and opmode framework from Team 18650"
+site_url = "https://callamj.github.io/hww/"
+repo_url = "https://github.com/CallamJ/hww"
+repo_name = "CallamJ/hww"
+extra_css = ["assets/hww.css"]
+
+nav = [
+  { "Overview" = "README.md" },
+  { "Setup" = [
+    { "Set up a team repository" = "team-repo.md" },
+    { "Build, deploy and tune" = "tools.md" },
+  ] },
+  { "Quickstarts" = [
+    { "Write your first teleop" = "getting-started.md" },
+    { "Use position control" = "quickstarts/position-control.md" },
+    { "Use velocity control" = "quickstarts/velocity-control.md" },
+    { "Share a robot between opmodes" = "quickstarts/robot.md" },
+    { "Set up field-centric driving" = "quickstarts/driving.md" },
+    { "Follow an autonomous path" = "quickstarts/autonomous.md" },
+  ] },
+  { "API reference" = [
+    { "Class index" = "reference/README.md" },
+    { "Method index" = "reference/methods.md" },
+    { "A–C" = [
+      { "Alliance" = "reference/alliance.md" },
+      { "AnalogEncoder" = "reference/analog-encoder.md" },
+      { "AndyMark" = "reference/andy-mark.md" },
+      { "AprilTagReader" = "reference/april-tag-reader.md" },
+      { "Barcode" = "reference/barcode.md" },
+      { "BasePIDController" = "reference/base-pid-controller.md" },
+      { "BlueAlliance" = "reference/blue-alliance.md" },
+      { "Caching" = "reference/caching.md" },
+      { "Caching.Strategy" = "reference/caching-strategy.md" },
+      { "CoefficientBuilderBase" = "reference/coefficient-builder-base.md" },
+      { "ColorTarget" = "reference/color-target.md" },
+      { "Command" = "reference/command.md" },
+      { "CommandBuilder" = "reference/command-builder.md" },
+      { "Commands" = "reference/commands.md" },
+      { "Constants" = "reference/constants.md" },
+      { "CRServoGroup" = "reference/cr-servo-group.md" },
+    ] },
+    { "D–F" = [
+      { "DataFilter" = "reference/data-filter.md" },
+      { "Detection" = "reference/detection.md" },
+      { "Device" = "reference/device.md" },
+      { "DeviceNotFoundException" = "reference/device-not-found-exception.md" },
+      { "Direction" = "reference/direction.md" },
+      { "Display" = "reference/display.md" },
+      { "Display.Entry" = "reference/display-entry.md" },
+      { "Display.Log" = "reference/display-log.md" },
+      { "Display.Section" = "reference/display-section.md" },
+      { "DrivePath" = "reference/drive-path.md" },
+      { "DrivePath.Start" = "reference/drive-path-start.md" },
+      { "Feedforward" = "reference/feedforward.md" },
+      { "Fiducial" = "reference/fiducial.md" },
+      { "FieldSymmetry" = "reference/field-symmetry.md" },
+    ] },
+    { "G–H" = [
+      { "Gearing" = "reference/gearing.md" },
+      { "Gearing.Linear" = "reference/gearing-linear.md" },
+      { "GoBilda" = "reference/go-bilda.md" },
+      { "GoBildaLEDIndicator" = "reference/go-bilda-led-indicator.md" },
+      { "GoBildaLEDIndicator.IndicatorColor" = "reference/go-bilda-led-indicator-indicator-color.md" },
+      { "HandoffPolicy" = "reference/handoff-policy.md" },
+      { "HandoffPolicy.Decision" = "reference/handoff-policy-decision.md" },
+      { "HandoffPolicy.NextOpMode" = "reference/handoff-policy-next-op-mode.md" },
+      { "HandoffPolicy.Snapshot" = "reference/handoff-policy-snapshot.md" },
+      { "Hardware" = "reference/hardware.md" },
+      { "HardwareCache" = "reference/hardware-cache.md" },
+      { "Hsv" = "reference/hsv.md" },
+      { "Hub" = "reference/hub.md" },
+      { "HubPositionControl" = "reference/hub-position-control.md" },
+      { "HubPositionControl.Builder" = "reference/hub-position-control-builder.md" },
+      { "HubVelocityControl" = "reference/hub-velocity-control.md" },
+      { "HubVelocityControl.Builder" = "reference/hub-velocity-control-builder.md" },
+    ] },
+    { "I–L" = [
+      { "IfBusy" = "reference/if-busy.md" },
+      { "LimelightResult" = "reference/limelight-result.md" },
+      { "LimelightResult.BotPose" = "reference/limelight-result-bot-pose.md" },
+      { "LimelightTarget" = "reference/limelight-target.md" },
+      { "LowPassFilter" = "reference/low-pass-filter.md" },
+    ] },
+    { "M–O" = [
+      { "MatchHandoff" = "reference/match-handoff.md" },
+      { "MatchHandoff.Builder" = "reference/match-handoff-builder.md" },
+      { "Melonbotics" = "reference/melonbotics.md" },
+      { "MotorGroup" = "reference/motor-group.md" },
+      { "MultiAprilTagReader" = "reference/multi-april-tag-reader.md" },
+      { "NeuralClassification" = "reference/neural-classification.md" },
+      { "NeuralDetection" = "reference/neural-detection.md" },
+      { "Notifier" = "reference/notifier.md" },
+      { "OpModeCore" = "reference/op-mode-core.md" },
+    ] },
+    { "P" = [
+      { "PedroDrive" = "reference/pedro-drive.md" },
+      { "PedroRobot" = "reference/pedro-robot.md" },
+      { "PersistentStorage" = "reference/persistent-storage.md" },
+      { "PID" = "reference/pid.md" },
+      { "PID.Builder" = "reference/pid-builder.md" },
+      { "PixelPoint" = "reference/pixel-point.md" },
+      { "Pose" = "reference/pose.md" },
+      { "PositionControl" = "reference/position-control.md" },
+      { "PositionControl.Builder" = "reference/position-control-builder.md" },
+      { "PositionControlAlgorithm" = "reference/position-control-algorithm.md" },
+    ] },
+    { "R" = [
+      { "RedAlliance" = "reference/red-alliance.md" },
+      { "Rev" = "reference/rev.md" },
+      { "RevPotentiometer" = "reference/rev-potentiometer.md" },
+      { "Robot" = "reference/robot.md" },
+      { "RobotAuto" = "reference/robot-auto.md" },
+      { "RobotContext" = "reference/robot-context.md" },
+      { "RobotTeleOp" = "reference/robot-tele-op.md" },
+      { "RollingAverage" = "reference/rolling-average.md" },
+      { "RollingPercentileWindow" = "reference/rolling-percentile-window.md" },
+    ] },
+    { "S" = [
+      { "Scheduler" = "reference/scheduler.md" },
+      { "SlewRateLimiter" = "reference/slew-rate-limiter.md" },
+      { "SmartAnalogInput" = "reference/smart-analog-input.md" },
+      { "SmartCamera" = "reference/smart-camera.md" },
+      { "SmartCameraColorSensor" = "reference/smart-camera-color-sensor.md" },
+      { "SmartCameraColorSensor.CameraColorReading" = "reference/smart-camera-color-sensor-camera-color-reading.md" },
+      { "SmartColorSensor" = "reference/smart-color-sensor.md" },
+      { "SmartCRServo" = "reference/smart-cr-servo.md" },
+      { "SmartDigitalChannel" = "reference/smart-digital-channel.md" },
+      { "SmartEncoder" = "reference/smart-encoder.md" },
+      { "SmartGamepad" = "reference/smart-gamepad.md" },
+      { "SmartLimelight3A" = "reference/smart-limelight3-a.md" },
+      { "SmartMotor" = "reference/smart-motor.md" },
+      { "SmartServo" = "reference/smart-servo.md" },
+      { "SmartTouchSensor" = "reference/smart-touch-sensor.md" },
+    ] },
+    { "T–Z" = [
+      { "TeleOpCore" = "reference/tele-op-core.md" },
+      { "TeleOpDrive" = "reference/tele-op-drive.md" },
+      { "TrapezoidProfile" = "reference/trapezoid-profile.md" },
+      { "TrapezoidProfile.State" = "reference/trapezoid-profile-state.md" },
+      { "Travel" = "reference/travel.md" },
+      { "Tuning" = "reference/tuning.md" },
+      { "VelocityControl" = "reference/velocity-control.md" },
+      { "VelocityControl.Builder" = "reference/velocity-control-builder.md" },
+      { "VelocityControlAlgorithm" = "reference/velocity-control-algorithm.md" },
+      { "VelocityPID" = "reference/velocity-pid.md" },
+      { "VelocityPID.Builder" = "reference/velocity-pid-builder.md" },
+      { "WrappedDevice" = "reference/wrapped-device.md" },
+    ] },
+  ] },
+  { "Guides" = [
+    { "Read gamepad input" = "guides/gamepads.md" },
+    { "Combine commands" = "guides/compose-commands.md" },
+    { "Home with a limit switch" = "guides/homing.md" },
+    { "Manual override of a default command" = "guides/manual-override.md" },
+    { "Drive multiple motors" = "guides/multiple-motors.md" },
+    { "Use hub controls" = "guides/hub-controls.md" },
+    { "Drive from the gamepads" = "guides/driver-control.md" },
+    { "Drive and follow paths" = "driving.md" },
+    { "Display and log values" = "display.md" },
+    { "Read Limelight results" = "vision.md" },
+    { "Webcam AprilTags and color" = "guides/webcam.md" },
+    { "Auto to teleop" = "between-opmodes.md" },
+    { "Save persistent settings" = "guides/persistent-storage.md" },
+  ] },
+  { "Concepts" = [
+    { "Opmode lifecycle" = "opmodes.md" },
+    { "The robot class" = "robot.md" },
+    { "Hardware and readings" = "hardware.md" },
+    { "Encoder zeros" = "concepts/encoder-zeros.md" },
+    { "Mechanism control" = "controls.md" },
+    { "Gearing and units" = "concepts/units.md" },
+    { "Controllers and filters" = "concepts/controllers.md" },
+    { "Motion profiles" = "concepts/motion-profiles.md" },
+    { "Absolute sensors" = "concepts/absolute-sensors.md" },
+    { "Command scheduling" = "commands.md" },
+    { "Field coordinates" = "poses.md" },
+  ] },
+  { "Troubleshooting" = "troubleshooting.md" },
+]
+
+[project.theme]
+font = false
+logo = "assets/wrap.svg"
+favicon = "assets/wrap.svg"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Use system theme"
+
+[project.markdown_extensions]
+tables = {}
+toc.permalink = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.superfences = {}

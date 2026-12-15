@@ -1,13 +1,21 @@
 # HWW
 
-HWW is an opmode framework and hardware wrapper for the [FTC SDK](https://github.com/FIRST-Tech-Challenge/FtcRobotController) (11.2.0). You write a few short hooks that say what the robot should do. HWW runs the loop, reads every device once per loop, steps your commands and mechanism controls, and sends the telemetry.
+HWW is an opmode framework and hardware wrapper for the [FTC SDK](https://github.com/FIRST-Tech-Challenge/FtcRobotController) (11.2.0). HWW manages the opmode loop, sensor caches, command scheduling, mechanism controls and telemetry. Robot code runs in lifecycle hooks.
 
-## Quickstart
+## Quickstart for a teleop
 
 1. Fork this repository and open it in Android Studio Ladybug (2024.2) or later.
-2. Add a class in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`:
+2. Configure a motor named `intake` and connect a positional servo to Control Hub port 0. Adjust its endpoints for your mechanism.
+3. Create `ExampleOpMode.java` in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`.
 
 ```java
+package org.firstinspires.ftc.teamcode.core.implementations;
+
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import org.firstinspires.ftc.teamcode.core.TeleOpCore;
+import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
+import org.firstinspires.ftc.teamcode.hardware.SmartServo;
+
 @TeleOp(name = "Example")
 public class ExampleOpMode extends TeleOpCore {
     private SmartMotor intake;
@@ -15,8 +23,8 @@ public class ExampleOpMode extends TeleOpCore {
 
     @Override
     protected void onInitialize() {
-        intake = hardware.motor("intake");       // by robot configuration name
-        claw = hardware.controlHub().servo(0);   // by hub port: the port needs no configuration
+        intake = hardware.motor("intake");
+        claw = hardware.controlHub().servo(0);
 
         display.show("Intake position", intake::getPosition);
     }
@@ -30,47 +38,75 @@ public class ExampleOpMode extends TeleOpCore {
 }
 ```
 
-3. Run the **TeamCode** configuration to install the app, then choose **Example** on the Driver Station.
+Run the **TeamCode** configuration to install the app, then choose **Example** on the Driver Station.
 
-What that shows:
+- `onInitialize()` runs once at INIT. `onTick()` runs every loop after START.
+- `hardware.motor("intake")` returns the motor configured as `intake`. `hardware.controlHub().servo(0)` returns the servo on Control Hub port 0.
+- `gamepad1.aPressed()` is true only on the loop in which the button transitions from released to pressed.
+- `display.show` registers a value for the Driver Station. HWW reads it every loop.
 
-- **Hooks instead of a loop.** `onInitialize()` runs when INIT is pressed and `onTick()` runs every loop after START. You never write the loop, and hooks don't call `super`.
-- **`hardware`** hands out devices by robot configuration name or by hub port.
-- **`gamepad1`** knows about presses: `aPressed()` is true only on the loop the button goes down.
-- **`display`** is the telemetry. It reads the lambda every loop, so you set it up once.
+## Shared robot and autonomous routine
 
-## Where it goes from there
+Create both files in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`. This example uses a Pedro drivetrain and a motor named `lift` with an encoder. [Tune the drivebase](https://pedropathing.com/docs/pathing/tuning) in [HWW's `Constants.java`](docs/tools.md#tuning-the-drive). Adjust the gearing, gain, target height, field symmetry and poses for your robot.
 
-A bigger robot keeps its mechanisms in one class that every opmode shares, moves them with commands, and drives paths that are written once for both alliances:
+### Chip.java
 
 ```java
-public class Chip extends PedroRobot {                       // every mechanism, shared by every opmode
+package org.firstinspires.ftc.teamcode.core.implementations;
+
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.core.PedroRobot;
+import org.firstinspires.ftc.teamcode.core.RobotContext;
+import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.hardware.PositionControl;
+import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
+import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBilda;
+import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
+
+public class Chip extends PedroRobot {
     public final PositionControl lift;
 
     public Chip(RobotContext context) {
-        super(context, Constants::create);                   // driving, from your Pedro Pathing constants
-        lift = hardware().motor("lift").positionControl()    // a lift that works in inches
-                .unitsPerTick(GoBilda.yellowJacket(312).spool(1.5, DistanceUnit.INCH).inchesPerTick())
+        super(context, Constants::create);
+        lift = hardware().motor("lift").positionControl()
+                .unitsPerTick(GoBilda.yellowJacket(312)
+                        .spool(1.5, DistanceUnit.INCH).inchesPerTick())
                 .controller(PID.builder().kP(0.12).build())
                 .tolerance(0.25)
                 .build();
+        lift.resetPosition(0);
     }
 
-    @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }   // how the field maps red onto blue
+    @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }
 }
 ```
 
+### FarAuto.java
+
 ```java
+package org.firstinspires.ftc.teamcode.core.implementations;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import org.firstinspires.ftc.teamcode.commands.Command;
+import org.firstinspires.ftc.teamcode.core.BlueAlliance;
+import org.firstinspires.ftc.teamcode.core.RedAlliance;
+import org.firstinspires.ftc.teamcode.core.RobotAuto;
+import org.firstinspires.ftc.teamcode.utilities.Pose;
+
+import static org.firstinspires.ftc.teamcode.commands.Commands.sequence;
+
 public abstract class FarAuto extends RobotAuto<Chip> {
-    static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45), PARK = new Pose(-12, 48, 90);   // red's
+    static final Pose START = new Pose(-63, 12, 0);
+    static final Pose SCORING = new Pose(-24, 24, 45);
+    static final Pose PARK = new Pose(-12, 48, 90);
 
     @Override protected Pose startPose() { return robot.fromRed(START); }
 
     @Override protected Command routine() {
         return sequence(
-                robot.drive.fromRed().lineTo(SCORING),       // drive there,
-                robot.lift.moveTo(28),                       // raise the lift to 28 inches,
-                robot.drive.fromRed().lineTo(PARK));         // and park
+                robot.drive.fromRed().lineTo(SCORING),
+                robot.lift.moveTo(28),
+                robot.drive.fromRed().lineTo(PARK));
     }
 
     @Autonomous(name = "Red Far")  public static class Red extends FarAuto implements RedAlliance {}
@@ -78,35 +114,27 @@ public abstract class FarAuto extends RobotAuto<Chip> {
 }
 ```
 
-[Getting started](docs/getting-started.md) builds up to this one step at a time.
+Select **Red Far** or **Blue Far**. Start at the alliance's mapped starting pose with the lift fully lowered. INIT defines zero inches. At START, the robot drives to the scoring point, raises the lift to 28 inches and drives to the parking position.
 
 ## Documentation
 
-Start here:
+[Browse the documentation site](https://callamj.github.io/hww/) for upstream HWW. The [local documentation](docs/README.md) matches this checkout, including in a team fork.
 
-| Page | What it covers |
+| Find | Pages |
 | --- | --- |
-| [Getting started](docs/getting-started.md) | Setting up, a first opmode, then a robot with a lift, commands, driving and an autonomous |
-| [Your team's repo](docs/team-repo.md) | Where your code goes, and how to pull in HWW updates |
+| First opmode and setup | [Quickstarts](docs/README.md#quickstarts) · [First teleop](docs/getting-started.md) · [Team repository](docs/team-repo.md) · [Build, deploy and tune](docs/tools.md) |
+| Java APIs | [Class index](docs/reference/README.md) · [Method index](docs/reference/methods.md) |
+| Control examples | [Position control](docs/quickstarts/position-control.md) · [Velocity control](docs/quickstarts/velocity-control.md) · [Homing](docs/guides/homing.md) · [Manual override](docs/guides/manual-override.md) · [Multiple motors](docs/guides/multiple-motors.md) |
+| Robot examples | [Shared robot](docs/quickstarts/robot.md) · [Field-centric driving](docs/quickstarts/driving.md) · [Autonomous paths](docs/quickstarts/autonomous.md) |
+| Opmodes | [Lifecycle](docs/opmodes.md) · [Robot class](docs/robot.md) · [Gamepads](docs/guides/gamepads.md) · [Display](docs/display.md) |
+| Commands | [Scheduling and conflicts](docs/commands.md) · [Sequences and parallel actions](docs/guides/compose-commands.md) |
+| Devices and controls | [Hardware](docs/hardware.md) · [Encoder zeros](docs/concepts/encoder-zeros.md) · [Absolute sensors](docs/concepts/absolute-sensors.md) · [Hub controls](docs/guides/hub-controls.md) |
+| Mechanism setup | [Position control](docs/controls.md) · [Gearing](docs/concepts/units.md) · [Controllers](docs/concepts/controllers.md) · [Motion profiles](docs/concepts/motion-profiles.md) |
+| Drive and vision | [Driver control](docs/guides/driver-control.md) · [Paths](docs/driving.md) · [Poses](docs/poses.md) · [Limelight](docs/vision.md) · [Webcams](docs/guides/webcam.md) |
+| State between runs | [Auto to teleop](docs/between-opmodes.md) · [Persistent settings](docs/guides/persistent-storage.md) |
+| Errors and symptoms | [Troubleshooting](docs/troubleshooting.md) |
 
-Then look things up by topic:
-
-| Page | What it covers |
-| --- | --- |
-| [Opmodes and the loop](docs/opmodes.md) | Base classes, hooks, what runs when, gamepads |
-| [The robot class](docs/robot.md) | Sharing mechanisms between opmodes, alliances, start poses, autonomous routines |
-| [Hardware](docs/hardware.md) | Getting motors, servos and sensors, and how readings work |
-| [Mechanism control](docs/controls.md) | Moving a mechanism to a position or speed in its own units |
-| [Commands](docs/commands.md) | Doing things in order, at the same time, or by default |
-| [Driving](docs/driving.md) | Paths, turns and driver control with Pedro Pathing |
-| [Poses and the field](docs/poses.md) | Positions, headings, and mapping between alliances |
-| [Display](docs/display.md) | Telemetry and logging |
-| [Vision](docs/vision.md) | Limelight and webcam AprilTags |
-| [Between opmodes](docs/between-opmodes.md) | What carries over from one opmode to the next, and saving values |
-| [Build, deploy and tune](docs/tools.md) | Installing, hot reload, live tuning |
-| [Troubleshooting](docs/troubleshooting.md) | Error messages and common surprises |
-
-Most HWW classes also have a Javadoc with the rules and an example: hover over a name in Android Studio.
+To preview the site locally, run `python -m pip install -r requirements-docs.txt` in a Python 3.11+ virtual environment, then `zensical serve` from the repository root. Run `zensical build --clean --strict` to check the documentation. The robot build has no Python dependency.
 
 ## Build
 

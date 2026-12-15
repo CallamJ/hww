@@ -1,11 +1,10 @@
-# Your team's repo
+# Set up a team repository
 
-HWW is a starting point that you fork. Your robot's code lives in your fork, HWW keeps improving upstream, and you pull those improvements in when you want them.
+Fork [HWW](https://github.com/CallamJ/hww) on GitHub and clone the fork. The team develops robot code in this repository and chooses when to merge framework updates.
 
 ## Setting up
 
-1. Fork HWW on GitHub and clone your fork.
-2. To update from the command line later, add HWW as a second remote:
+Open a terminal in the cloned project. Add HWW as a second remote for command-line updates.
 
 ```
 git remote add upstream https://github.com/CallamJ/hww.git
@@ -13,30 +12,32 @@ git remote add upstream https://github.com/CallamJ/hww.git
 
 ## Where your code goes
 
-- **`core/implementations/`** is yours: your robot class and your opmodes. Add folders of your own beside it for mechanisms if you like.
-- **`ROBOT.md`**, at the top of the repository, is yours too if you want one: notes about your robot. See [AI coding tools](#ai-coding-tools).
-- **`drive/pedroPathing/Constants.java`** is HWW's file, but it's meant to be edited. It describes your drivetrain.
-- **Leave the rest of HWW as it is.** If you change a framework file, every update that touches the same lines turns into a merge conflict. If HWW is missing something or has a bug, raise it upstream so every team gets the fix.
+The Java paths below are relative to `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`.
+
+| Path | Contents |
+| --- | --- |
+| `core/implementations/` | Team robot classes and opmodes. Add team packages for mechanisms as needed. |
+| `drive/pedroPathing/Constants.java` | Robot-specific drivetrain, localization and tuning settings |
+| `core/` and `commands/` | HWW lifecycle, telemetry, gamepads and command scheduling |
+| `hardware/` | HWW device wrappers, mechanism controls and vendor helpers |
+| `drive/`, `vision/` and `utilities/` | Drive commands, AprilTags, poses and storage |
+
+Changes to framework files can conflict with later updates. Report shared bugs or missing features upstream so other teams receive the fix.
 
 ## AI coding tools
 
-`AGENTS.md`, at the top of the repository, tells coding agents how to work in a repository built on HWW: which files are yours, which guide to read for what, and the rules for writing robot code. It belongs to HWW and updates with it, so leave it as it is.
-
-Put anything about your own robot in a `ROBOT.md` next to it: what the mechanisms are, how they're wired, which way is positive, what's fragile. `AGENTS.md` tells agents to read it first. HWW never ships a `ROBOT.md`, so yours can't conflict when you update.
+The root `AGENTS.md` describes HWW's conventions and updates with the framework. Put team notes in a separate `ROBOT.md` beside it. Include device names, wiring, positive directions, travel limits and calibration steps. HWW reserves that file for each team.
 
 ## Pulling in HWW updates
 
-On GitHub, open your fork and press **Sync fork**. Or from the command line:
+Commit the team's work first. Use **Sync fork** on GitHub or merge upstream from the local working branch.
 
 ```
 git pull upstream master
 ```
 
-Then build, and fix anything the update changed.
-
 ## What to expect from an update
 
-- Files you never touched update cleanly.
-- You'll get a merge conflict where you've edited one of HWW's files and the update changed the same lines. `Constants.java` is the usual one: keep your names and tuning.
-- A file that HWW deletes is deleted from your fork too, unless you've changed it.
-- These guides live in `docs/` and update along with the code, so the docs in your fork always describe the version of HWW you have.
+- Unmodified files receive upstream changes, including deletions.
+- If both repositories changed the same lines, resolve the merge conflict. Preserve the team's names and tuning in `Constants.java` and incorporate any new configuration fields.
+- [Build the app](tools.md) and resolve compilation errors before deploying. The Markdown files in `docs/` describe the HWW version in the fork.

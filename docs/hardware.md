@@ -1,78 +1,78 @@
-# Hardware
+# Hardware lookup and readings
 
-`hardware` hands out every device on the robot. It's a field in an opmode, and a method, `hardware()`, in a robot class.
+Use `hardware` in an opmode or `hardware()` in a robot class. Each run has a separate [Hardware](reference/hardware.md) registry.
 
 ## Two ways to get a device
 
 ```java
 SmartMotor intake = hardware.motor("intake");          // by robot configuration name
-SmartMotor lift = hardware.expansionHub().motor(0);    // by port: Expansion Hub motor port 0
+SmartMotor lift = hardware.expansionHub().motor(0);    // Expansion Hub motor port 0
 SmartServo claw = hardware.controlHub().servo(2);      // Control Hub servo port 2
 ```
 
-- **By name** uses the robot configuration on the Driver Station. If the name isn't configured as that kind of device, the opmode stops with a `DeviceNotFoundException`. It says what the name is configured as, or if the name doesn't exist, lists the names that do.
-- **By port** needs nothing configured on that port, which is handy for testing and for a robot whose wiring is still changing. The hub itself still has to be in the active configuration.
+- **By name** uses the active robot configuration. An unknown name or a device of the wrong type causes `DeviceNotFoundException`. The message lists the configured names or the actual device type.
+- **By port** requires a configured hub. The port itself can be unconfigured.
 
-Asking for the same device twice, by name or by port, gives you the same object. The first request creates it.
+HWW creates the wrapper on first access. Repeated lookups return the same object. Name and port lookups share the wrapper when HWW can read the active configuration's port mapping.
+
+If HWW cannot read the active configuration's port mapping, it logs a warning. Name and port lookups can then create separate wrappers for the same device. Use one lookup form consistently until the mapping is available.
 
 ## Hubs and ports
 
 ```java
 Hub control = hardware.controlHub();
-Hub expansion = hardware.expansionHub();     // throws if there isn't exactly one
+Hub expansion = hardware.expansionHub();     // Requires exactly one Expansion Hub.
 for (Hub hub : hardware.hubs()) {            // every hub in the robot configuration
     display.log.info(hub.getName());
 }
 ```
 
-Port numbers match the robot configuration screen:
-
-| Kind | Ports |
+| [Hub](reference/hub.md) device | Port numbers |
 | --- | --- |
-| Motors, and their encoders | 0-3 |
-| Servos | 0-5 |
-| Analog inputs | 0-3 |
-| Digital channels | 0-7 |
-| I2C buses | 0-3 |
+| Motor or independent encoder | 0–3 |
+| Servo or continuous rotation servo | 0–5 |
+| Analog input | 0–3 |
+| Digital channel | 0–7 |
+| I2C bus | 0–3 |
 
-Three things differ on a port that isn't in the configuration:
+A REV touch sensor uses the second digital pin on its connector. The connector labeled 0–1 uses port 1 for the switch.
 
-- A motor starts as the SDK's unspecified motor type, so the hub's own control loops start from generic gains.
-- That motor can also turn the opposite way from the same motor on a configured port. The SDK reverses some motor types, including goBILDA Yellow Jackets and REV HD Hex and Core Hex motors, and never the unspecified one. Check the direction again whenever a port moves into or out of the configuration.
-- A color sensor is assumed to be a REV Color Sensor V3. If it isn't, pass its SDK class: `hub.colorSensor(bus, sensorType)`.
+An unconfigured motor port uses the SDK's unspecified motor type and generic hub gains. The SDK reverses some configured motor types, including goBILDA Yellow Jackets and REV HD Hex and Core Hex motors. Recheck direction after adding or removing a motor in the configuration.
 
-A REV touch sensor is read on the second pin of its connector, so one plugged into the "0-1" digital connector is port 1.
+An unconfigured color sensor port defaults to a REV Color Sensor V3. Pass the SDK class to `hub.colorSensor(bus, sensorType)` for another sensor.
 
 ## What you can get
 
-| From `hardware`, by name | From a hub, by port | You get |
+| By name on `hardware` | By port on a hub | Return type |
 | --- | --- | --- |
-| `motor(name)` | `motor(port)` | `SmartMotor` |
-| `encoder(name)` | `encoder(port)` | `SmartEncoder`: an encoder that only borrows a motor port |
-| `motors(names...)` | `motors(ports...)` | `MotorGroup`: several motors on one mechanism |
-| `servo(name)` | `servo(port)` | `SmartServo` |
-| `crServo(name)` | `crServo(port)` | `SmartCRServo` |
-| `crServos(names...)` | `crServos(ports...)` | `CRServoGroup` |
-| `analog(name)` | `analog(port)` | `SmartAnalogInput` |
-| `digital(name)` | `digital(port)` | `SmartDigitalChannel` |
-| `touchSensor(name)` | `touchSensor(port)` | `SmartTouchSensor` |
-| `colorSensor(name)` | `colorSensor(bus)` | `SmartColorSensor` |
-| `camera(name, pose)` | | `SmartCamera`: see [Vision](vision.md) |
-| `limelight(name)`, `limelight()`, `limelightAt(address)` | | `SmartLimelight3A`: see [Vision](vision.md) |
-| `raw(type, name)` | | Any other SDK device |
+| `motor(name)` | `motor(port)` | [SmartMotor](reference/smart-motor.md) |
+| `encoder(name)` | `encoder(port)` | [SmartEncoder](reference/smart-encoder.md) |
+| `motors(names...)` | `motors(ports...)` | [MotorGroup](reference/motor-group.md) |
+| `servo(name)` | `servo(port)` | [SmartServo](reference/smart-servo.md) |
+| `crServo(name)` | `crServo(port)` | [SmartCRServo](reference/smart-cr-servo.md) |
+| `crServos(names...)` | `crServos(ports...)` | [CRServoGroup](reference/cr-servo-group.md) |
+| `analog(name)` | `analog(port)` | [SmartAnalogInput](reference/smart-analog-input.md) |
+| `digital(name)` | `digital(port)` | [SmartDigitalChannel](reference/smart-digital-channel.md) |
+| `touchSensor(name)` | `touchSensor(port)` | [SmartTouchSensor](reference/smart-touch-sensor.md) |
+| `colorSensor(name)` | `colorSensor(bus)` | [SmartColorSensor](reference/smart-color-sensor.md) |
+| `camera(name, pose)` | — | [SmartCamera](reference/smart-camera.md) |
+| `limelight(name)`, `limelight()`, `limelightAt(address)` | — | [SmartLimelight3A](reference/smart-limelight3-a.md) |
+| `raw(type, name)` | — | Configured SDK type |
 
 ## Readings are taken once per loop
 
-HWW reads each device at the start of every loop and keeps the values for the whole loop. Reading a sensor twice in one loop gives the same answer both times, and the second read costs nothing, so read wherever it's convenient.
+By default, HWW refreshes cached readings at the start of each loop. Repeated reads of the same cached value return the same sample. Motor positions, velocities, analog inputs and digital channels are available in the hub's bulk reading.
 
-One call is different: `motor.getCurrent(...)` asks the hub every time it's called, which takes extra time. Keep it out of code that runs every loop unless you need it. `motor.isOverCurrent()` comes with the loop's normal readings and is free.
+[SmartMotor.getCurrent](reference/smart-motor.md#getcurrent) sends a separate hub request on every call. For a threshold check, [isOverCurrent](reference/smart-motor.md#isovercurrent) uses the bulk reading and requires no additional request.
 
-A device is read every loop from the moment you get it, whether or not anything uses the reading. A hub sends its motor, encoder, analog and digital readings together, so those cost nothing extra. An I2C sensor, such as a color sensor, is a separate and slower read. If you only need one now and then, have it read on demand:
+Each I2C sensor, including a color sensor, requires separate communication. Use `VALID_UNTIL_INVALIDATED` to read a sensor only on its first access in each loop.
 
 ```java
 SmartColorSensor color = hardware.colorSensor("color");
-color.setCachingStrategy(Caching.Strategy.VALID_UNTIL_INVALIDATED);   // read only in the loops that ask for it
+color.setCachingStrategy(Caching.Strategy.VALID_UNTIL_INVALIDATED);   // read on first access each loop
 ```
+
+The [cache strategy](reference/caching-strategy.md) controls when the wrapper reads its input. The hub's bulk cache can still return the same underlying sample throughout a loop.
 
 ## Motors
 
@@ -87,18 +87,14 @@ double speed = lift.getVelocity();       // ticks per second
 lift.resetEncoder();                     // this position now reads 0, until the opmode ends
 ```
 
-- `setDirection` flips the power and the readings together, so positive power always counts up.
-- `getPosition()` counts from the motor's zero. `resetEncoder()` moves that zero in software: the motor keeps running, and the zero lasts until the opmode ends. `resetHubCount()` zeroes the count on the hub itself, which lasts until the hub loses power; the motor stops for the reset. See [Between opmodes](between-opmodes.md).
-- `getVelocity()` stays correct above 32,767 ticks per second, where the hub's own number wraps around (a REV Through Bore encoder above about 240 RPM).
-- To hold a position or a speed, build a control on the motor: see [Mechanism control](controls.md). A motor with a control gets its power from the control every loop, so don't call `setPower` on it as well.
+- [setDirection](reference/smart-motor.md#setdirection) reverses power and encoder direction together.
+- [resetEncoder](reference/smart-motor.md#resetencoder) sets a software zero for this opmode. [resetHubCount](reference/smart-motor.md#resethubcount) stops the motor for a hub reset that persists into later opmodes. See [Encoder zeros](concepts/encoder-zeros.md).
+- [getVelocity](reference/smart-motor.md#getvelocity) corrects the hub's 16-bit velocity wrap above 32,767 ticks/s.
+- For a position or speed target, [build one control](reference/smart-motor.md#control-builders). Once a control owns the motor, use its methods for all output.
 
-```java
-double amps = lift.getCurrent(CurrentUnit.AMPS);    // asks the hub every time it's called
-```
+The [SmartMotor reference](reference/smart-motor.md) covers current alerts, power, brake behavior, encoder access and the underlying SDK motor.
 
 ## Encoders
-
-An encoder plugs into a motor port. There are two ways to read it, depending on what it measures:
 
 ```java
 SmartEncoder liftEncoder = lift.getEncoder();                      // follows the motor it belongs to
@@ -110,13 +106,13 @@ deadWheel.reset();                           // reads 0 here
 int wheelTicks = deadWheel.getPosition();
 ```
 
-| | `motor.getEncoder()` | `hardware.encoder(name)` or `hub.encoder(port)` |
+| Behavior | `motor.getEncoder()` | `hardware.encoder(name)` or `hub.encoder(port)` |
 | --- | --- | --- |
-| Use it for | The motor's own encoder, or an external one on the mechanism that motor drives | An encoder that only borrows the port, such as a dead wheel |
-| Counts | The way the motor does, from the motor's zero | The way the hub does, from the hub's count |
-| When the motor is reversed or reset | It follows | Nothing changes |
+| Typical use | Motor encoder or an encoder on its mechanism | Independent measurement such as a dead wheel |
+| Base reading | Motor direction and zero | Hub count and direction |
+| Motor reversal or reset | Follows the motor | Reading stays independent |
 
-Both have `getPosition()`, `getVelocity()`, `reset()`, `resetAs(position)`, `addOffset(ticks)` and `setDirection(...)`, which affect only that encoder object.
+Both [encoder views](reference/smart-encoder.md) support `getPosition()`, `getVelocity()`, `reset()`, `resetAs(position)`, `addOffset(ticks)` and `setDirection(...)`. Changes on the view affect only that encoder. See [Encoder zeros](concepts/encoder-zeros.md).
 
 ## Servos
 
@@ -130,7 +126,7 @@ SmartCRServo roller = hardware.crServo("roller");
 roller.setPower(1);                            // -1 to 1
 ```
 
-`SmartServo` and `SmartCRServo` have the same methods as the SDK's `Servo` and `CRServo`. A servo's `getPosition()` is the last position it was told to go to, not a measurement. A CR servo with a sensor on its mechanism can have a control, like a motor: see [Mechanism control](controls.md).
+[SmartServo.getPosition](reference/smart-servo.md#getposition) returns the last commanded position. A standard servo provides no shaft measurement. A [continuous rotation servo](reference/smart-cr-servo.md) requires an [external sensor](concepts/absolute-sensors.md#use-a-sensor-as-the-main-input) for closed-loop control.
 
 ## Sensors
 
@@ -149,11 +145,11 @@ SmartAnalogInput input = hardware.analog("sensor");
 double volts = input.getVoltage();
 ```
 
-- A color sensor also has `getNormalizedColors()`, and `setGain(...)` adjusts its sensitivity. `hasDistanceSensing()` says whether `getDistance` will work.
-- A digital channel can be an output too: `setMode(...)` and `setState(...)`.
-- `getRawVoltage()` on an analog input is the reading before any filter.
+- [SmartColorSensor](reference/smart-color-sensor.md) exposes normalized colors and adjustable gain. Check `hasDistanceSensing()` before using `getDistance` with an unfamiliar device.
+- [SmartDigitalChannel](reference/smart-digital-channel.md) supports output through `setMode(...)` and `setState(...)`.
+- [SmartAnalogInput.getRawVoltage](reference/smart-analog-input.md#getrawvoltage) returns the unfiltered reading.
 
-A noisy reading can be smoothed. The filter gets one sample per loop:
+Apply filters when configuring the sensor. Under the default caching strategy each update supplies one sample per loop.
 
 ```java
 input.setFilter(new LowPassFilter(0.05));    // smooth the voltage over about 50 ms
@@ -162,7 +158,7 @@ color.setHsvRollingAverageWindow(5);         // average the last 5 color reading
 
 ## Vendor parts
 
-`hardware` and the hubs only hand out general kinds of device. A specific part is built on top of one of them, from its vendor's class:
+Vendor factories add calibration and part-specific methods to general wrappers. Share one object per part to preserve offsets.
 
 ```java
 RevPotentiometer pot = Rev.potentiometer(hardware.analog("armPot"));
@@ -175,17 +171,15 @@ GoBildaLEDIndicator led = GoBilda.ledIndicator(hardware.servo("led"));
 led.setColor(GoBildaLEDIndicator.IndicatorColor.GREEN);
 ```
 
-| Part | Get it with |
+| Part | Factory |
 | --- | --- |
-| goBILDA RGB indicator light | `GoBilda.ledIndicator(servo)` |
-| REV potentiometer | `Rev.potentiometer(analog)` or `Rev.potentiometer(analog, offsetDegrees)` |
-| Melonbotics encoder, analog output | `Melonbotics.analogEncoder(analog)` |
-| AndyMark HexBore encoder, analog output | `AndyMark.hexBoreAnalogEncoder(analog)` |
-| Any other absolute encoder with an analog output | `new AnalogEncoder(analog)`, then `setVoltageRange(min, max)` if it doesn't span 0 to 3.3 V |
+| goBILDA RGB indicator | [GoBilda.ledIndicator](reference/go-bilda.md#ledindicator) |
+| REV potentiometer | [Rev.potentiometer](reference/rev.md#potentiometer) |
+| Melonbotics analog encoder | [Melonbotics.analogEncoder](reference/melonbotics.md#analogencoder) |
+| AndyMark Hex Bore analog encoder | [AndyMark.hexBoreAnalogEncoder](reference/andy-mark.md#hexboreanalogencoder) |
+| Other analog encoder | [new AnalogEncoder(input)](reference/analog-encoder.md) and `setVoltageRange(min, max)` for ranges other than 0–3.3 V |
 
-Make one object per physical part and share it, because the object holds the part's zero offset.
-
-The same vendor classes describe motors and encoders for working out units, such as `GoBilda.yellowJacket(312)`. See [Mechanism control](controls.md).
+Use the [gearing factories](concepts/units.md) to convert quadrature ticks to mechanism units.
 
 ## Battery voltage
 
@@ -193,7 +187,7 @@ The same vendor classes describe motors and encoders for working out units, such
 double battery = hardware.getBatteryVoltage();
 ```
 
-The first call reads the battery. After that it's re-read every 100 ms and smoothed. It's `NaN` until a reading has come in. A control can use it to behave the same on a fresh battery and a tired one: see `referenceVoltage` in [Mechanism control](controls.md).
+The first call starts monitoring. HWW samples and smooths the Control Hub input voltage every 100 ms by default. [getBatteryVoltage](reference/hardware.md#getbatteryvoltage) returns `NaN` until the first valid reading. See [Battery compensation](controls.md#battery-compensation).
 
 ## Anything else
 
@@ -203,4 +197,4 @@ SmartMotor intake = hardware.motor("intake");
 intake.getRaw().setTargetPositionTolerance(10);         // the SDK object behind a wrapper
 ```
 
-`raw(...)` fetches any configured SDK device, and every `Smart...` device except `SmartEncoder` has `getRaw()` for the SDK object behind it. Readings taken through the SDK object skip HWW's once-per-loop values, and a motor's SDK object counts from the hub's zero, not the motor's. A library that wants the SDK's hardware map can have it from `hardware.getHardwareMap()`.
+[Hardware.raw](reference/hardware.md#raw) returns a configured SDK device. [WrappedDevice.getRaw](reference/wrapped-device.md#getraw) exposes the SDK object behind a wrapper. Direct SDK access bypasses HWW's wrapper cache. The raw motor counts from the hub zero. For SDK libraries, pass `hardware.getHardwareMap()` or `hardwareMap()` in a robot class.

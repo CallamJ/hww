@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="215" viewBox="-100 0 200 215">
+  <title>HWW</title>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .highlight { stop-color: #fffc99; }
+      .accent { stop-color: #ffed22; fill: #ffed22; }
+      .shadow { stop-color: #f4c000; }
+      .left { fill: #fff9f3; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="top" x1=".03" y1=".17" x2="1" y2=".87">
+      <stop class="highlight" offset="0" stop-color="#fff974"/>
+      <stop class="accent" offset=".93" stop-color="#f6e207"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2=".66">
+      <stop class="accent" offset="0" stop-color="#f6e207"/>
+      <stop class="shadow" offset=".94" stop-color="#d9ab00"/>
+    </linearGradient>
+    <path id="w" d="M0 0H26V59L41 14H59L74 59V13H95V100H68L50 53L30 100H0Z"/>
+  </defs>
+  <g transform="matrix(1 .54 -1 .54 0 0)">
+    <!-- Overlap the folded corners to prevent seams at small sizes. -->
+    <path class="accent" fill="#f6e207" d="M0 99H26V101H1L0 100Z M99 0H100L101 1V26H99Z"/>
+    <path fill="url(#top)" d="M0 0H26V36H74V0H100V100H74V64H26V100H0Z"/>
+  </g>
+  <use href="#w" class="left" fill="#171f35" transform="matrix(1 .54 0 1.07 -100 54)"/>
+  <use href="#w" fill="url(#right)" transform="matrix(-1 .54 0 1.07 100 54)"/>
+</svg>

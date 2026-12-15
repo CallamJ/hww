@@ -1,17 +1,19 @@
-# Opmodes and the loop
+# Opmode lifecycle
 
-An HWW opmode is a class with a few hooks. HWW runs the loop around them: it refreshes the sensor readings, steps your commands, runs the mechanism controls and updates the display.
+HWW manages initialization, loop order and cleanup. Override the hooks for the phases that need robot code. Each hook returns control to HWW so commands, mechanisms and telemetry can update.
+
+For a complete opmode, see [Write your first teleop](getting-started.md) or [Follow an autonomous path](quickstarts/autonomous.md).
 
 ## Which class to extend
 
-| Extend | Use it for | It gives you |
+| Base class | Use | Available fields |
 | --- | --- | --- |
-| `TeleOpCore` | A teleop | `hardware`, `display`, commands, and `gamepad1` / `gamepad2` |
-| `OpModeCore` | Anything without gamepads, such as a simple autonomous | `hardware`, `display` and commands |
-| `RobotTeleOp<YourRobot>` | A teleop for a [robot class](robot.md) | Everything in `TeleOpCore`, plus `robot` |
-| `RobotAuto<YourRobot>` | An autonomous for a robot class | Everything in `OpModeCore`, plus `robot`, a start pose and a routine |
+| [OpModeCore](reference/op-mode-core.md) | A standalone opmode without gamepads | `hardware`, `display` |
+| [TeleOpCore](reference/tele-op-core.md) | A standalone teleop | Also `gamepad1` and `gamepad2` |
+| [RobotAuto<R>](reference/robot-auto.md) | Autonomous with a shared robot | `hardware`, `display`, `robot` |
+| [RobotTeleOp<R>](reference/robot-tele-op.md) | Teleop with a shared robot | All five fields |
 
-Register the class with the SDK's `@TeleOp(name = "...")` or `@Autonomous(name = "...")`, as usual. The SDK only runs opmode classes that are public and, if they sit inside another class, `static`.
+Register a public concrete class with the SDK's `@TeleOp` or `@Autonomous` annotation. A nested opmode class must also be `static`.
 
 ## Hooks
 
@@ -23,9 +25,9 @@ Register the class with the SDK's `@TeleOp(name = "...")` or `@Autonomous(name =
 @Override protected void onTick() { }         // every loop after START, with fresh readings
 ```
 
-Override the ones you need. None of them call `super`. Most code goes in `onInitialize()` and `onTick()`. `beforeTick()` is only for the rare thing that must happen before the loop's readings are taken, and in it the gamepads still hold the previous loop's values.
+No hook requires `super`. Use `onInitialize()` for configuration and `onTick()` for active input handling. In `beforeTick()`, gamepads and cached sensors still contain the previous loop's values.
 
-A simple autonomous needs nothing more than a command scheduled at START:
+A standalone autonomous can schedule a command in `onRun()`. This example assumes the two motors are configured to drive forward with positive power and uses the [command factories](reference/commands.md).
 
 ```java
 @Autonomous(name = "Drive Forward")
@@ -50,7 +52,7 @@ public class SimpleAuto extends OpModeCore {
 
 ## Fields that need hardware or the robot
 
-`hardware`, `display`, `robot` and the gamepads don't exist until INIT is pressed. An opmode's fields are filled in before that, when the opmode is created. So declare the field without a value, and give it one in `onInitialize()`:
+The SDK creates the opmode before HWW initializes `hardware`, `display`, `robot` or the teleop gamepads. These fields are null during opmode construction. Declare device fields in the class and assign them in `onInitialize()`.
 
 ```java
 public class FieldsTeleOp extends TeleOpCore {
@@ -68,115 +70,86 @@ public class FieldsTeleOp extends TeleOpCore {
 }
 ```
 
-Writing it on one line, `private SmartMotor intake = hardware.motor("intake");`, stops the build with an error at that line. So does using one of them in an opmode's constructor.
+A field initializer such as `private SmartMotor intake = hardware.motor("intake");` fails the build. Direct access from an opmode constructor or initializer block also fails.
 
-Two places are fine:
-
-- Inside a lambda, because a lambda runs later: `() -> gamepad1.leftStickY`.
-- In a robot class. A robot is built at INIT, so its fields can use `hardware()` straight away.
+- `() -> gamepad1.leftStickY` reads the field when the lambda runs. Use it in callbacks that run after initialization.
+- `robot::getPose` evaluates `robot` immediately. Create that method reference in `onInitialize()` or later.
+- A [robot class](robot.md) is constructed after hardware setup. Its field initializers can use `hardware()`.
 
 ## What runs when
 
-**When INIT is pressed**
+### INIT
 
-1. HWW creates `hardware` and `display`.
-2. In a robot opmode, HWW builds the robot. It applies the start pose unless a teleop restores a pose through a [MatchHandoff](between-opmodes.md#passing-values-from-autonomous-to-teleop). Any other handoff values are also restored here.
-3. `onInitialize()` runs.
+1. HWW initializes the hardware registry, persistent storage and display.
+2. Robot opmodes select the alliance and construct the robot. HWW applies the start pose and any accepted [handoff](between-opmodes.md). A restored pose takes precedence over a teleop start pose.
+3. HWW calls `onInitialize()`.
 
-**Every loop until START**
+### Init loop
 
-1. Readings refresh, and in a teleop so do the gamepads.
-2. A `PedroRobot`'s position updates.
+1. HWW refreshes cached readings and teleop gamepads.
+2. A Pedro robot updates its follower.
 3. `onInitLoop()` runs.
-4. Commands you've scheduled run.
-5. Mechanism controls run.
+4. The scheduler updates explicitly scheduled commands.
+5. Hardware updates mechanism controls.
 6. The display updates.
 
-Nothing moves during INIT unless your code tells it to, with a motor power, a servo position, a control's target or a scheduled command. Default commands and a robot's `update()` don't run yet.
+Commands, servo writes and control targets **can move hardware during INIT**. Default commands and `Robot.update()` begin after START.
 
-**When START is pressed**
+### START
 
-1. `onRun()` runs.
-2. A `RobotAuto` builds its routine and schedules it.
+HWW calls `onRun()`. A `RobotAuto` then builds and schedules `routine()`. Commands still running from INIT continue.
 
-A command that's still running from INIT carries on.
-
-**Every loop after START**
+### Active loop
 
 1. `beforeTick()` runs.
-2. Readings refresh, and in a teleop so do the gamepads. The display updates.
-3. The robot updates: a `PedroRobot`'s position, then your robot's `update()`.
+2. HWW refreshes teleop gamepads and cached readings, then updates telemetry.
+3. A Pedro robot updates its follower. The robot then runs `update()`.
 4. `onTick()` runs.
-5. Commands run, including default commands.
-6. Mechanism controls run.
+5. The scheduler updates commands, including defaults.
+6. Hardware updates mechanism controls. A target set earlier in the loop takes effect here.
+7. An autonomous with a handoff samples the selected values.
 
-Targets set by your code or by a command take effect in the same loop. An auto with a `MatchHandoff` samples its values after the controls run.
+### STOP
 
-**When the opmode stops**, running commands are cancelled (their `end` code runs) and the hardware is closed. If STOP is pressed during INIT, `onRun()` never runs.
+HWW cancels commands, calls `end(true)` on those that started and closes hardware. STOP during INIT skips `onRun()` and the autonomous routine.
+
+### When does update run?
+
+| Method | During INIT | After START |
+| --- | --- | --- |
+| `follower.update()` on a [PedroRobot](reference/pedro-robot.md) | Before `onInitLoop()` | Before `Robot.update()` |
+| [Robot.update()](reference/robot.md#update) | Never | Before `onTick()` |
+| [Command.update()](reference/command.md#update) | After `onInitLoop()` for explicitly scheduled commands | After `onTick()` for scheduled and default commands |
+| [PositionControl.update()](reference/position-control.md#update) | After commands | After commands |
+
+HWW calls each registered update automatically. A second call in a hook executes an extra step using the same loop's sensor readings.
 
 ## Keep hooks short
 
-A hook that waits stops the whole loop: no fresh readings, no commands, no controls.
+A blocking wait prevents the next sensor refresh and control update. A loop such as `while (lift.isBusy()) { }` can therefore wait indefinitely. Schedule the dependent actions and return from the hook.
 
 ```java
-// Don't: the loop stops while this waits, so nothing else on the robot updates
-lift.setTarget(28);
-while (lift.isBusy()) { }
-claw.setPosition(1);
-```
-
-```java
-// Do: schedule it and return; the loop keeps running while it happens
+// The scheduler advances the sequence once per loop.
 schedule(sequence(
         lift.moveTo(28),
         instant(() -> claw.setPosition(1))));
 ```
 
-If a hook is still running after 1 second (10 seconds for `onInitialize()`), a warning naming it appears on the Driver Station. A command that doesn't return gets the same warning, though it can't say which command. [Commands](commands.md) covers the ways to wait.
+The Driver Station reports a warning after one second in a hook or scheduler update. The threshold for `onInitialize()` is ten seconds. A hook warning names the hook. A scheduler warning identifies a command stall without naming the command.
 
 ## Gamepads
 
-In a teleop, `gamepad1` and `gamepad2` are `SmartGamepad`s:
-
-```java
-double forward = -gamepad1.leftStickY;      // sticks are -1 to 1; the SDK reads stick-up as negative
-double power = gamepad1.rightTrigger;       // triggers are 0 to 1
-boolean held = gamepad1.rightBumper;        // buttons are true while held
-
-if (gamepad1.aPressed()) { }                // true for the one loop the button goes down
-if (gamepad1.aReleased()) { }               // true for the one loop it comes back up
-if (!gamepad1.leftStickAtRest()) { }        // the stick is off center
-
-gamepad1.rumble(200);                       // milliseconds
-```
-
-- **Buttons** are fields: `a`, `b`, `x`, `y`, `cross`, `circle`, `square`, `triangle`, `leftBumper`, `rightBumper`, `dpadUp`, `dpadDown`, `dpadLeft`, `dpadRight`, `leftStickButton`, `rightStickButton`, `start`, `options`, `back`, `share`, `guide` and `touchpad`.
-- **Presses and releases** are methods named after the button: `aPressed()`, `aReleased()`, `leftBumperPressed()`, `dpadUpReleased()` and so on. For `options` they're `optionPressed()` and `optionReleased()`, and `share` has only `sharePressed()`.
-- **Sticks and triggers** are numbers: `leftStickX`, `leftStickY`, `rightStickX`, `rightStickY`, `leftTrigger` and `rightTrigger`. `leftStickAtRest()`, `rightStickAtRest()`, `leftTriggerAtRest()` and `rightTriggerAtRest()` say whether they're untouched.
-- **Rumble and lights**: `rumble(milliseconds)`, `rumble(left, right, milliseconds)`, `rumbleBlips(count)`, `stopRumble()` and `setLedColor(red, green, blue, milliseconds)`.
-- `getRaw()` is the SDK gamepad, for anything else.
-
-They work in `onInitLoop()` too. A button that's already held when START is pressed doesn't count as a press.
-
-**Each loop gets new gamepad objects.** Their values never change partway through a loop, which is what keeps presses reliable. It also means code that runs later, such as a command or a display line, must read `gamepad1` inside a lambda instead of from a saved object:
-
-```java
-SmartGamepad saved = gamepad1;
-display.show("Frozen", () -> saved.rightTrigger);    // always the value from the loop it was saved in
-display.show("Live", () -> gamepad1.rightTrigger);   // reads this loop's gamepad every time
-```
-
-An autonomous has no gamepads. Competition rules don't allow gamepad input during autonomous, so using `gamepad1` or `gamepad2` in a `RobotAuto` doesn't compile.
+Teleop input is available during INIT and active loops. See [Read gamepad input](guides/gamepads.md) for held buttons, presses and callbacks, and [SmartGamepad](reference/smart-gamepad.md) for the full list.
 
 ## Coming from plain SDK opmodes
 
-| In an SDK opmode | In HWW |
+| SDK operation | HWW equivalent |
 | --- | --- |
-| `telemetry.addData(...)` and `telemetry.update()` | `display.show(...)`, `display.put(...)` and `display.log`. See [Display](display.md) |
-| `hardwareMap.get(DcMotor.class, "lift")` | `hardware.motor("lift")`. See [Hardware](hardware.md) |
-| Remembering last loop's button state to spot a press | `gamepad1.aPressed()` |
-| `waitForStart()` | Not needed. Code for START goes in `onRun()` |
-| `while (opModeIsActive()) { ... }` | `onTick()` |
-| `sleep(500)` | `waitSeconds(0.5)` in a [command](commands.md) |
+| `telemetry.addData(...)` and `telemetry.update()` | [Display](display.md) sends registered values automatically |
+| `hardwareMap.get(DcMotor.class, "lift")` | [hardware.motor("lift")](reference/hardware.md#motor) |
+| Store and compare button state | `gamepad1.aPressed()` |
+| `waitForStart()` | Put START code in `onRun()` |
+| `while (opModeIsActive())` | Put loop code in `onTick()` |
+| `sleep(500)` | [waitSeconds(0.5)](reference/commands.md#waitseconds) in a command sequence |
 
-`telemetry`, `hardwareMap` and, outside a teleop, the gamepads are deliberately unavailable. Using one doesn't compile, and the error names what to use instead, such as `UseDisplayInstead`. `waitForStart()` throws if it's called. A library that needs the SDK's hardware map can get it from `hardware.getHardwareMap()`.
+HWW hides SDK telemetry, the hardware map and gamepads outside teleop. Compile errors name the replacement, such as `UseDisplayInstead`. Calling `waitForStart()` throws `IllegalStateException`. Libraries can access the SDK map through `hardware.getHardwareMap()`.
