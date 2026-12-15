@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" viewBox="0 0 560 560" role="img" aria-labelledby="t d">
+  <title id="t">One autonomous routine on both alliances</title>
+  <desc id="d">A top view of the field. The red path runs through the poses written in Chip.java: (-60, 12, 0), (-24, 24, 45), (-12, 48, 90). The blue path is the same routine mapped by FieldSymmetry.MIRROR_Y: (-60, -12, 0), (-24, -24, -45), (-12, -48, -90).</desc>
+  <!-- Made by scripts/build_readme_figures.py from docs/examples/Chip.java. Don't edit by hand. -->
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif; font-size: 13px; fill: #171f35; }
+    .pose { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 12.5px; }
+    .soft { fill: #5c6370; }
+    .key { font-weight: 650; }
+    .floor { fill: #171f35; fill-opacity: .025; stroke: #171f35; stroke-opacity: .85; stroke-width: 2; }
+    .tiles { fill: none; stroke: #171f35; stroke-opacity: .11; }
+    .axis { fill: none; stroke: #5c6370; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .mirror { fill: none; stroke: #b08800; stroke-width: 2; stroke-dasharray: 7 6; }
+    .mirror-text { fill: #b08800; font-weight: 600; }
+    .line { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .red { stroke: #d1242f; }
+    .blue { stroke: #0969da; }
+    .dot { stroke: none; }
+    circle.red, text.red { fill: #d1242f; stroke: none; }
+    circle.blue, text.blue { fill: #0969da; stroke: none; }
+    g.red rect { fill: #d1242f; fill-opacity: .12; stroke-width: 2; }
+    g.blue rect { fill: #0969da; fill-opacity: .12; stroke-width: 2; }
+    g.ghost rect { fill-opacity: 0; stroke-dasharray: 4 4; stroke-width: 1.5; }
+    .nose { fill: none; stroke-width: 2; stroke-linecap: round; }
+  </style>
+
+  <!-- The field: 144 x 144 inches with the origin in the centre and 24 inch tiles. One inch is 3.5 px. -->
+  <rect class="floor" x="28" y="28" width="504" height="504" rx="4"/>
+  <path class="tiles" d="M112 28V532M28 448H532M196 28V532M28 364H532M280 28V532M28 280H532M364 28V532M28 196H532M448 28V532M28 112H532"/>
+  <path class="mirror" d="M28 280H532"/>
+  <text class="mirror-text pose" x="504" y="271" text-anchor="end">MIRROR_Y</text>
+
+  <path class="axis" d="M63 119h40m-6 -5l6 5l-6 5M63 119v-40m-5 6l5 -6l5 6"/>
+  <text class="soft" x="110" y="123.5">x</text>
+  <text class="soft" x="63" y="72" text-anchor="middle">y</text>
+
+  <!-- Red: the poses as Chip.java writes them. -->
+  <path class="red line" d="M70 238L196 196L238 112"/>
+  <circle class="red dot" cx="70" cy="238" r="4"/>
+  <g class="red" transform="translate(70 238) rotate(0)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
+  <text class="pose red" x="38.5" y="197.5">(−60, 12, 0°)</text>
+  <circle class="red dot" cx="196" cy="196" r="4"/>
+  <g class="red ghost" transform="translate(196 196) rotate(-45)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
+  <text class="pose red" x="249.5" y="200">(−24, 24, 45°)</text>
+  <text class="pose soft" x="249.5" y="217">score()</text>
+  <circle class="red dot" cx="238" cy="112" r="4"/>
+  <g class="red" transform="translate(238 112) rotate(-90)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
+  <text class="pose red" x="278.5" y="116">(−12, 48, 90°)</text>
+
+  <!-- Blue: the same poses through FieldSymmetry.MIRROR_Y. -->
+  <path class="blue line" d="M70 322L196 364L238 448"/>
+  <circle class="blue dot" cx="70" cy="322" r="4"/>
+  <g class="blue" transform="translate(70 322) rotate(0)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
+  <text class="pose blue" x="38.5" y="372.5">(−60, −12, 0°)</text>
+  <circle class="blue dot" cx="196" cy="364" r="4"/>
+  <g class="blue ghost" transform="translate(196 364) rotate(45)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
+  <text class="pose blue" x="249.5" y="368">(−24, −24, −45°)</text>
+  <text class="pose soft" x="249.5" y="385">score()</text>
+  <circle class="blue dot" cx="238" cy="448" r="4"/>
+  <g class="blue" transform="translate(238 448) rotate(90)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
+  <text class="pose blue" x="278.5" y="452">(−12, −48, −90°)</text>
+
+  <text class="key red" x="504" y="74" text-anchor="end">Red</text>
+  <text class="soft" x="504" y="92" text-anchor="end">the poses as written</text>
+  <text class="key blue" x="504" y="472" text-anchor="end">Blue</text>
+  <text class="soft" x="504" y="490" text-anchor="end">mapped by <tspan class="pose">fromRed()</tspan></text>
+</svg>
