@@ -6,14 +6,13 @@
 </p>
 
 <p align="center">
-  <b>Team 18650’s Java framework for the <a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController">FTC&nbsp;SDK</a>.</b><br>
-  Define your robot once and reuse its mechanisms and commands across teleop and autonomous.
+  <b>Team 18650’s Java framework for the <a href="https://github.com/FIRST-Tech-Challenge/FtcRobotController">FTC&nbsp;SDK</a>.</b>
 </p>
 
 <p align="center">
-  <a href="https://callamj.github.io/hww/"><img src="docs/assets/readme/documentation.svg" alt="Documentation"></a>
-  <a href="https://callamj.github.io/hww/#quickstarts"><img src="docs/assets/readme/quickstarts.svg" alt="Quickstarts"></a>
-  <a href="https://callamj.github.io/hww/reference/"><img src="docs/assets/readme/api-reference.svg" alt="API reference"></a>
+  <a href="https://callamj.github.io/hww/"><b>Documentation</b></a> &nbsp;·&nbsp;
+  <a href="https://callamj.github.io/hww/#quickstarts">Quickstarts</a> &nbsp;·&nbsp;
+  <a href="https://callamj.github.io/hww/reference/">API reference</a>
 </p>
 
 ## A competition robot in 99 lines of Java
