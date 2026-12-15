@@ -41,8 +41,7 @@ public final class Display {
     static final int DEFAULT_DECIMALS = 1;
     private static final String LOG_TAG = "HWW";
     private static final BooleanSupplier ALWAYS = () -> true;
-    private static final Display DETACHED = new Display(null, null, (level, message) -> {
-    });
+    private static final Display DETACHED = new Display(null, null, (level, message) -> {});
     private static volatile Display current;
 
     /** Where entries are mirrored for debugging: Panels, in an opmode. */
@@ -59,7 +58,7 @@ public final class Display {
         void write(Level level, String message);
     }
 
-    public enum Level {DEBUG, INFO, WARN, ERROR}
+    public enum Level { DEBUG, INFO, WARN, ERROR }
 
     private final Object lock = new Object();
     private final Telemetry driverStation;

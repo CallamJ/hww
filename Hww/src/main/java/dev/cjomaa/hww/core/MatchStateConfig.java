@@ -222,7 +222,7 @@ public final class MatchStateConfig<R extends Robot> {
             Pose pose = (Pose) value;
             return Double.isFinite(pose.x()) && Double.isFinite(pose.y()) && Double.isFinite(pose.z())
                     && Double.isFinite(pose.yaw()) && Double.isFinite(pose.pitch()) && Double.isFinite(pose.roll())
-                    ? null : "non-finite pose";
+                            ? null : "non-finite pose";
         }
         if (value instanceof String || value instanceof Enum<?> || value instanceof Boolean
                 || value instanceof Character || value instanceof Integer || value instanceof Long

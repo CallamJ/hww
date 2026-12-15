@@ -279,10 +279,8 @@ public class Pose {
      * @param rollOffsetDegrees  The offset to add to the roll angle (in degrees).
      * @return A new Pose with the updated values.
      */
-    public Pose withOffset(
-            double xOffsetInches, double yOffsetInches, double zOffsetInches,
-            double yawOffsetDegrees, double pitchOffsetDegrees, double rollOffsetDegrees
-    ) {
+    public Pose withOffset(double xOffsetInches, double yOffsetInches, double zOffsetInches,
+                           double yawOffsetDegrees, double pitchOffsetDegrees, double rollOffsetDegrees) {
         return new Pose(
                 x + xOffsetInches, y + yOffsetInches, z + zOffsetInches,
                 yaw + yawOffsetDegrees, pitch + pitchOffsetDegrees, roll + rollOffsetDegrees,

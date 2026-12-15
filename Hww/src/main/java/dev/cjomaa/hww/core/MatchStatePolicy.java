@@ -98,7 +98,7 @@ public interface MatchStatePolicy {
 
     /** Return one of these constants, optionally with a short reason for the hub log. */
     final class Decision {
-        enum Action {DEFAULT, KEEP, DISCARD, RESTORE}
+        enum Action { DEFAULT, KEEP, DISCARD, RESTORE }
 
         /** Restore if eligible, otherwise discard. */
         public static final Decision DEFAULT = new Decision(Action.DEFAULT, null);

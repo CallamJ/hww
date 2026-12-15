@@ -268,9 +268,9 @@ public final class DrivePath implements Command {
         return all;
     }
 
-    private enum Kind {LINE, CURVE, THROUGH}
+    private enum Kind { LINE, CURVE, THROUGH }
 
-    private enum HeadingRule {TURN, TANGENT, BACKWARDS, KEEP, FACING}
+    private enum HeadingRule { TURN, TANGENT, BACKWARDS, KEEP, FACING }
 
     private static final class Segment {
         final int number;

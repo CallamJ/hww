@@ -1,0 +1,28 @@
+name: Hww formatting
+
+on:
+  pull_request:
+    paths:
+      - 'Hww/**'
+      - '.github/workflows/format.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'Hww/**'
+      - '.github/workflows/format.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: ./gradlew :Hww:spotlessCheck

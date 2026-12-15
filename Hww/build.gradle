@@ -1,7 +1,22 @@
+plugins {
+    id 'com.diffplug.spotless' version '8.2.1'
+}
+
 apply plugin: 'com.android.library'
 apply from: '../build.dependencies.gradle'
 
 group = 'dev.cjomaa.hww'
+
+spotless {
+    java {
+        // The pre-commit hook formats an isolated copy of the staged sources.
+        def sources = providers.gradleProperty('hwwStagedSources').getOrElse('src/main/java')
+        target fileTree(sources) { include '**/*.java' }
+        eclipse('4.34').configFile('eclipse-formatter.properties')
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
 
 android {
     namespace = 'dev.cjomaa.hww'

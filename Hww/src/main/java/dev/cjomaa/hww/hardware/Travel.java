@@ -15,7 +15,7 @@ import androidx.annotation.NonNull;
  * than a margin: 1/36 of the period (10 degrees) by default; change it with {@link #hysteresis}.
  */
 public final class Travel {
-    private enum Kind {FREE, CONTINUOUS, WRAPPED, CLAMPED}
+    private enum Kind { FREE, CONTINUOUS, WRAPPED, CLAMPED }
 
     private static final double DEFAULT_HYSTERESIS_FRACTION = 1.0 / 36;
 

@@ -33,7 +33,7 @@ public final class Scheduler {
     private final Consumer<Command> onFinished;
 
     public Scheduler() {
-        this(command -> { });
+        this(command -> {});
     }
 
     /** Observes normal completions after end(false), preserving the scheduled command's identity. */

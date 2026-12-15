@@ -18,14 +18,12 @@ import java.util.function.Consumer;
  * Without {@link #doneWhen} it runs until interrupted.
  */
 public final class CommandBuilder implements Command {
-    private static final Runnable NOTHING = () -> {
-    };
+    private static final Runnable NOTHING = () -> {};
 
     private Runnable start = NOTHING;
     private Runnable update = NOTHING;
     private BooleanSupplier done = () -> false;
-    private Consumer<Boolean> end = interrupted -> {
-    };
+    private Consumer<Boolean> end = interrupted -> {};
     private final Set<Object> requirements = new LinkedHashSet<>();
 
     CommandBuilder() {
