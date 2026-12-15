@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="t">
   <title id="t">HWW: Hardware Wrapper</title>
-  <!-- light version. Edit this file directly: no script makes it. hero-light.svg and hero-dark.svg differ only in the rules above the animation. -->
+  <!-- Edit both hero SVGs directly. Only the theme colors and opacity differ. -->
   <style>
     .ink { fill: #171f35; }
     .left { fill: #171f35; }
@@ -12,20 +12,7 @@
     .glow { stop-color: #fff36b; }
     .halo { opacity: .42; }
     .cast { fill: #171f35; fill-opacity: .16; }
-    .trail { fill: none; stroke: #f6e207; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
-    .trail-edge { fill: none; stroke: #d9ab00; stroke-width: 19; stroke-linecap: round; stroke-linejoin: round; }
-    .plan { fill: none; stroke: #171f35; stroke-opacity: .45; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 17; }
-    .target { fill: none; stroke: #171f35; stroke-opacity: .45; stroke-width: 5; }
     .dots { fill: none; stroke: #171f35; stroke-opacity: .38; stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-    .waypoint { fill: #f6e207; stroke: #d9ab00; stroke-width: 4; }
-    /* Once, on load: the trail draws itself, then the path ahead appears. */
-    @media (prefers-reduced-motion: no-preference) {
-      .draw { animation: draw 1.5s cubic-bezier(.45, 0, .2, 1) .2s backwards; }
-      .pop { animation: appear .4s ease-out .62s backwards; }
-      .next { animation: appear .8s ease-out 1.5s backwards; }
-    }
-    @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
-    @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
   </style>
   <defs>
     <linearGradient id="top" x1=".03" y1=".17" x2="1" y2=".87">
@@ -49,12 +36,8 @@
       <rect width="1200" height="420" fill="url(#fade)"/>
       <path transform="translate(600 22) scale(1.2)" d="M0 0L100 54V161L0 215L-100 161V54Z"/>
     </mask>
-    <linearGradient id="tailfade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="250" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="1" stop-color="#fff"/>
-    </linearGradient>
-    <mask id="tail" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="420">
-      <rect width="1200" height="420" fill="url(#tailfade)"/>
+    <mask id="shadow" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="420">
+      <rect width="1200" height="420" fill="#fff"/>
       <path transform="translate(600 22) scale(1.2)" d="M0 0L100 54V161L0 215L-100 161V54Z"/>
     </mask>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
@@ -70,18 +53,9 @@
     <g transform="translate(600 22) scale(1.2) translate(0 107) matrix(1 .54 -1 .54 0 0)">
       <path class="grid" d="M-900 -900V1000M-900 -900H1000M-800 -900V1000M-900 -800H1000M-700 -900V1000M-900 -700H1000M-600 -900V1000M-900 -600H1000M-500 -900V1000M-900 -500H1000M-400 -900V1000M-900 -400H1000M-300 -900V1000M-900 -300H1000M-200 -900V1000M-900 -200H1000M-100 -900V1000M-900 -100H1000M0 -900V1000M-900 0H1000M100 -900V1000M-900 100H1000M200 -900V1000M-900 200H1000M300 -900V1000M-900 300H1000M400 -900V1000M-900 400H1000M500 -900V1000M-900 500H1000M600 -900V1000M-900 600H1000M700 -900V1000M-900 700H1000M800 -900V1000M-900 800H1000M900 -900V1000M-900 900H1000M1000 -900V1000M-900 1000H1000"/>
       <path class="dots" d="M-900 -900h.01M-900 -800h.01M-900 -700h.01M-900 -600h.01M-900 -500h.01M-900 -400h.01M-900 -300h.01M-900 -200h.01M-900 -100h.01M-900 0h.01M-900 100h.01M-900 200h.01M-900 300h.01M-900 400h.01M-900 500h.01M-900 600h.01M-900 700h.01M-900 800h.01M-900 900h.01M-900 1000h.01M-800 -900h.01M-800 -800h.01M-800 -700h.01M-800 -600h.01M-800 -500h.01M-800 -400h.01M-800 -300h.01M-800 -200h.01M-800 -100h.01M-800 0h.01M-800 100h.01M-800 200h.01M-800 300h.01M-800 400h.01M-800 500h.01M-800 600h.01M-800 700h.01M-800 800h.01M-800 900h.01M-800 1000h.01M-700 -900h.01M-700 -800h.01M-700 -700h.01M-700 -600h.01M-700 -500h.01M-700 -400h.01M-700 -300h.01M-700 -200h.01M-700 -100h.01M-700 0h.01M-700 100h.01M-700 200h.01M-700 300h.01M-700 400h.01M-700 500h.01M-700 600h.01M-700 700h.01M-700 800h.01M-700 900h.01M-700 1000h.01M-600 -900h.01M-600 -800h.01M-600 -700h.01M-600 -600h.01M-600 -500h.01M-600 -400h.01M-600 -300h.01M-600 -200h.01M-600 -100h.01M-600 0h.01M-600 100h.01M-600 200h.01M-600 300h.01M-600 400h.01M-600 500h.01M-600 600h.01M-600 700h.01M-600 800h.01M-600 900h.01M-600 1000h.01M-500 -900h.01M-500 -800h.01M-500 -700h.01M-500 -600h.01M-500 -500h.01M-500 -400h.01M-500 -300h.01M-500 -200h.01M-500 -100h.01M-500 0h.01M-500 100h.01M-500 200h.01M-500 300h.01M-500 400h.01M-500 500h.01M-500 600h.01M-500 700h.01M-500 800h.01M-500 900h.01M-500 1000h.01M-400 -900h.01M-400 -800h.01M-400 -700h.01M-400 -600h.01M-400 -500h.01M-400 -400h.01M-400 -300h.01M-400 -200h.01M-400 -100h.01M-400 0h.01M-400 100h.01M-400 200h.01M-400 300h.01M-400 400h.01M-400 500h.01M-400 600h.01M-400 700h.01M-400 800h.01M-400 900h.01M-400 1000h.01M-300 -900h.01M-300 -800h.01M-300 -700h.01M-300 -600h.01M-300 -500h.01M-300 -400h.01M-300 -300h.01M-300 -200h.01M-300 -100h.01M-300 0h.01M-300 100h.01M-300 200h.01M-300 300h.01M-300 400h.01M-300 500h.01M-300 600h.01M-300 700h.01M-300 800h.01M-300 900h.01M-300 1000h.01M-200 -900h.01M-200 -800h.01M-200 -700h.01M-200 -600h.01M-200 -500h.01M-200 -400h.01M-200 -300h.01M-200 -200h.01M-200 -100h.01M-200 0h.01M-200 100h.01M-200 200h.01M-200 300h.01M-200 400h.01M-200 500h.01M-200 600h.01M-200 700h.01M-200 800h.01M-200 900h.01M-200 1000h.01M-100 -900h.01M-100 -800h.01M-100 -700h.01M-100 -600h.01M-100 -500h.01M-100 -400h.01M-100 -300h.01M-100 -200h.01M-100 -100h.01M-100 0h.01M-100 100h.01M-100 200h.01M-100 300h.01M-100 400h.01M-100 500h.01M-100 600h.01M-100 700h.01M-100 800h.01M-100 900h.01M-100 1000h.01M0 -900h.01M0 -800h.01M0 -700h.01M0 -600h.01M0 -500h.01M0 -400h.01M0 -300h.01M0 -200h.01M0 -100h.01M0 0h.01M0 100h.01M0 200h.01M0 300h.01M0 400h.01M0 500h.01M0 600h.01M0 700h.01M0 800h.01M0 900h.01M0 1000h.01M100 -900h.01M100 -800h.01M100 -700h.01M100 -600h.01M100 -500h.01M100 -400h.01M100 -300h.01M100 -200h.01M100 -100h.01M100 0h.01M100 100h.01M100 200h.01M100 300h.01M100 400h.01M100 500h.01M100 600h.01M100 700h.01M100 800h.01M100 900h.01M100 1000h.01M200 -900h.01M200 -800h.01M200 -700h.01M200 -600h.01M200 -500h.01M200 -400h.01M200 -300h.01M200 -200h.01M200 -100h.01M200 0h.01M200 100h.01M200 200h.01M200 300h.01M200 400h.01M200 500h.01M200 600h.01M200 700h.01M200 800h.01M200 900h.01M200 1000h.01M300 -900h.01M300 -800h.01M300 -700h.01M300 -600h.01M300 -500h.01M300 -400h.01M300 -300h.01M300 -200h.01M300 -100h.01M300 0h.01M300 100h.01M300 200h.01M300 300h.01M300 400h.01M300 500h.01M300 600h.01M300 700h.01M300 800h.01M300 900h.01M300 1000h.01M400 -900h.01M400 -800h.01M400 -700h.01M400 -600h.01M400 -500h.01M400 -400h.01M400 -300h.01M400 -200h.01M400 -100h.01M400 0h.01M400 100h.01M400 200h.01M400 300h.01M400 400h.01M400 500h.01M400 600h.01M400 700h.01M400 800h.01M400 900h.01M400 1000h.01M500 -900h.01M500 -800h.01M500 -700h.01M500 -600h.01M500 -500h.01M500 -400h.01M500 -300h.01M500 -200h.01M500 -100h.01M500 0h.01M500 100h.01M500 200h.01M500 300h.01M500 400h.01M500 500h.01M500 600h.01M500 700h.01M500 800h.01M500 900h.01M500 1000h.01M600 -900h.01M600 -800h.01M600 -700h.01M600 -600h.01M600 -500h.01M600 -400h.01M600 -300h.01M600 -200h.01M600 -100h.01M600 0h.01M600 100h.01M600 200h.01M600 300h.01M600 400h.01M600 500h.01M600 600h.01M600 700h.01M600 800h.01M600 900h.01M600 1000h.01M700 -900h.01M700 -800h.01M700 -700h.01M700 -600h.01M700 -500h.01M700 -400h.01M700 -300h.01M700 -200h.01M700 -100h.01M700 0h.01M700 100h.01M700 200h.01M700 300h.01M700 400h.01M700 500h.01M700 600h.01M700 700h.01M700 800h.01M700 900h.01M700 1000h.01M800 -900h.01M800 -800h.01M800 -700h.01M800 -600h.01M800 -500h.01M800 -400h.01M800 -300h.01M800 -200h.01M800 -100h.01M800 0h.01M800 100h.01M800 200h.01M800 300h.01M800 400h.01M800 500h.01M800 600h.01M800 700h.01M800 800h.01M800 900h.01M800 1000h.01M900 -900h.01M900 -800h.01M900 -700h.01M900 -600h.01M900 -500h.01M900 -400h.01M900 -300h.01M900 -200h.01M900 -100h.01M900 0h.01M900 100h.01M900 200h.01M900 300h.01M900 400h.01M900 500h.01M900 600h.01M900 700h.01M900 800h.01M900 900h.01M900 1000h.01M1000 -900h.01M1000 -800h.01M1000 -700h.01M1000 -600h.01M1000 -500h.01M1000 -400h.01M1000 -300h.01M1000 -200h.01M1000 -100h.01M1000 0h.01M1000 100h.01M1000 200h.01M1000 300h.01M1000 400h.01M1000 500h.01M1000 600h.01M1000 700h.01M1000 800h.01M1000 900h.01M1000 1000h.01"/>
-      <path class="plan next" d="M51 51C117 -16 135 -74 149 -193"/>
-      <circle class="target next" transform="translate(151 -210)" r="24"/>
     </g>
   </g>
-  <g mask="url(#tail)">
-    <g transform="translate(600 22) scale(1.2) translate(0 107) matrix(1 .54 -1 .54 0 0)">
-      <path class="trail-edge draw" pathLength="1" d="M-263 262C-260 190 -237 147 -202 118S-20 121 51 51"/>
-      <path class="trail draw" pathLength="1" d="M-263 262C-260 190 -237 147 -202 118S-20 121 51 51"/>
-      <circle class="waypoint pop" transform="translate(-202 118)" r="15"/>
-    </g>
-  </g>
-  <g mask="url(#tail)">
+  <g mask="url(#shadow)">
     <g transform="translate(600 22) scale(1.2) translate(0 107) matrix(1 .54 -1 .54 0 0)">
       <path class="cast" filter="url(#soft)" d="M6 6H128V128H6Z"/>
     </g>
