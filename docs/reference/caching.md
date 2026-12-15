@@ -1,6 +1,6 @@
 # Caching
 
-`org.firstinspires.ftc.teamcode.hardware.Caching`
+`dev.cjomaa.hww.hardware.Caching`
 
 Cache operations implemented by [HardwareCache](hardware-cache.md). Use `device.setCachingStrategy(...)` for normal device configuration.
 

@@ -1,6 +1,6 @@
 # Hub
 
-`org.firstinspires.ftc.teamcode.hardware.Hub`
+`dev.cjomaa.hww.hardware.Hub`
 
 Lookup by zero-based port on a configured hub. With an available port mapping, configured ports share wrappers with [Hardware](hardware.md) name lookups. An out-of-range port throws `IllegalArgumentException`.
 

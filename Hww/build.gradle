@@ -1,0 +1,18 @@
+apply plugin: 'com.android.library'
+apply from: '../build.dependencies.gradle'
+
+group = 'dev.cjomaa.hww'
+
+android {
+    namespace = 'dev.cjomaa.hww'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 24
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

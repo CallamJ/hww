@@ -1,6 +1,6 @@
 # Builder for VelocityControl
 
-`org.firstinspires.ftc.teamcode.hardware.VelocityControl.Builder`
+`dev.cjomaa.hww.hardware.VelocityControl.Builder`
 
 Configures a [VelocityControl](velocity-control.md). Each mechanism requires its own controller instance.
 

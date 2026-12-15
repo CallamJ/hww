@@ -1,6 +1,6 @@
 # Hardware
 
-`org.firstinspires.ftc.teamcode.hardware.Hardware`
+`dev.cjomaa.hww.hardware.Hardware`
 
 Registry for one opmode. Use `hardware` in an opmode and `hardware()` in a robot. The first lookup creates a wrapper. Subsequent lookups of the same type and name return that object. A missing or incompatible configured device throws [DeviceNotFoundException](device-not-found-exception.md).
 

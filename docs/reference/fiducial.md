@@ -1,6 +1,6 @@
 # Fiducial
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.Fiducial`
+`dev.cjomaa.hww.hardware.limelight.Fiducial`
 
 AprilTag with image coordinates inherited from [LimelightTarget](limelight-target.md). The available poses depend on camera and pipeline configuration.
 

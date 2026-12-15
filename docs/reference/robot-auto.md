@@ -1,6 +1,6 @@
 # RobotAuto
 
-`org.firstinspires.ftc.teamcode.core.RobotAuto`
+`dev.cjomaa.hww.core.RobotAuto`
 
 Extends [OpModeCore](op-mode-core.md). Supply the concrete robot type as `RobotAuto<R>`. The protected field `robot` is ready before `startPose()`. Gamepad access is unavailable in this class. See [lifecycle hooks](op-mode-core.md#lifecycle-hooks) and [scheduling methods](op-mode-core.md#commands) for inherited behavior.
 

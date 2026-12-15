@@ -1,6 +1,6 @@
 # Notifier
 
-`org.firstinspires.ftc.teamcode.utilities.Notifier`
+`dev.cjomaa.hww.utilities.Notifier`
 
 Blocking coordination for worker threads. An opmode hook or command that waits here prevents the rest of the loop from running. Use `Commands.waitUntil` for opmode sequencing.
 

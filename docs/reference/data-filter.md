@@ -1,6 +1,6 @@
 # DataFilter
 
-`org.firstinspires.ftc.teamcode.hardware.filters.DataFilter`
+`dev.cjomaa.hww.hardware.filters.DataFilter`
 
 A stateful transformation of a stream of numbers. `DataFilter.NONE` passes each input through unchanged. Use a separate filter per signal.
 

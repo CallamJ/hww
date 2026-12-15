@@ -1,6 +1,6 @@
 # Detection
 
-`org.firstinspires.ftc.teamcode.vision.Detection`
+`dev.cjomaa.hww.vision.Detection`
 
 One SDK webcam AprilTag detection. Name and ID require metadata. Pose access requires an SDK robot pose.
 

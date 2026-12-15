@@ -83,9 +83,9 @@ protected void onTick() {
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.core.TeleOpCore;
-import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
-import org.firstinspires.ftc.teamcode.hardware.SmartServo;
+import dev.cjomaa.hww.core.TeleOpCore;
+import dev.cjomaa.hww.hardware.SmartMotor;
+import dev.cjomaa.hww.hardware.SmartServo;
 
 @TeleOp(name = "First TeleOp")
 public class FirstTeleOp extends TeleOpCore {

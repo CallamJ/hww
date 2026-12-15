@@ -1,6 +1,6 @@
 # TrapezoidProfile
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.TrapezoidProfile`
+`dev.cjomaa.hww.hardware.controllers.TrapezoidProfile`
 
 A position trajectory sampled by elapsed time. [PositionControl.Builder](position-control-builder.md) can create and update the profile automatically.
 

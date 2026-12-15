@@ -1,6 +1,6 @@
 # MatchStateConfig
 
-`org.firstinspires.ftc.teamcode.core.MatchStateConfig`
+`dev.cjomaa.hww.core.MatchStateConfig`
 
 Defines the measurements to save and the rules for restoring them. HWW calls `matchStateConfig()` once at INIT in [RobotAuto](robot-auto.md#matchstateconfig) and [RobotTeleOp](robot-tele-op.md#matchstateconfig). Both overrides must return the same instance. The robot class and alliance must also match.
 

@@ -38,13 +38,13 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.core.TeleOpCore;
-import org.firstinspires.ftc.teamcode.hardware.MotorGroup;
-import org.firstinspires.ftc.teamcode.hardware.PositionControl;
-import org.firstinspires.ftc.teamcode.hardware.controllers.Feedforward;
-import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
-import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBilda;
-import org.firstinspires.ftc.teamcode.utilities.Direction;
+import dev.cjomaa.hww.core.TeleOpCore;
+import dev.cjomaa.hww.hardware.MotorGroup;
+import dev.cjomaa.hww.hardware.PositionControl;
+import dev.cjomaa.hww.hardware.controllers.Feedforward;
+import dev.cjomaa.hww.hardware.controllers.PID;
+import dev.cjomaa.hww.hardware.gobilda.GoBilda;
+import dev.cjomaa.hww.utilities.Direction;
 
 @TeleOp(name = "Motor Group")
 public class MotorGroupTeleOp extends TeleOpCore {

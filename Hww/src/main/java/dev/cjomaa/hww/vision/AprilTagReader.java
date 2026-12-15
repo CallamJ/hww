@@ -1,0 +1,99 @@
+package dev.cjomaa.hww.vision;
+
+import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
+import dev.cjomaa.hww.hardware.SmartCamera;
+import dev.cjomaa.hww.utilities.Pose;
+import org.firstinspires.ftc.vision.VisionPortal;
+import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * Reads AprilTags from one webcam with the SDK's AprilTag processor. Building one starts a
+ * VisionPortal on the camera:
+ * <pre>{@code
+ * AprilTagReader tags = new AprilTagReader(hardware.camera("Webcam 1", cameraOnRobot));
+ * for (Detection tag : tags.getDetections()) { ... }
+ * }</pre>
+ */
+public class AprilTagReader {
+
+
+    private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
+
+    private boolean isInitialized = false;
+
+    /**
+     * The variable to store our instance of the AprilTag processor.
+     */
+    private AprilTagProcessor aprilTag;
+
+    /**
+     * The variable to store our instance of the vision portal.
+     */
+    private VisionPortal visionPortal;
+
+
+
+    public AprilTagReader(SmartCamera camera){
+
+        if(!isInitialized){
+            aprilTag = new AprilTagProcessor.Builder()
+                    .setCameraPose(camera.getPosition(), camera.getAngles())
+                    .build();
+
+            assert aprilTag != null;
+
+            VisionPortal.Builder builder = new VisionPortal.Builder();
+
+            if (USE_WEBCAM) {
+                builder.setCamera(camera.getRaw());
+            } else {
+                builder.setCamera(BuiltinCameraDirection.BACK);
+            }
+
+            builder.setCameraResolution(camera.getResolution());
+
+            builder.addProcessor(aprilTag);
+
+            // Build the Vision Portal, using the above settings.
+            visionPortal = builder.build();
+
+            isInitialized = true;
+        }
+    }
+
+
+    /**
+     * @return the robot's field pose from the first detected tag, or {@link Optional#empty()}
+     * if the detection list is empty.
+     * @see Detection#getRobotPose()
+     */
+    public Optional<Pose> getFirstPose(){
+        try{
+            Detection detection = getDetections().get(0);
+            Pose localization = detection.getRobotPose();
+
+            return Optional.of(localization);
+        } catch(IndexOutOfBoundsException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * @return the detections found by the processor.
+     */
+    public List<Detection> getDetections (){
+        return aprilTag.getDetections().stream().map(Detection::new).collect(Collectors.toList());
+    }
+
+    /**
+     * @return whether the processor detects any april tags.
+     */
+    public boolean hasDetections(){
+        return !aprilTag.getDetections().isEmpty();
+    }
+
+}

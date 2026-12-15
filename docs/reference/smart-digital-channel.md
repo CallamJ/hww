@@ -1,6 +1,6 @@
 # SmartDigitalChannel
 
-`org.firstinspires.ftc.teamcode.hardware.SmartDigitalChannel`
+`dev.cjomaa.hww.hardware.SmartDigitalChannel`
 
 Reads or drives a digital channel. The electrical high state can indicate either active or inactive depending on the sensor.
 

@@ -1,6 +1,6 @@
 # IfBusy
 
-`org.firstinspires.ftc.teamcode.commands.IfBusy`
+`dev.cjomaa.hww.commands.IfBusy`
 
 Conflict behavior for an incoming [Command](command.md). Set it on the outer command with `ifBusy`.
 

@@ -1,6 +1,6 @@
 # RollingAverage
 
-`org.firstinspires.ftc.teamcode.hardware.filters.RollingAverage`
+`dev.cjomaa.hww.hardware.filters.RollingAverage`
 
 A [DataFilter](data-filter.md) that weights each retained sample equally. The time span depends on the sampling rate.
 

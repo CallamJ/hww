@@ -1,6 +1,6 @@
 # NextOpMode for MatchStatePolicy
 
-`org.firstinspires.ftc.teamcode.core.MatchStatePolicy.NextOpMode`
+`dev.cjomaa.hww.core.MatchStatePolicy.NextOpMode`
 
 Describes the opmode entering INIT. Use these checks inside a [MatchStatePolicy](match-state-policy.md).
 

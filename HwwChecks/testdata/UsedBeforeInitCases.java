@@ -15,18 +15,18 @@
  */
 package org.firstinspires.ftc.teamcode.checkcases;
 
-import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.core.BlueAlliance;
-import org.firstinspires.ftc.teamcode.core.Display;
-import org.firstinspires.ftc.teamcode.core.OpModeCore;
-import org.firstinspires.ftc.teamcode.core.RedAlliance;
-import org.firstinspires.ftc.teamcode.core.Robot;
-import org.firstinspires.ftc.teamcode.core.RobotAuto;
-import org.firstinspires.ftc.teamcode.core.RobotContext;
-import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
-import org.firstinspires.ftc.teamcode.core.TeleOpCore;
-import org.firstinspires.ftc.teamcode.hardware.SmartMotor;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.core.BlueAlliance;
+import dev.cjomaa.hww.core.Display;
+import dev.cjomaa.hww.core.OpModeCore;
+import dev.cjomaa.hww.core.RedAlliance;
+import dev.cjomaa.hww.core.Robot;
+import dev.cjomaa.hww.core.RobotAuto;
+import dev.cjomaa.hww.core.RobotContext;
+import dev.cjomaa.hww.core.RobotTeleOp;
+import dev.cjomaa.hww.core.TeleOpCore;
+import dev.cjomaa.hww.hardware.SmartMotor;
+import dev.cjomaa.hww.utilities.Pose;
 
 import java.util.function.Supplier;
 

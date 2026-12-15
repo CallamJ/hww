@@ -1,6 +1,6 @@
 # RevPotentiometer
 
-`org.firstinspires.ftc.teamcode.hardware.rev.RevPotentiometer`
+`dev.cjomaa.hww.hardware.rev.RevPotentiometer`
 
 Non-wrapping angle sensor created by [Rev](rev.md). Supply `pot::getAngle` to the position control's absolute input.
 

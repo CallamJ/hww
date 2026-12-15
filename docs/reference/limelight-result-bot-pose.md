@@ -1,6 +1,6 @@
 # BotPose for LimelightResult
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.LimelightResult.BotPose`
+`dev.cjomaa.hww.hardware.limelight.LimelightResult.BotPose`
 
 A MegaTag robot pose with uncertainty and tag statistics. Missing standard deviations are `NaN`.
 

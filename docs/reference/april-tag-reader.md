@@ -1,6 +1,6 @@
 # AprilTagReader
 
-`org.firstinspires.ftc.teamcode.vision.AprilTagReader`
+`dev.cjomaa.hww.vision.AprilTagReader`
 
 Wraps SDK webcam AprilTag detections. The field library must contain the visible tags. Unknown metadata or a missing SDK pose can cause a null pointer exception during pose lookup.
 

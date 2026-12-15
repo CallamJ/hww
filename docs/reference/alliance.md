@@ -1,6 +1,6 @@
 # Alliance
 
-`org.firstinspires.ftc.teamcode.core.Alliance`
+`dev.cjomaa.hww.core.Alliance`
 
 The two values are `RED` and `BLUE`. A robot opmode normally selects one through [RedAlliance](red-alliance.md) or [BlueAlliance](blue-alliance.md).
 

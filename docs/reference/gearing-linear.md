@@ -1,6 +1,6 @@
 # Linear for Gearing
 
-`org.firstinspires.ftc.teamcode.hardware.Gearing.Linear`
+`dev.cjomaa.hww.hardware.Gearing.Linear`
 
 Linear conversion from [Gearing](gearing.md) after specifying a spool, wheel, pulley or distance per revolution.
 

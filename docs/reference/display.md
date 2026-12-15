@@ -1,6 +1,6 @@
 # Display
 
-`org.firstinspires.ftc.teamcode.core.Display`
+`dev.cjomaa.hww.core.Display`
 
 Thread-safe telemetry for one opmode. Each key identifies one entry within its section. Entries retain their insertion order. Use `display.log` for [Display.Log](display-log.md) messages.
 

@@ -1,6 +1,6 @@
 # Rev
 
-`org.firstinspires.ftc.teamcode.hardware.rev.Rev`
+`dev.cjomaa.hww.hardware.rev.Rev`
 
 Factories for REV encoders, motors and potentiometers.
 

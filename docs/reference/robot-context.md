@@ -1,6 +1,6 @@
 # RobotContext
 
-`org.firstinspires.ftc.teamcode.core.RobotContext`
+`dev.cjomaa.hww.core.RobotContext`
 
 Holds the hardware, display and alliance for one robot construction. Pass this object to the superclass constructor. Use the corresponding methods on [Robot](robot.md) in mechanism code.
 

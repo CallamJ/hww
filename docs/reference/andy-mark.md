@@ -1,6 +1,6 @@
 # AndyMark
 
-`org.firstinspires.ftc.teamcode.hardware.andymark.AndyMark`
+`dev.cjomaa.hww.hardware.andymark.AndyMark`
 
 Factories for the AndyMark Hex Bore encoder. Select the output connected to the hub.
 

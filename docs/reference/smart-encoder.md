@@ -1,6 +1,6 @@
 # SmartEncoder
 
-`org.firstinspires.ftc.teamcode.hardware.SmartEncoder`
+`dev.cjomaa.hww.hardware.SmartEncoder`
 
 An encoder view of a motor port. `motor.getEncoder()` follows the motor. `hardware.encoder(name)` and `hub.encoder(port)` return an independent view. A view's calibration does not change the motor.
 

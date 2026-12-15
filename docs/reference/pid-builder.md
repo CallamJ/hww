@@ -1,6 +1,6 @@
 # Builder for PID
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.PID.Builder`
+`dev.cjomaa.hww.hardware.controllers.PID.Builder`
 
 Builds a [PID](pid.md) with the shared [kP, kI, kD, feedforward, integral limit and derivative filter settings](coefficient-builder-base.md).
 

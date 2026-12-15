@@ -1,6 +1,6 @@
 # Entry for Display
 
-`org.firstinspires.ftc.teamcode.core.Display.Entry`
+`dev.cjomaa.hww.core.Display.Entry`
 
 Configures one line returned by `show`, `put` or `debug`. Methods that add another line use the same section.
 

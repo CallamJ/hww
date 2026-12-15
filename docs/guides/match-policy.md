@@ -6,7 +6,7 @@ By default, only the next user INIT can restore a snapshot. Add a [MatchStatePol
 
 In the [robot configuration](../between-opmodes.md#share-the-configuration), add `.policy(...)` before `.build()`. Here `SensorCheck` is a team diagnostic opmode.
 
-Use `import static org.firstinspires.ftc.teamcode.core.MatchStatePolicy.Decision.*;` for the decision constants.
+Use `import static dev.cjomaa.hww.core.MatchStatePolicy.Decision.*;` for the decision constants.
 
 ```java
 public static final MatchStateConfig<Chip> MATCH =

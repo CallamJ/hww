@@ -1,6 +1,6 @@
 # RollingPercentileWindow
 
-`org.firstinspires.ftc.teamcode.utilities.RollingPercentileWindow`
+`dev.cjomaa.hww.utilities.RollingPercentileWindow`
 
 Tracks percentiles over recent samples. Percentiles use a 0–100 scale and interpolate between adjacent sorted samples.
 

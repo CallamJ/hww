@@ -1,6 +1,6 @@
 # VelocityControlAlgorithm
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.VelocityControlAlgorithm`
+`dev.cjomaa.hww.hardware.controllers.VelocityControlAlgorithm`
 
 Interface for custom speed controllers. Supply an instance to [VelocityControl.Builder](velocity-control-builder.md).
 

@@ -41,7 +41,7 @@ import java.util.Set;
  * by itself.
  */
 public final class UsedBeforeInitDetector extends Detector implements SourceCodeScanner {
-    private static final String CORE_PACKAGE = "org.firstinspires.ftc.teamcode.core";
+    private static final String CORE_PACKAGE = "dev.cjomaa.hww.core";
 
     /** The same names as {@code UsedBeforeInitCheck.MADE_AT_INIT} in HwwChecks. */
     private static final Set<String> MADE_AT_INIT =

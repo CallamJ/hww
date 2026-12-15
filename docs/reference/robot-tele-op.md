@@ -1,6 +1,6 @@
 # RobotTeleOp
 
-`org.firstinspires.ftc.teamcode.core.RobotTeleOp`
+`dev.cjomaa.hww.core.RobotTeleOp`
 
 Extends [TeleOpCore](tele-op-core.md). Supply the concrete robot type as `RobotTeleOp<R>`. The protected field `robot` is available in `onInitialize()` after any accepted restore. See [gamepad input](smart-gamepad.md), [lifecycle hooks](op-mode-core.md#lifecycle-hooks) and [scheduling methods](op-mode-core.md#commands).
 

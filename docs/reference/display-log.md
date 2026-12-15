@@ -1,6 +1,6 @@
 # Log for Display
 
-`org.firstinspires.ftc.teamcode.core.Display.Log`
+`dev.cjomaa.hww.core.Display.Log`
 
 Writes messages to the Control Hub log under `HWW`. The Driver Station also shows the latest five non-debug messages with elapsed time since INIT. Format overloads use `Locale.US`.
 

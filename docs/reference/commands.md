@@ -1,6 +1,6 @@
 # Commands
 
-`org.firstinspires.ftc.teamcode.commands.Commands`
+`dev.cjomaa.hww.commands.Commands`
 
 Static factories for [Command](command.md) instances. Groups reserve the union of their children's requirements for the entire run. Parallel, race and deadline groups reject a repeated command instance or a shared requirement with `IllegalArgumentException`.
 

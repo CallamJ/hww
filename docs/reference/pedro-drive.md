@@ -1,6 +1,6 @@
 # PedroDrive
 
-`org.firstinspires.ftc.teamcode.drive.PedroDrive`
+`dev.cjomaa.hww.drive.PedroDrive`
 
 The public `drive` on a [PedroRobot](pedro-robot.md). All drive commands require this object. The public `follower` field exposes Pedro's follower directly.
 

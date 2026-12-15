@@ -1,6 +1,6 @@
 # CommandBuilder
 
-`org.firstinspires.ftc.teamcode.commands.CommandBuilder`
+`dev.cjomaa.hww.commands.CommandBuilder`
 
 Implements [Command](command.md). Each callback setter replaces that callback and returns the builder. Schedule the resulting builder directly.
 

@@ -1,6 +1,6 @@
 # Gearing
 
-`org.firstinspires.ftc.teamcode.hardware.Gearing`
+`dev.cjomaa.hww.hardware.Gearing`
 
 Converts encoder ticks to mechanism units. Start with `encoder` or a vendor factory in [GoBilda](go-bilda.md), [Rev](rev.md), [AndyMark](andy-mark.md) or [Melonbotics](melonbotics.md). Each stage returns a new conversion. Use positive dimensions, ratios and counts.
 

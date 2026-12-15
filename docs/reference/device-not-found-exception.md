@@ -1,6 +1,6 @@
 # DeviceNotFoundException
 
-`org.firstinspires.ftc.teamcode.hardware.DeviceNotFoundException`
+`dev.cjomaa.hww.hardware.DeviceNotFoundException`
 
 A lookup failed because a hub, driver or configured device was unavailable. Check the exact configuration name, expected SDK type and list of available devices in the exception.
 

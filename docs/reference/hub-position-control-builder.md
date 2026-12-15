@@ -1,6 +1,6 @@
 # Builder for HubPositionControl
 
-`org.firstinspires.ftc.teamcode.hardware.HubPositionControl.Builder`
+`dev.cjomaa.hww.hardware.HubPositionControl.Builder`
 
 Configures a [HubPositionControl](hub-position-control.md) on a single motor. Gains use the hub's native units. Omitted gains retain the SDK motor type defaults. A supplier supports live tuning. HWW sends changed gains to the hub during updates.
 

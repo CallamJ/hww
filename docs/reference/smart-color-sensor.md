@@ -1,6 +1,6 @@
 # SmartColorSensor
 
-`org.firstinspires.ftc.teamcode.hardware.SmartColorSensor`
+`dev.cjomaa.hww.hardware.SmartColorSensor`
 
 Provides normalized color, HSV and optional range from a color sensor. Use [Hardware](hardware.md) or [Hub](hub.md) for lookup.
 

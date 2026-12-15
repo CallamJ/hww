@@ -1,6 +1,6 @@
 # CRServoGroup
 
-`org.firstinspires.ftc.teamcode.hardware.CRServoGroup`
+`dev.cjomaa.hww.hardware.CRServoGroup`
 
 Drives multiple continuous rotation servos on one mechanism. Closed-loop control requires a separate feedback source.
 

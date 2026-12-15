@@ -1,6 +1,6 @@
 # PositionControl
 
-`org.firstinspires.ftc.teamcode.hardware.PositionControl`
+`dev.cjomaa.hww.hardware.PositionControl`
 
 A `PositionControl` moves a mechanism to a target and holds it there. Position, target, error and tolerance use the same units, such as inches for a lift or degrees for an arm.
 

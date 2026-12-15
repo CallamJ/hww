@@ -1,6 +1,6 @@
 # SmartMotor
 
-`org.firstinspires.ftc.teamcode.hardware.SmartMotor`
+`dev.cjomaa.hww.hardware.SmartMotor`
 
 Controls one motor by power and reads its encoder in ticks. For position or velocity targets, [build one control](#control-builders) on the motor.
 
@@ -34,7 +34,7 @@ Returns the last power setting. Use [getVelocity](#getvelocity) to measure speed
 
 Sets which rotation corresponds to positive power. Reversing direction also reverses the signs of position and velocity about the same zero. The encoder returned by [getEncoder](#getencoder) follows the change.
 
-Use `org.firstinspires.ftc.teamcode.utilities.Direction.FORWARD` or `Direction.REVERSE`. A null direction throws `IllegalArgumentException`.
+Use `dev.cjomaa.hww.utilities.Direction.FORWARD` or `Direction.REVERSE`. A null direction throws `IllegalArgumentException`.
 
 ### getDirection
 

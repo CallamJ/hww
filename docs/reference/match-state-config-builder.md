@@ -1,6 +1,6 @@
 # Builder for MatchStateConfig
 
-`org.firstinspires.ftc.teamcode.core.MatchStateConfig.Builder`
+`dev.cjomaa.hww.core.MatchStateConfig.Builder`
 
 Configures the values, maximum age and policy of a [MatchStateConfig](match-state-config.md). Register each value with a unique, nonblank name.
 

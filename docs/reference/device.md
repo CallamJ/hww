@@ -1,6 +1,6 @@
 # Device
 
-`org.firstinspires.ftc.teamcode.hardware.Device`
+`dev.cjomaa.hww.hardware.Device`
 
 Base class for HWW devices. The registry manages the caches of registered wrappers. A vendor wrapper can also operate on another device's cached input.
 

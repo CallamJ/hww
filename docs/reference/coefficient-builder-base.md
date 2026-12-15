@@ -1,6 +1,6 @@
 # CoefficientBuilderBase
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.CoefficientBuilderBase`
+`dev.cjomaa.hww.hardware.controllers.CoefficientBuilderBase`
 
 Shared settings inherited by [PID.Builder](pid-builder.md) and [VelocityPID.Builder](velocity-pid-builder.md). `T` is the concrete builder type. Gains default to zero. Supplier overloads read the current tuning value during calculation.
 

@@ -1,6 +1,6 @@
 # TeleOpCore
 
-`org.firstinspires.ftc.teamcode.core.TeleOpCore`
+`dev.cjomaa.hww.core.TeleOpCore`
 
 Extends [OpModeCore](op-mode-core.md) with two protected [SmartGamepad](smart-gamepad.md) fields, `gamepad1` and `gamepad2`. Use [RobotTeleOp](robot-tele-op.md) to add a shared robot class.
 

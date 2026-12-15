@@ -1,6 +1,6 @@
 # NeuralDetection
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.NeuralDetection`
+`dev.cjomaa.hww.hardware.limelight.NeuralDetection`
 
 A detected object with position and corners inherited from [LimelightTarget](limelight-target.md).
 

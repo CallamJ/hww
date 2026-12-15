@@ -1,6 +1,6 @@
 # OpModeCore
 
-`org.firstinspires.ftc.teamcode.core.OpModeCore`
+`dev.cjomaa.hww.core.OpModeCore`
 
 Base class for HWW opmodes. The protected fields `hardware` and `display` become available before `onInitialize()`. Use [TeleOpCore](tele-op-core.md) for gamepad input. The SDK fields `telemetry`, `hardwareMap` and both gamepads are hidden in this base class.
 

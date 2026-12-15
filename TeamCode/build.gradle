@@ -29,6 +29,8 @@ android {
 
 dependencies {
     implementation project(':FtcRobotController')
+    implementation project(':Hww')
+    implementation 'com.pedropathing:tuning:1.0.0'
 
     // HWW's checks for mistakes that would otherwise only show up on the robot. Neither is part
     // of the robot app. HwwChecks runs in the compiler and stops the build; HwwLint is the same

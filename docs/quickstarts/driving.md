@@ -42,10 +42,10 @@ protected double redDriverHeading() {
 ```java
 package org.firstinspires.ftc.teamcode.core.implementations;
 
-import org.firstinspires.ftc.teamcode.core.PedroRobot;
-import org.firstinspires.ftc.teamcode.core.RobotContext;
+import dev.cjomaa.hww.core.PedroRobot;
+import dev.cjomaa.hww.core.RobotContext;
 import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
-import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
+import dev.cjomaa.hww.utilities.FieldSymmetry;
 
 public class DriveRobot extends PedroRobot {
     public DriveRobot(RobotContext context) {
@@ -121,9 +121,9 @@ protected void onInitLoop() {
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.core.BlueAlliance;
-import org.firstinspires.ftc.teamcode.core.RedAlliance;
-import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
+import dev.cjomaa.hww.core.BlueAlliance;
+import dev.cjomaa.hww.core.RedAlliance;
+import dev.cjomaa.hww.core.RobotTeleOp;
 
 public abstract class FieldCentricTeleOp extends RobotTeleOp<DriveRobot> {
     @Override

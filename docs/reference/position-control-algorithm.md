@@ -1,6 +1,6 @@
 # PositionControlAlgorithm
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.PositionControlAlgorithm`
+`dev.cjomaa.hww.hardware.controllers.PositionControlAlgorithm`
 
 Interface for custom position controllers. Supply an instance to [PositionControl.Builder](position-control-builder.md).
 

@@ -1,6 +1,6 @@
 # PedroRobot
 
-`org.firstinspires.ftc.teamcode.core.PedroRobot`
+`dev.cjomaa.hww.core.PedroRobot`
 
 Extends [Robot](robot.md) with the public `drive` field of type [PedroDrive](pedro-drive.md). HWW updates `drive.follower` in INIT and active loops. A custom `update()` runs after the follower update, only after START.
 

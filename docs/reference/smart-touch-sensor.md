@@ -1,6 +1,6 @@
 # SmartTouchSensor
 
-`org.firstinspires.ftc.teamcode.hardware.SmartTouchSensor`
+`dev.cjomaa.hww.hardware.SmartTouchSensor`
 
 Reads a configured touch sensor or a digital input through [Hub](hub.md). Both measurements use the device cache.
 

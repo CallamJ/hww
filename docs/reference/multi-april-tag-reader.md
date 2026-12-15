@@ -1,6 +1,6 @@
 # MultiAprilTagReader
 
-`org.firstinspires.ftc.teamcode.vision.MultiAprilTagReader`
+`dev.cjomaa.hww.vision.MultiAprilTagReader`
 
 Reads several webcams in the supplied order. Camera indices start at zero. Test simultaneous camera operation on the robot before relying on the preview.
 

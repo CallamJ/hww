@@ -1,6 +1,6 @@
 # MatchStatePolicy
 
-`org.firstinspires.ftc.teamcode.core.MatchStatePolicy`
+`dev.cjomaa.hww.core.MatchStatePolicy`
 
 A policy belongs to the autonomous configuration. HWW evaluates it only for valid, unexpired snapshots. It can run on the SDK event loop outside HWW. Use only the supplied data and return immediately.
 

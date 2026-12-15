@@ -1,6 +1,6 @@
 # BlueAlliance
 
-`org.firstinspires.ftc.teamcode.core.BlueAlliance`
+`dev.cjomaa.hww.core.BlueAlliance`
 
 Marker interface for the blue version of a [RobotTeleOp](robot-tele-op.md) or [RobotAuto](robot-auto.md). Implement this interface on the concrete class registered with the Driver Station.
 

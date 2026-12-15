@@ -1,6 +1,6 @@
 # Builder for VelocityPID
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.VelocityPID.Builder`
+`dev.cjomaa.hww.hardware.controllers.VelocityPID.Builder`
 
 Builds a [VelocityPID](velocity-pid.md) with the shared [kP, kI, kD, feedforward, integral limit and derivative filter settings](coefficient-builder-base.md).
 

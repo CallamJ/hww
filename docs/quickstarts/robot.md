@@ -54,18 +54,18 @@ A sequence reserves all the mechanisms its commands require until it ends. Here 
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.core.Robot;
-import org.firstinspires.ftc.teamcode.core.RobotContext;
-import org.firstinspires.ftc.teamcode.hardware.PositionControl;
-import org.firstinspires.ftc.teamcode.hardware.SmartServo;
-import org.firstinspires.ftc.teamcode.hardware.Travel;
-import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
-import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBilda;
+import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.core.Robot;
+import dev.cjomaa.hww.core.RobotContext;
+import dev.cjomaa.hww.hardware.PositionControl;
+import dev.cjomaa.hww.hardware.SmartServo;
+import dev.cjomaa.hww.hardware.Travel;
+import dev.cjomaa.hww.hardware.controllers.PID;
+import dev.cjomaa.hww.hardware.gobilda.GoBilda;
 
-import static org.firstinspires.ftc.teamcode.commands.Commands.instant;
-import static org.firstinspires.ftc.teamcode.commands.Commands.sequence;
-import static org.firstinspires.ftc.teamcode.commands.Commands.waitSeconds;
+import static dev.cjomaa.hww.commands.Commands.instant;
+import static dev.cjomaa.hww.commands.Commands.sequence;
+import static dev.cjomaa.hww.commands.Commands.waitSeconds;
 
 public class SharedRobot extends Robot {
     public final PositionControl lift;
@@ -128,8 +128,8 @@ protected void onTick() {
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.core.RedAlliance;
-import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
+import dev.cjomaa.hww.core.RedAlliance;
+import dev.cjomaa.hww.core.RobotTeleOp;
 
 @TeleOp(name = "Shared TeleOp")
 public class SharedTeleOp extends RobotTeleOp<SharedRobot> implements RedAlliance {
@@ -179,10 +179,10 @@ public class SharedAuto extends RobotAuto<SharedRobot> implements RedAlliance {
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.core.RedAlliance;
-import org.firstinspires.ftc.teamcode.core.RobotAuto;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.core.RedAlliance;
+import dev.cjomaa.hww.core.RobotAuto;
+import dev.cjomaa.hww.utilities.Pose;
 
 @Autonomous(name = "Shared Auto")
 public class SharedAuto extends RobotAuto<SharedRobot> implements RedAlliance {

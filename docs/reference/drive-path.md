@@ -1,6 +1,6 @@
 # DrivePath
 
-`org.firstinspires.ftc.teamcode.drive.DrivePath`
+`dev.cjomaa.hww.drive.DrivePath`
 
 A reusable [Command](command.md) and path builder returned by [PedroDrive](pedro-drive.md). Each run starts from the live pose. Finish building the path before its first start. Later edits throw `IllegalStateException`.
 

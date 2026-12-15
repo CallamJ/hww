@@ -1,6 +1,6 @@
 # ColorTarget
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.ColorTarget`
+`dev.cjomaa.hww.hardware.limelight.ColorTarget`
 
 Color blob with image coordinates inherited from [LimelightTarget](limelight-target.md). The available poses depend on camera and pipeline configuration.
 

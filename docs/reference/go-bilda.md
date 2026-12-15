@@ -1,6 +1,6 @@
 # GoBilda
 
-`org.firstinspires.ftc.teamcode.hardware.gobilda.GoBilda`
+`dev.cjomaa.hww.hardware.gobilda.GoBilda`
 
 Factories for goBILDA components. The Yellow Jacket encoder produces 28 ticks per motor revolution before reduction.
 

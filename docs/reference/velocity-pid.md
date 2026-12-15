@@ -1,6 +1,6 @@
 # VelocityPID
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.VelocityPID`
+`dev.cjomaa.hww.hardware.controllers.VelocityPID`
 
 Speed controller implementing [VelocityControlAlgorithm](velocity-control-algorithm.md). The individual terms are available through [BasePIDController](base-pid-controller.md). The velocity and static gains contribute to `fResult()`.
 

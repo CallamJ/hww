@@ -77,7 +77,7 @@ public final class UsedBeforeInitCheck extends AbstractProcessor {
     /** The name that turns this check off: {@code @SuppressWarnings("HwwUsedBeforeInit")}. HwwLint's rule has the same id. */
     private static final String ID = "HwwUsedBeforeInit";
 
-    private static final String CORE_PACKAGE = "org.firstinspires.ftc.teamcode.core";
+    private static final String CORE_PACKAGE = "dev.cjomaa.hww.core";
     private static final String OPMODE_BASE = CORE_PACKAGE + ".OpModeCore";
 
     /** Fields of the opmode base classes in {@link #CORE_PACKAGE} that are null until INIT. */

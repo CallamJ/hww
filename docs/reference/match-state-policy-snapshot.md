@@ -1,6 +1,6 @@
 # Snapshot for MatchStatePolicy
 
-`org.firstinspires.ftc.teamcode.core.MatchStatePolicy.Snapshot`
+`dev.cjomaa.hww.core.MatchStatePolicy.Snapshot`
 
 Describes the last completed autonomous sample at the time of this INIT. The policy has no access to the previous robot's devices.
 

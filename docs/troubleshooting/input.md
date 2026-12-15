@@ -14,6 +14,6 @@ Check `isConnected()`, `getPipelineIndex()` and `getAgeMs()`. Compare [freshness
 
 ## A change doesn't show up after Deploy Sloth
 
-Hot reload covers the teamcode package and its subpackages. For dependency or SDK changes, use a full install. Install with the **TeamCode** configuration. See [Build, deploy and tune](../tools.md).
+Sloth reloads `org.firstinspires.ftc.teamcode` and its subpackages. Changes to the `Hww` library, SDK or dependencies require a full install with **TeamCode**. See [Build, deploy and tune](../tools.md).
 
 [All troubleshooting topics](../troubleshooting.md)

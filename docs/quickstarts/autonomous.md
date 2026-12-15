@@ -37,10 +37,10 @@ protected FieldSymmetry fieldSymmetry() {
 ```java
 package org.firstinspires.ftc.teamcode.core.implementations;
 
-import org.firstinspires.ftc.teamcode.core.PedroRobot;
-import org.firstinspires.ftc.teamcode.core.RobotContext;
+import dev.cjomaa.hww.core.PedroRobot;
+import dev.cjomaa.hww.core.RobotContext;
 import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
-import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
+import dev.cjomaa.hww.utilities.FieldSymmetry;
 
 public class PathRobot extends PedroRobot {
     public PathRobot(RobotContext context) {
@@ -120,14 +120,14 @@ For a route without a pause, you can [chain the segments](../driving.md#chain-se
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.core.BlueAlliance;
-import org.firstinspires.ftc.teamcode.core.RedAlliance;
-import org.firstinspires.ftc.teamcode.core.RobotAuto;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.core.BlueAlliance;
+import dev.cjomaa.hww.core.RedAlliance;
+import dev.cjomaa.hww.core.RobotAuto;
+import dev.cjomaa.hww.utilities.Pose;
 
-import static org.firstinspires.ftc.teamcode.commands.Commands.sequence;
-import static org.firstinspires.ftc.teamcode.commands.Commands.waitSeconds;
+import static dev.cjomaa.hww.commands.Commands.sequence;
+import static dev.cjomaa.hww.commands.Commands.waitSeconds;
 
 public abstract class PathAuto extends RobotAuto<PathRobot> {
     private static final Pose START = new Pose(-60, 12, 0);

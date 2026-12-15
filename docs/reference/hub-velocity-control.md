@@ -1,6 +1,6 @@
 # HubVelocityControl
 
-`org.firstinspires.ftc.teamcode.hardware.HubVelocityControl`
+`dev.cjomaa.hww.hardware.HubVelocityControl`
 
 Runs the hub's `RUN_USING_ENCODER` loop on one motor. Start with `motor.hubVelocityControl()`. Configure units and tolerance with [HubVelocityControl.Builder](hub-velocity-control-builder.md). A new control has no target.
 

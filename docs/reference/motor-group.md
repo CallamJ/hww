@@ -1,6 +1,6 @@
 # MotorGroup
 
-`org.firstinspires.ftc.teamcode.hardware.MotorGroup`
+`dev.cjomaa.hww.hardware.MotorGroup`
 
 Drives several motors on one mechanism. All receive the same logical power. Set each motor's direction before building a control.
 

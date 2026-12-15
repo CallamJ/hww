@@ -1,6 +1,6 @@
 # Scheduler
 
-`org.firstinspires.ftc.teamcode.commands.Scheduler`
+`dev.cjomaa.hww.commands.Scheduler`
 
 Coordinates commands and resource ownership for one opmode. HWW creates an instance automatically. Use the scheduling methods inherited from [OpModeCore](op-mode-core.md) in opmode code.
 

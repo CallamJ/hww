@@ -1,6 +1,6 @@
 # FieldSymmetry
 
-`org.firstinspires.ftc.teamcode.utilities.FieldSymmetry`
+`dev.cjomaa.hww.utilities.FieldSymmetry`
 
 Describes the field transformation used by [Robot](robot.md) to map between alliances. Select one value in `fieldSymmetry()`.
 

@@ -1,6 +1,6 @@
 # SmartLimelight3A
 
-`org.firstinspires.ftc.teamcode.hardware.SmartLimelight3A`
+`dev.cjomaa.hww.hardware.SmartLimelight3A`
 
 Obtained through [Hardware](hardware.md). Polling starts automatically. A disconnected camera still supplies an empty [LimelightResult](limelight-result.md). Pipeline selection, yaw and Python input updates run in the background.
 

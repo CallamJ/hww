@@ -1,6 +1,6 @@
 # State for TrapezoidProfile
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.TrapezoidProfile.State`
+`dev.cjomaa.hww.hardware.controllers.TrapezoidProfile.State`
 
 One planned sample from [TrapezoidProfile](trapezoid-profile.md). The three values use the same mechanism unit.
 

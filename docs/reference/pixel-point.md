@@ -1,6 +1,6 @@
 # PixelPoint
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.PixelPoint`
+`dev.cjomaa.hww.hardware.limelight.PixelPoint`
 
 Image coordinate from [LimelightTarget](limelight-target.md).
 

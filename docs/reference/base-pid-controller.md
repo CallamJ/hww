@@ -1,6 +1,6 @@
 # BasePIDController
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.BasePIDController`
+`dev.cjomaa.hww.hardware.controllers.BasePIDController`
 
 Common PID implementation for [PID](pid.md) and [VelocityPID](velocity-pid.md). Time is in seconds. The first calculation after construction or reset skips integration and differentiation.
 

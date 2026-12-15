@@ -1,6 +1,6 @@
 # SlewRateLimiter
 
-`org.firstinspires.ftc.teamcode.hardware.filters.SlewRateLimiter`
+`dev.cjomaa.hww.hardware.filters.SlewRateLimiter`
 
 Limits how quickly a signal changes. [VelocityControl.Builder](velocity-control-builder.md) uses this behavior for speed ramps.
 

@@ -1,6 +1,6 @@
 # SmartGamepad
 
-`org.firstinspires.ftc.teamcode.core.SmartGamepad`
+`dev.cjomaa.hww.core.SmartGamepad`
 
 Immutable input snapshot for one teleop loop. Read `gamepad1` or `gamepad2` each time a callback runs. Button fields report held state. Multiple reads of the same edge method in one loop return the same value.
 

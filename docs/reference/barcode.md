@@ -1,6 +1,6 @@
 # Barcode
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.Barcode`
+`dev.cjomaa.hww.hardware.limelight.Barcode`
 
 Decoded code with image coordinates inherited from [LimelightTarget](limelight-target.md).
 

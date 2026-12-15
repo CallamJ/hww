@@ -1,6 +1,6 @@
 # Builder for HubVelocityControl
 
-`org.firstinspires.ftc.teamcode.hardware.HubVelocityControl.Builder`
+`dev.cjomaa.hww.hardware.HubVelocityControl.Builder`
 
 Configures a [HubVelocityControl](hub-velocity-control.md) on a single motor. Gains use the hub's native units. Omitted gains retain the SDK motor type defaults. A supplier supports live tuning. HWW sends changed gains to the hub during updates.
 

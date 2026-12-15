@@ -1,6 +1,6 @@
 # Feedforward
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.Feedforward`
+`dev.cjomaa.hww.hardware.controllers.Feedforward`
 
 Adds a power term to a controller. `Feedforward.NONE` contributes zero. Fixed coefficients and `DoubleSupplier` coefficients use the same equations.
 

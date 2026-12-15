@@ -1,6 +1,6 @@
 # NeuralClassification
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.NeuralClassification`
+`dev.cjomaa.hww.hardware.limelight.NeuralClassification`
 
 A label for the whole frame. Use [NeuralDetection](neural-detection.md) for the position of an individual object.
 

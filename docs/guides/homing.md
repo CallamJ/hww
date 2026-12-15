@@ -34,11 +34,11 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.core.TeleOpCore;
-import org.firstinspires.ftc.teamcode.hardware.PositionControl;
-import org.firstinspires.ftc.teamcode.hardware.SmartTouchSensor;
-import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
-import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBilda;
+import dev.cjomaa.hww.core.TeleOpCore;
+import dev.cjomaa.hww.hardware.PositionControl;
+import dev.cjomaa.hww.hardware.SmartTouchSensor;
+import dev.cjomaa.hww.hardware.controllers.PID;
+import dev.cjomaa.hww.hardware.gobilda.GoBilda;
 
 @TeleOp(name = "Limit Switch Homing")
 public class HomeExample extends TeleOpCore {

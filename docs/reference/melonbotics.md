@@ -1,6 +1,6 @@
 # Melonbotics
 
-`org.firstinspires.ftc.teamcode.hardware.melonbotics.Melonbotics`
+`dev.cjomaa.hww.hardware.melonbotics.Melonbotics`
 
 Factories for the Melonbotics encoder.
 

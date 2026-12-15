@@ -1,6 +1,6 @@
 # LowPassFilter
 
-`org.firstinspires.ftc.teamcode.hardware.filters.LowPassFilter`
+`dev.cjomaa.hww.hardware.filters.LowPassFilter`
 
 A first-order, time-based [DataFilter](data-filter.md). Longer time constants give more smoothing and introduce more delay.
 

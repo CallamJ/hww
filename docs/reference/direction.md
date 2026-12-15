@@ -1,6 +1,6 @@
 # Direction
 
-`org.firstinspires.ftc.teamcode.utilities.Direction`
+`dev.cjomaa.hww.utilities.Direction`
 
 HWW direction for a [SmartMotor](smart-motor.md), [SmartEncoder](smart-encoder.md) or [AnalogEncoder](analog-encoder.md). The values are `FORWARD` and `REVERSE`. Servo direction uses the corresponding SDK type.
 

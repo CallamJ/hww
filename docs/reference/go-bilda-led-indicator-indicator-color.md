@@ -1,6 +1,6 @@
 # IndicatorColor for GoBildaLEDIndicator
 
-`org.firstinspires.ftc.teamcode.hardware.gobilda.GoBildaLEDIndicator.IndicatorColor`
+`dev.cjomaa.hww.hardware.gobilda.GoBildaLEDIndicator.IndicatorColor`
 
 Presets for [GoBildaLEDIndicator](go-bilda-led-indicator.md). Available values are `OFF`, `RED`, `ORANGE`, `YELLOW`, `SAGE`, `GREEN`, `AZURE`, `BLUE`, `INDIGO`, `VIOLET` and `WHITE`.
 

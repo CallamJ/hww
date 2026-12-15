@@ -1,6 +1,6 @@
 # Robot
 
-`org.firstinspires.ftc.teamcode.core.Robot`
+`dev.cjomaa.hww.core.Robot`
 
 Base for a shared robot class. Each run constructs one instance at INIT. Use [PedroRobot](pedro-robot.md) for a Pedro follower.
 

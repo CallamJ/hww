@@ -18,11 +18,8 @@ The Java paths below are relative to `TeamCode/src/main/java/org/firstinspires/f
 | --- | --- |
 | `core/implementations/` | Team robot classes and opmodes. Add team packages for mechanisms as needed. |
 | `drive/pedroPathing/Constants.java` | Robot-specific drivetrain, localization and tuning settings |
-| `core/` and `commands/` | HWW lifecycle, telemetry, gamepads and command scheduling |
-| `hardware/` | HWW device wrappers, mechanism controls and vendor helpers |
-| `drive/`, `vision/` and `utilities/` | Drive commands, AprilTags, poses and storage |
 
-Changes to framework files can conflict with later updates. Report shared bugs or missing features upstream so other teams receive the fix.
+The framework lives in the `Hww` module under `dev.cjomaa.hww`. Keep robot code in `TeamCode` so [Sloth](tools.md#hot-reload) can reload it and framework updates stay separate.
 
 ## AI coding tools
 
@@ -41,6 +38,12 @@ git pull upstream master
 - Unmodified files receive upstream changes, including deletions.
 - If both repositories changed the same lines, resolve the merge conflict. Preserve the team's names and tuning in `Constants.java` and incorporate any new configuration fields.
 - [Build the app](tools.md) and resolve compilation errors before deploying. The Markdown files in `docs/` describe the HWW version in the fork.
+
+### Updating a fork that has HWW in TeamCode
+
+Change the prefix on HWW imports from `org.firstinspires.ftc.teamcode` to `dev.cjomaa.hww`, including static imports. For example, `RobotTeleOp` is now `dev.cjomaa.hww.core.RobotTeleOp`.
+
+Keep your own packages and `org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants` unchanged. Install the full app with **TeamCode** before using **Deploy Sloth** again.
 
 ## Documentation for your fork
 

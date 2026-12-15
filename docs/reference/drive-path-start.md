@@ -1,6 +1,6 @@
 # Start for DrivePath
 
-`org.firstinspires.ftc.teamcode.drive.DrivePath.Start`
+`dev.cjomaa.hww.drive.DrivePath.Start`
 
 Configures a path before its first segment. Obtain the builder from [PedroDrive](pedro-drive.md). Specify at most one alliance mapping and one speed limit. A repeated setting throws `IllegalStateException`.
 

@@ -1,6 +1,6 @@
 # HubPositionControl
 
-`org.firstinspires.ftc.teamcode.hardware.HubPositionControl`
+`dev.cjomaa.hww.hardware.HubPositionControl`
 
 Runs `RUN_TO_POSITION` on a single motor. Create it with `motor.hubPositionControl()` and [HubPositionControl.Builder](hub-position-control-builder.md). The control starts enabled without a target.
 

@@ -3,18 +3,18 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.core.*;
+import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.core.*;
 import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
-import org.firstinspires.ftc.teamcode.hardware.PositionControl;
-import org.firstinspires.ftc.teamcode.hardware.SmartServo;
-import org.firstinspires.ftc.teamcode.hardware.Travel;
-import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
-import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBilda;
-import org.firstinspires.ftc.teamcode.utilities.FieldSymmetry;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import dev.cjomaa.hww.hardware.PositionControl;
+import dev.cjomaa.hww.hardware.SmartServo;
+import dev.cjomaa.hww.hardware.Travel;
+import dev.cjomaa.hww.hardware.controllers.PID;
+import dev.cjomaa.hww.hardware.gobilda.GoBilda;
+import dev.cjomaa.hww.utilities.FieldSymmetry;
+import dev.cjomaa.hww.utilities.Pose;
 
-import static org.firstinspires.ftc.teamcode.commands.Commands.*;
+import static dev.cjomaa.hww.commands.Commands.*;
 
 public class Chip extends PedroRobot {
     private final PositionControl lift;

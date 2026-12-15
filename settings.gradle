@@ -1,5 +1,6 @@
 include ':FtcRobotController'
 include ':TeamCode'
+include ':Hww'
 include ':HwwChecks'
 include ':HwwLint'
 

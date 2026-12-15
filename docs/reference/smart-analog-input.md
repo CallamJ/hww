@@ -1,6 +1,6 @@
 # SmartAnalogInput
 
-`org.firstinspires.ftc.teamcode.hardware.SmartAnalogInput`
+`dev.cjomaa.hww.hardware.SmartAnalogInput`
 
 Analog port with one raw voltage cache and an optional filter. Use `hardware.analog(name)` or `hub.analog(port)`.
 

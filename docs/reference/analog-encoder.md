@@ -1,6 +1,6 @@
 # AnalogEncoder
 
-`org.firstinspires.ftc.teamcode.hardware.AnalogEncoder`
+`dev.cjomaa.hww.hardware.AnalogEncoder`
 
 Converts an analog voltage that repeats once per revolution to degrees. HWW tracks turns when the input belongs to a hardware registry. Motion between samples must be less than half a revolution for unambiguous tracking.
 

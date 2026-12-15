@@ -1,6 +1,6 @@
 # LimelightResult
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.LimelightResult`
+`dev.cjomaa.hww.hardware.limelight.LimelightResult`
 
 A single frame from [SmartLimelight3A](smart-limelight3-a.md). Age continues to increase after retrieval. Stale results return empty target lists, pose estimates and Python output. The numeric target fields retain their values.
 

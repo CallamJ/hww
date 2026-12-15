@@ -1,6 +1,6 @@
 # CameraColorReading for SmartCameraColorSensor
 
-`org.firstinspires.ftc.teamcode.hardware.SmartCameraColorSensor.CameraColorReading`
+`dev.cjomaa.hww.hardware.SmartCameraColorSensor.CameraColorReading`
 
 Color channels from a single analysis. Array methods return copies.
 

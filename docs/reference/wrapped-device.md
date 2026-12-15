@@ -1,6 +1,6 @@
 # WrappedDevice
 
-`org.firstinspires.ftc.teamcode.hardware.WrappedDevice`
+`dev.cjomaa.hww.hardware.WrappedDevice`
 
 Interface for a wrapper that exposes an underlying SDK object. Some derived readings such as [SmartEncoder](smart-encoder.md) have no separate SDK device.
 

@@ -1,6 +1,6 @@
 # GoBildaLEDIndicator
 
-`org.firstinspires.ftc.teamcode.hardware.gobilda.GoBildaLEDIndicator`
+`dev.cjomaa.hww.hardware.gobilda.GoBildaLEDIndicator`
 
 Maps a servo output to an indicator color. Create it with `GoBilda.ledIndicator(servo)`. Readings describe the commanded signal.
 

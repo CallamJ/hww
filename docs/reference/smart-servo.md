@@ -1,6 +1,6 @@
 # SmartServo
 
-`org.firstinspires.ftc.teamcode.hardware.SmartServo`
+`dev.cjomaa.hww.hardware.SmartServo`
 
 Positional servo obtained from [Hardware](hardware.md) or [Hub](hub.md). The commanded position is a fraction of the configured range. A standard servo supplies no measured shaft position.
 

@@ -6,14 +6,14 @@ Open the project in Android Studio Ladybug (2024.2) or later. Select a run confi
 
 | Run configuration | When to use it | Result |
 | --- | --- | --- |
-| **TeamCode** | First install, dependency changes or code outside the teamcode package | Builds and installs the Robot Controller app |
+| **TeamCode** | First install or changes to HWW, the SDK or dependencies | Builds and installs the Robot Controller app |
 | **Deploy Sloth** | Java changes in `org.firstinspires.ftc.teamcode` or its subpackages | Loads updated classes into the installed app |
 
 From the repository root, `./gradlew :TeamCode:assembleDebug` builds the debug APK. `./gradlew :TeamCode:deploySloth` deploys a hot reload.
 
 ## Hot reload
 
-Install with **TeamCode** at least once before using **Deploy Sloth**. The **TeamCode** configuration runs `removeSlothRemote` before installation to clear previous hot reloads. Use it after changing dependencies or SDK code.
+Install with **TeamCode** at least once before using **Deploy Sloth**. The **TeamCode** configuration runs `removeSlothRemote` before installation to clear previous hot reloads. After an update to the `Hww` library, install with **TeamCode** again. Robot code and Pedro tuning in `TeamCode` still support hot reload.
 
 ## Panels
 

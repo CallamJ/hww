@@ -3,7 +3,7 @@
 Import the [Commands](../reference/commands.md) factories. Each group returns a single command for `schedule` or `RobotAuto.routine()`.
 
 ```java
-import static org.firstinspires.ftc.teamcode.commands.Commands.*;
+import static dev.cjomaa.hww.commands.Commands.*;
 ```
 
 ## Choose when a group finishes

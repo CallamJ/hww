@@ -1,6 +1,6 @@
 # Builder for PositionControl
 
-`org.firstinspires.ftc.teamcode.hardware.PositionControl.Builder`
+`dev.cjomaa.hww.hardware.PositionControl.Builder`
 
 Configures the sensor, controller and limits for a [position control](position-control.md). Start with [a motor](smart-motor.md#positioncontrol), a [motor group](../guides/multiple-motors.md), or a continuous rotation servo with a position sensor.
 

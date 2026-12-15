@@ -1,6 +1,6 @@
 # HardwareCache
 
-`org.firstinspires.ftc.teamcode.hardware.HardwareCache`
+`dev.cjomaa.hww.hardware.HardwareCache`
 
 Stores one supplier result. Registered device caches participate in the opmode's loop refresh. Independent instances require their own invalidation.
 

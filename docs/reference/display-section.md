@@ -1,6 +1,6 @@
 # Section for Display
 
-`org.firstinspires.ftc.teamcode.core.Display.Section`
+`dev.cjomaa.hww.core.Display.Section`
 
 Groups [Display.Entry](display-entry.md) values under a heading. Each section has its own set of keys. Obtain one with `display.section(title)`.
 

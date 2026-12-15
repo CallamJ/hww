@@ -1,6 +1,6 @@
 # RedAlliance
 
-`org.firstinspires.ftc.teamcode.core.RedAlliance`
+`dev.cjomaa.hww.core.RedAlliance`
 
 Marker interface for the red version of a [RobotTeleOp](robot-tele-op.md) or [RobotAuto](robot-auto.md). Implement this interface on the concrete class registered with the Driver Station.
 

@@ -1,6 +1,6 @@
 # Strategy for Caching
 
-`org.firstinspires.ftc.teamcode.hardware.Caching.Strategy`
+`dev.cjomaa.hww.hardware.Caching.Strategy`
 
 Controls when a [HardwareCache](hardware-cache.md) runs its supplier. These settings affect the wrapper's sample. A hub may still reuse its bulk read for the rest of the loop.
 

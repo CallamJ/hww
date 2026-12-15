@@ -1,6 +1,6 @@
 # LimelightTarget
 
-`org.firstinspires.ftc.teamcode.hardware.limelight.LimelightTarget`
+`dev.cjomaa.hww.hardware.limelight.LimelightTarget`
 
 Base for positioned targets in [LimelightResult](limelight-result.md). A whole-image classification has no target coordinates.
 

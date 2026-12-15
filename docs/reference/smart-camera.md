@@ -1,6 +1,6 @@
 # SmartCamera
 
-`org.firstinspires.ftc.teamcode.hardware.SmartCamera`
+`dev.cjomaa.hww.hardware.SmartCamera`
 
 A camera from `hardware.camera(name, pose)`. The mounting pose uses SDK camera axes. HWW subtracts 90° from the supplied pitch so zero input represents a level camera.
 

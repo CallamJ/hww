@@ -1,6 +1,6 @@
 # Command
 
-`org.firstinspires.ftc.teamcode.commands.Command`
+`dev.cjomaa.hww.commands.Command`
 
 An action managed by a [Scheduler](scheduler.md). A command can run again after it ends. Each concurrent use needs a separate instance. `Command.NONE` finishes immediately.
 

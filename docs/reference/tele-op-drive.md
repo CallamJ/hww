@@ -1,6 +1,6 @@
 # TeleOpDrive
 
-`org.firstinspires.ftc.teamcode.drive.TeleOpDrive`
+`dev.cjomaa.hww.drive.TeleOpDrive`
 
 Continuous drive command created by `robot.drive.fieldCentric(...)` or `robot.drive.robotCentric(...)`. Register it with `setDefault` to resume driving after another drive command.
 

@@ -1,6 +1,6 @@
 # SmartCameraColorSensor
 
-`org.firstinspires.ftc.teamcode.hardware.SmartCameraColorSensor`
+`dev.cjomaa.hww.hardware.SmartCameraColorSensor`
 
 Computes the predominant color in a camera region. Create one through [SmartCamera](smart-camera.md). A reading corresponds to a processor result and can span multiple opmode loops.
 

@@ -1,6 +1,6 @@
 # VelocityControl
 
-`org.firstinspires.ftc.teamcode.hardware.VelocityControl`
+`dev.cjomaa.hww.hardware.VelocityControl`
 
 Regulates speed in software once per loop. Start with `motor.velocityControl()` or the equivalent group or CR servo builder. Configure units and tolerance with [VelocityControl.Builder](velocity-control-builder.md). A new control has no target.
 

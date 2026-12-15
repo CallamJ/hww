@@ -1,6 +1,6 @@
 # Pose
 
-`org.firstinspires.ftc.teamcode.utilities.Pose`
+`dev.cjomaa.hww.utilities.Pose`
 
 Immutable position and orientation in inches and degrees. Unit overloads use the SDK's `DistanceUnit` and `AngleUnit` from `org.firstinspires.ftc.robotcore.external.navigation`.
 

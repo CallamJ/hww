@@ -1,6 +1,6 @@
 # Hsv
 
-`org.firstinspires.ftc.teamcode.hardware.Hsv`
+`dev.cjomaa.hww.hardware.Hsv`
 
 A color expressed as hue, saturation and value. Use [SmartColorSensor](smart-color-sensor.md) or [SmartCameraColorSensor](smart-camera-color-sensor.md) to obtain a measured color.
 

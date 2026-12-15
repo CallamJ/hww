@@ -1,6 +1,6 @@
 # Travel
 
-`org.firstinspires.ftc.teamcode.hardware.Travel`
+`dev.cjomaa.hww.hardware.Travel`
 
 Defines how [PositionControl](position-control.md) selects a target in mechanism units. Set the travel rule on [PositionControl.Builder](position-control-builder.md) before construction.
 

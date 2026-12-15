@@ -37,17 +37,17 @@ Set `startPose()` to the robot's measured [starting pose](../concepts/state-life
 ```java
 package org.firstinspires.ftc.teamcode.core.implementations;
 
-import org.firstinspires.ftc.teamcode.commands.Command;
-import org.firstinspires.ftc.teamcode.commands.Commands;
-import org.firstinspires.ftc.teamcode.core.PedroRobot;
-import org.firstinspires.ftc.teamcode.core.RobotContext;
+import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.commands.Commands;
+import dev.cjomaa.hww.core.PedroRobot;
+import dev.cjomaa.hww.core.RobotContext;
 import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
-import org.firstinspires.ftc.teamcode.hardware.PositionControl;
-import org.firstinspires.ftc.teamcode.hardware.SmartServo;
-import org.firstinspires.ftc.teamcode.hardware.Travel;
-import org.firstinspires.ftc.teamcode.hardware.controllers.PID;
-import org.firstinspires.ftc.teamcode.hardware.rev.Rev;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import dev.cjomaa.hww.hardware.PositionControl;
+import dev.cjomaa.hww.hardware.SmartServo;
+import dev.cjomaa.hww.hardware.Travel;
+import dev.cjomaa.hww.hardware.controllers.PID;
+import dev.cjomaa.hww.hardware.rev.Rev;
+import dev.cjomaa.hww.utilities.Pose;
 import java.util.function.DoubleSupplier;
 
 public class CameraBot extends PedroRobot {
@@ -104,9 +104,9 @@ public class CameraBot extends PedroRobot {
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.core.RedAlliance;
-import org.firstinspires.ftc.teamcode.core.RobotTeleOp;
-import org.firstinspires.ftc.teamcode.utilities.Pose;
+import dev.cjomaa.hww.core.RedAlliance;
+import dev.cjomaa.hww.core.RobotTeleOp;
+import dev.cjomaa.hww.utilities.Pose;
 
 @TeleOp(name = "Manual Override")
 public class CameraDriver extends RobotTeleOp<CameraBot> implements RedAlliance {

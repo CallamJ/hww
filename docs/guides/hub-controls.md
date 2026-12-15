@@ -41,11 +41,11 @@ package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.core.TeleOpCore;
-import org.firstinspires.ftc.teamcode.hardware.HubPositionControl;
-import org.firstinspires.ftc.teamcode.hardware.HubVelocityControl;
-import org.firstinspires.ftc.teamcode.hardware.gobilda.GoBilda;
-import org.firstinspires.ftc.teamcode.hardware.rev.Rev;
+import dev.cjomaa.hww.core.TeleOpCore;
+import dev.cjomaa.hww.hardware.HubPositionControl;
+import dev.cjomaa.hww.hardware.HubVelocityControl;
+import dev.cjomaa.hww.hardware.gobilda.GoBilda;
+import dev.cjomaa.hww.hardware.rev.Rev;
 
 @TeleOp(name = "Hub Control")
 public class HubControlTeleOp extends TeleOpCore {

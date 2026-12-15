@@ -4,7 +4,7 @@ Use `position()` for a relative position control and `value()` for a measurement
 
 ## Declare the measurements
 
-Import `org.firstinspires.ftc.teamcode.core.MatchStateConfig` in the robot class. This configuration selects the field pose, the lift's measured height and a team-defined count. HWW stores the measurements in a separate snapshot. Each lambda receives the robot for the current run.
+Import `dev.cjomaa.hww.core.MatchStateConfig` in the robot class. This configuration selects the field pose, the lift's measured height and a team-defined count. HWW stores the measurements in a separate snapshot. Each lambda receives the robot for the current run.
 
 ```java
 private int collected;

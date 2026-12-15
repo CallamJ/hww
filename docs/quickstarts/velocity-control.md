@@ -102,10 +102,10 @@ display.show("Measured", flywheel::getVelocity, "RPM");
 package org.firstinspires.ftc.teamcode.core.implementations;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import org.firstinspires.ftc.teamcode.core.TeleOpCore;
-import org.firstinspires.ftc.teamcode.hardware.Gearing;
-import org.firstinspires.ftc.teamcode.hardware.VelocityControl;
-import org.firstinspires.ftc.teamcode.hardware.controllers.VelocityPID;
+import dev.cjomaa.hww.core.TeleOpCore;
+import dev.cjomaa.hww.hardware.Gearing;
+import dev.cjomaa.hww.hardware.VelocityControl;
+import dev.cjomaa.hww.hardware.controllers.VelocityPID;
 
 @TeleOp(name = "Velocity Control")
 public class VelocityTeleOp extends TeleOpCore {

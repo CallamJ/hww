@@ -1,6 +1,6 @@
 # PID
 
-`org.firstinspires.ftc.teamcode.hardware.controllers.PID`
+`dev.cjomaa.hww.hardware.controllers.PID`
 
 Position controller implementing [PositionControlAlgorithm](position-control-algorithm.md). Inspect the most recent output and individual terms with the inherited [BasePIDController](base-pid-controller.md) methods.
 

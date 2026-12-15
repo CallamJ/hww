@@ -1,6 +1,6 @@
 # SmartCRServo
 
-`org.firstinspires.ftc.teamcode.hardware.SmartCRServo`
+`dev.cjomaa.hww.hardware.SmartCRServo`
 
 Continuous rotation servo with power from −1 to 1. Add an external position or speed sensor for closed-loop operation.
 
