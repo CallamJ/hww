@@ -3,10 +3,9 @@ package dev.cjomaa.hww.core;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 /**
- * One gamepad as it was this loop: buttons and sticks, presses and releases since last loop
- * ({@code aPressed()}, {@code aReleased()}), and rumble and lights. Teleops get one per driver as
- * {@code gamepad1} and {@code gamepad2}, refreshed every loop; the values don't change partway
- * through a loop.
+ * Gamepad input for one loop. {@code gamepad1} and {@code gamepad2} each expose a snapshot of buttons and
+ * sticks. Press and release methods compare the snapshot to the previous loop. Rumble and LED commands go to
+ * the live SDK gamepad.
  */
 public class SmartGamepad {
     private final Gamepad live;
@@ -89,7 +88,7 @@ public class SmartGamepad {
         live.rumble(left, right, milliseconds);
     }
 
-    /** Short rumbles, {@code count} of them: easy to feel without looking. */
+    /** Produces {@code count} short rumble pulses. */
     public void rumbleBlips(int count) {
         live.rumbleBlips(count);
     }
@@ -102,12 +101,15 @@ public class SmartGamepad {
         return live.isRumbling();
     }
 
-    /** Sets the light bar (on gamepads that have one) to a colour, each part 0-1, for {@code milliseconds}. */
+    /**
+     * Sets the light bar color for {@code milliseconds} on supported gamepads. Each RGB component ranges
+     * from 0 to 1.
+     */
     public void setLedColor(double red, double green, double blue, int milliseconds) {
         live.setLedColor(red, green, blue, milliseconds);
     }
 
-    /** @return the SDK gamepad, for anything not covered here, such as custom rumble or light effects. */
+    /** @return the live SDK gamepad for direct access, including custom rumble and LED effects */
     public Gamepad getRaw() {
         return live;
     }

@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Thrown when a device or hub that was asked for does not exist on this robot.
+ * Indicates that a hardware lookup found no matching device or hub.
  */
 public class DeviceNotFoundException extends RuntimeException {
     public DeviceNotFoundException(String message) {
@@ -15,8 +15,8 @@ public class DeviceNotFoundException extends RuntimeException {
     }
 
     /**
-     * Builds the exception for a failed name lookup. The message says whether the name exists under
-     * a different type, or else lists the names that are configured for the requested type.
+     * Identifies a type mismatch for an existing name. For a missing name, lists the configured devices of
+     * the requested type.
      */
     static DeviceNotFoundException forName(HardwareMap hardwareMap, Class<?> type, String name) {
         HardwareDevice other = hardwareMap.tryGet(HardwareDevice.class, name);

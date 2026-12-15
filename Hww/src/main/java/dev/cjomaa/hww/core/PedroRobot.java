@@ -9,10 +9,9 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * A {@link Robot} that drives with Pedro Pathing 3. Give it the follower's factory and it handles
- * the rest: it updates the follower every loop (before {@link #update()}, which stays yours and
- * needs no {@code super}), its pose is the robot's ({@link #getPose()}, {@link #setPose}, an
- * auto's start pose), and {@link #drive} drives it in HWW {@link Pose}s:
+ * A {@link Robot} that uses Pedro Pathing 3 for localization and driving. The constructor creates the
+ * follower with the supplied factory. HWW updates the follower in every init and active loop, before
+ * {@link #update()} runs in active loops.
  * <pre>{@code
  * public class Chip extends PedroRobot {
  *     public Chip(RobotContext context) {
@@ -27,9 +26,11 @@ import java.util.function.Function;
  *         robot.lift.moveTo(28),
  *         robot.drive.fromRed().lineTo(BACK_OFF).curveTo(PARK, AROUND_THE_POLE));
  * }</pre>
+ * {@link #getPose()} and {@link #setPose} convert between HWW and Pedro poses. Autonomous start poses and
+ * restored teleop poses use the same follower.
  */
 public abstract class PedroRobot extends Robot {
-    /** Drives the robot: paths ({@code robot.drive.lineTo(..)}), and the Pedro {@code follower} itself. */
+    /** Drive commands and the underlying Pedro follower. */
     public final PedroDrive drive;
 
     /**
@@ -55,7 +56,7 @@ public abstract class PedroRobot extends Robot {
         return Pose.fromPedro(drive.follower.pose());
     }
 
-    /** Moves the follower's pose. */
+    /** Sets the follower's pose estimate from an HWW pose in inches and degrees. */
     @Override
     public void setPose(Pose pose) {
         drive.follower.setPose(pose.toPedro());

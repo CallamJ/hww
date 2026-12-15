@@ -28,11 +28,9 @@ public final class Gearing {
     }
 
     /**
-     * Starts from the encoder: how many ticks it counts per revolution of the shaft it measures.
-     * Encoders on FTC motors (goBILDA Yellow Jacket, REV HD Hex) count 28 per revolution of the
-     * motor itself, before any gearbox; a REV Through Bore counts 8192; a REV Core Hex counts 288
-     * at its output. A sensor that reports degrees, such as {@code AnalogEncoder.getTotalAngle()},
-     * counts 360.
+     * Sets the number of ticks per revolution of the measured shaft. The goBILDA Yellow Jacket and REV HD
+     * Hex count 28 ticks per motor revolution before the gearbox. A REV Through Bore counts 8192 per
+     * revolution. A REV Core Hex counts 288 per output revolution. For sensors that report degrees, use 360.
      */
     public static Gearing encoder(double ticksPerRevolution) {
         requirePositive(ticksPerRevolution, "ticksPerRevolution");
@@ -49,9 +47,9 @@ public final class Gearing {
     }
 
     /**
-     * Adds a gear, sprocket or belt pulley pair: {@code driver} is the tooth count on the motor's
-     * side, {@code driven} the tooth count on the mechanism's side. {@code stage(20, 60)} slows the
-     * mechanism to a third of the speed.
+     * Adds a gear, sprocket, or belt stage. {@code driver} is the input tooth count and {@code driven} is
+     * the output tooth count. For example, {@code stage(20, 60)} reduces output speed to one third of input
+     * speed.
      */
     public Gearing stage(double driver, double driven) {
         requirePositive(driver, "driver");
@@ -82,7 +80,10 @@ public final class Gearing {
         return 60 / ticksPerRevolution;
     }
 
-    /** Ends in a spool winding string or a wheel rolling along: each revolution moves its circumference. */
+    /**
+     * Converts shaft rotation to linear travel using the spool circumference, {@code π * diameter} per
+     * revolution.
+     */
     public Linear spool(double diameter, DistanceUnit unit) {
         requirePositive(diameter, "diameter");
         return new Linear(ticksPerRevolution, unit.toInches(Math.PI * diameter));
@@ -94,8 +95,8 @@ public final class Gearing {
     }
 
     /**
-     * Ends in a belt or chain pulling a carriage: each revolution moves {@code teeth} times the
-     * {@code pitch}, e.g. {@code pulley(20, 5, DistanceUnit.MM)} for a 20-tooth pulley on 5 mm pitch belt.
+     * Converts pulley or sprocket rotation to linear travel of {@code teeth * pitch} per revolution. For
+     * example, {@code pulley(20, 5, DistanceUnit.MM)} gives 100 mm of travel per turn.
      */
     public Linear pulley(double teeth, double pitch, DistanceUnit unit) {
         requirePositive(teeth, "teeth");
@@ -103,7 +104,7 @@ public final class Gearing {
         return new Linear(ticksPerRevolution, unit.toInches(teeth * pitch));
     }
 
-    /** Ends in anything else that moves a known distance per revolution, e.g. a leadscrew's lead. */
+    /** Sets linear travel per output revolution, such as the lead of a screw. */
     public Linear distancePerRevolution(double distance, DistanceUnit unit) {
         requirePositive(distance, "distance");
         return new Linear(ticksPerRevolution, unit.toInches(distance));
@@ -140,7 +141,7 @@ public final class Gearing {
             return distancePerTick(DistanceUnit.INCH);
         }
 
-        /** @return encoder ticks per inch of travel, handy for checking against a tape measure. */
+        /** @return encoder ticks per inch of mechanism travel */
         public double ticksPerInch() {
             return ticksPerRevolution / inchesPerRevolution;
         }

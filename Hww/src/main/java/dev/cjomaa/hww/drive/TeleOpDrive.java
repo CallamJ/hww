@@ -7,18 +7,17 @@ import java.util.Set;
 import java.util.function.DoubleSupplier;
 
 /**
- * Drives from three numbers read every loop, as a command that runs until interrupted; get one
- * from {@code robot.drive.fieldCentric(..)} or {@code robotCentric(..)} and make it the drive's
- * default, so paths and turns take over and hand back when they finish. Which sticks, curves,
- * deadbands or slow modes feed it are up to the teleop:
+ * Manual drive command that reads forward, left, and counterclockwise inputs from -1 to 1 each loop. The
+ * teleop supplies the stick mappings, deadbands, and speed scaling. Both driving modes use the same input
+ * signs.
  * <pre>{@code
  * setDefault(robot.drive.fieldCentric(
  *         () -> -gamepad1.leftStickY,      // forward; the SDK reads stick-up as negative
  *         () -> -gamepad1.leftStickX,      // left
  *         () -> -gamepad1.rightStickX));   // counter-clockwise
  * }</pre>
- * Each is -1 to 1. The same three work for both kinds, so if robot-centric drives the right way,
- * field-centric does too. When it ends, the drive stops.
+ * The command runs until interrupted, then stops the follower. As a default command, it restarts when a path
+ * or turn releases the drive.
  */
 public final class TeleOpDrive implements Command {
     private final PedroDrive drive;

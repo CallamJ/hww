@@ -5,17 +5,13 @@ import dev.cjomaa.hww.hardware.filters.DataFilter;
 import java.util.function.DoubleSupplier;
 
 /**
- * Position control: output = kP·error + integral + kD·(error change per second)
- * + kS·sign(error) + feedforward.
+ * Position controller with proportional, integral, derivative, static friction, and feedforward terms.
+ * Outside the {@link Builder#deadband(double) deadband}, {@code kS} adds power in the direction of the
+ * position error. Inside it, only feedforward contributes to output and the integral stops accumulating. A
+ * deadband prevents small errors from repeatedly reversing the static friction term.
  * <p>
- * kS is the power needed to overcome friction and get moving, applied toward the target. Within
- * the {@link Builder#deadband(double) deadband} only the feedforward is applied (so a lift still
- * holds against gravity) and the integral stops building; set one whenever you use kS, or kS will
- * flip back and forth at the target. See {@link BasePIDController} for how time and the integral
- * are handled.
- * <p>
- * Usually you hand this to a {@code PositionControl}, which works in mechanism units and decides
- * when the mechanism has arrived. To use it directly:
+ * {@code PositionControl} evaluates arrival using its own tolerance. See {@link BasePIDController} for
+ * timing and integral limits. The following example calculates motor power directly.
  * <pre>{@code
  * PID armPID = PID.builder()
  *         .kP(0.02).kD(0.001).kS(0.05)
@@ -56,8 +52,8 @@ public class PID extends BasePIDController implements PositionControlAlgorithm {
     }
 
     /**
-     * For continuous positions: the error the short way round, except near half a turn, where it
-     * keeps last loop's direction unless the other way is shorter by more than the margin.
+     * Selects the shortest signed error for continuous positions, retaining the previous direction near half
+     * a turn until the alternative is shorter by more than the hysteresis margin.
      */
     private double wrap(double error) {
         if (period <= 0) {
@@ -104,8 +100,8 @@ public class PID extends BasePIDController implements PositionControlAlgorithm {
         }
 
         /**
-         * Within this distance of the target, stop correcting: only the feedforward is applied.
-         * Defaults to 0. Keep it at or below the tolerance you use to decide the mechanism has arrived.
+         * Sets the maximum absolute error for feedforward-only output. The default is zero. A deadband wider
+         * than the position tolerance can stop correction before the control reports arrival.
          */
         public Builder deadband(double deadband) {
             this.deadband = deadband;
@@ -113,11 +109,10 @@ public class PID extends BasePIDController implements PositionControlAlgorithm {
         }
 
         /**
-         * Treats positions as degrees that repeat every 360, so the controller takes the short way
-         * round: from 170 to -170 it moves 20, not 340. Near half a turn it keeps going the way it was
-         * going unless the other way is shorter by more than a margin (10 degrees by default; see
-         * {@link #hysteresis}), so a noisy sensor can't flip it back and forth. Useful for drivetrain
-         * heading; for a mechanism, {@code PositionControl} with {@code Travel.continuous()} does this.
+         * Treats positions as angles repeating every 360°. For example, the initial error from 170° to -170°
+         * is +20°. Near half a turn, the controller retains its previous direction until the other route is
+         * shorter by more than the {@link #hysteresis} margin (10° by default). Use this for direct heading
+         * control. For {@code PositionControl}, configure {@code Travel.continuous()}.
          */
         public Builder continuous() {
             return continuous(360);
@@ -133,9 +128,8 @@ public class PID extends BasePIDController implements PositionControlAlgorithm {
         }
 
         /**
-         * With {@link #continuous}: how much shorter the other way round must be before switching to
-         * it near half a turn, in position units. Defaults to 1/36 of the period; 0 always takes the
-         * strictly shortest way.
+         * Sets the distance advantage required to reverse direction near half a turn, in position units. The
+         * default is 1/36 of the period. A value of zero selects the shorter route whenever lengths differ.
          */
         public Builder hysteresis(double margin) {
             if (!(margin >= 0)) {

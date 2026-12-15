@@ -8,7 +8,8 @@ public class Notifier {
     private final Set<Thread> waitingThreads = new HashSet<>();
 
     /**
-     * Blocks the current thread until the notify method is called on the given Notifier.
+     * Clears any previous notification and blocks until {@link #notifyWaitingThreads()} signals this
+     * notifier or the current thread is interrupted.
      */
     public void await() {
         synchronized (this) {
@@ -28,10 +29,9 @@ public class Notifier {
     }
 
     /**
-     * Blocks the current thread until the notify method is called on this Notifier
-     * or until the specified timeout has elapsed. Please note the timeoutMs is not entirely accurate and may be off by 5-50 ms.
-     *
-     * @param timeoutMs The maximum time to wait in milliseconds before stopping.
+     * Clears any previous notification and waits for {@link #notifyWaitingThreads()}, interruption, or
+     * timeout. Thread scheduling can delay the return beyond the timeout.
+     * @param timeoutMs maximum requested wait in milliseconds
      */
     public void await(long timeoutMs) {
         synchronized (this) {

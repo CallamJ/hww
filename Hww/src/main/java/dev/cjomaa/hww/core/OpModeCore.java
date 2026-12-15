@@ -9,21 +9,20 @@ import dev.cjomaa.hww.commands.Scheduler;
 import dev.cjomaa.hww.utilities.PersistentStorage;
 
 /**
- * The base of every opmode: it creates {@link #hardware} and telemetry, runs the loop, steps
- * commands and controls, and cleans up. Put your code in the hooks; none of them need {@code super}:
+ * Base class for HWW opmodes. Override any of these hooks without calling {@code super}.
  * <ul>
- *   <li>{@link #onInitialize()}: once, when INIT is pressed.</li>
- *   <li>{@link #onInitLoop()}: every loop between INIT and START. Scheduled commands and
- *   mechanism controls run after this hook.</li>
- *   <li>{@link #onRun()}: once, when start is pressed.</li>
- *   <li>{@link #onTick()} (and {@link #beforeTick()}): every loop after start.</li>
+ * <li>{@link #onInitialize()} runs once at INIT after hardware and telemetry are available.</li>
+ * <li>{@link #onInitLoop()} runs each loop before START. Scheduled commands and mechanism controls run
+ * immediately afterward.</li>
+ * <li>{@link #onRun()} runs once at START.</li>
+ * <li>{@link #beforeTick()} and {@link #onTick()} run each active loop, before and after the framework
+ * refreshes device readings.</li>
  * </ul>
- * Hooks must return quickly so the loop keeps running: to wait for something, schedule a command
- * ({@code lift.moveTo(28)}, {@code waitUntil(...)}) rather than looping. A hook still running after
- * a second (ten for {@code onInitialize}) puts a warning on the Driver Station.
+ * A blocking hook prevents the next loop from running. Schedule commands such as {@code lift.moveTo(28)} or
+ * {@code waitUntil(...)} to wait while controls continue updating. The Driver Station displays a warning
+ * after one second in a hook or ten seconds in {@code onInitialize}.
  * <p>
- * For a robot whose mechanisms are shared between opmodes, extend {@link RobotTeleOp} or
- * {@link RobotAuto} instead.
+ * To share a robot definition between opmodes, extend {@link RobotTeleOp} or {@link RobotAuto}.
  */
 public abstract class OpModeCore extends LinearOpMode {
     static final long HOOK_LIMIT_MS = 1_000;
@@ -31,27 +30,26 @@ public abstract class OpModeCore extends LinearOpMode {
 
     private static OpModeCore instance;
     protected Hardware hardware;
-    /** What the robot shows on the Driver Station and Panels; see {@link Display}. */
+    /** Telemetry and logging for this opmode. See {@link Display}. */
     protected Display display;
 
     /**
-     * Not available in HWW opmodes: use {@link #display} ({@code display.show}, {@code display.put},
-     * {@code display.log}). {@link Display} drives the SDK telemetry, so writing to it directly would
-     * add a new line every loop.
+     * Hides SDK telemetry. {@link #display} manages Driver Station output through {@code show}, {@code put},
+     * and {@code log}.
      */
     @Deprecated
     protected final UseDisplayInstead telemetry = null;
 
     /**
-     * Not available in HWW opmodes: get devices from {@link #hardware}, which caches them and keeps
-     * one object per device. Libraries that need the SDK map can use {@code hardware.getHardwareMap()}.
+     * Hides the SDK hardware map. {@link #hardware} caches device wrappers. Libraries can access the SDK map
+     * through {@code hardware.getHardwareMap()}.
      */
     @Deprecated
     protected final UseHardwareInstead hardwareMap = null;
 
     /**
-     * Not available outside teleops: extend {@link TeleOpCore} (or {@link RobotTeleOp}), whose
-     * {@code gamepad1} and {@code gamepad2} are {@link SmartGamepad}s with presses, releases and rumble.
+     * Hides the SDK gamepad. {@link TeleOpCore} and {@link RobotTeleOp} expose both controllers as
+     * {@link SmartGamepad} instances.
      */
     @Deprecated
     protected final UseTeleOpCoreForGamepads gamepad1 = null;
@@ -60,19 +58,19 @@ public abstract class OpModeCore extends LinearOpMode {
     @Deprecated
     protected final UseTeleOpCoreForGamepads gamepad2 = null;
 
-    /** Placeholder for the SDK's gamepads, so using them fails to compile with this name; teleops get {@link SmartGamepad}s. */
+    /** Prevents direct use of SDK gamepad fields outside teleop. */
     public static final class UseTeleOpCoreForGamepads {
         private UseTeleOpCoreForGamepads() {
         }
     }
 
-    /** Placeholder for the SDK's {@code telemetry}, so using it fails to compile with this name; use {@code display}. */
+    /** Prevents direct writes to SDK telemetry. See {@link #display}. */
     public static final class UseDisplayInstead {
         private UseDisplayInstead() {
         }
     }
 
-    /** Placeholder for the SDK's {@code hardwareMap}, so using it fails to compile with this name; use {@code hardware}. */
+    /** Prevents direct use of the SDK hardware map. See {@link #hardware}. */
     public static final class UseHardwareInstead {
         private UseHardwareInstead() {
         }
@@ -83,15 +81,17 @@ public abstract class OpModeCore extends LinearOpMode {
     HandoffDelivery.Offer incomingHandoff;
 
     /**
-     * Returns the currently running {@link OpModeCore} instance.
-     *
-     * @return the active op mode instance.
+     * @return the last HWW opmode to enter {@link #runOpMode()}, or {@code null} before the first run. The
+     * reference remains available after STOP.
      */
     public static OpModeCore getInstance() {
         return instance;
     }
 
-    /** Runs the whole opmode: init, the init loop, start, the loop, and cleanup. Not overridable. */
+    /**
+     * Runs initialization, the init loop, and the active loop. Cleanup also runs on STOP during INIT or if a
+     * hook throws.
+     */
     @Override
     public final void runOpMode() {
         instance = this;
@@ -168,10 +168,10 @@ public abstract class OpModeCore extends LinearOpMode {
     }
 
     /**
-     * Runs one loop in this order: {@link #beforeTick()}, the framework step (fresh readings,
-     * telemetry, gamepads in teleop), the robot's update, {@link #onTick()}, scheduled
-     * {@link Command}s, then every {@code PositionControl}/{@code VelocityControl}, so targets set
-     * anywhere in the loop, by code or commands, take effect in the same loop.
+     * Runs one active loop. After {@link #beforeTick()}, HWW refreshes device caches, telemetry, and teleop
+     * gamepads, then updates the robot and calls {@link #onTick()}. The scheduler runs before mechanism
+     * controls, so targets set by hooks or commands apply in this loop. An auto with match state enabled
+     * then samples the resulting state.
      */
     public final void tick() {
         watched("beforeTick", HOOK_LIMIT_MS, this::beforeTick);
@@ -184,10 +184,8 @@ public abstract class OpModeCore extends LinearOpMode {
     }
 
     /**
-     * Not used in HWW opmodes: the framework runs init, the init loop and start for you. Put code for
-     * start in {@link #onRun()}.
-     *
-     * @throws IllegalStateException always.
+     * HWW manages the transition from INIT to START. {@link #onRun()} runs once at START.
+     * @throws IllegalStateException on every call
      */
     @Deprecated
     @Override
@@ -204,7 +202,7 @@ public abstract class OpModeCore extends LinearOpMode {
     protected void onInitialize() {
     }
 
-    /** Every loop between INIT and START, with fresh readings. Commands scheduled here run this loop. */
+    /** Runs each init loop with fresh readings. The scheduler processes commands queued here in the same loop. */
     protected void onInitLoop() {
     }
 
@@ -216,7 +214,7 @@ public abstract class OpModeCore extends LinearOpMode {
     protected void beforeTick() {
     }
 
-    /** Every loop after start, with fresh readings. The usual place for per-loop code. */
+    /** Runs after the robot update and before scheduled commands in each active loop. */
     protected void onTick() {
     }
 
@@ -291,17 +289,20 @@ public abstract class OpModeCore extends LinearOpMode {
     // Explicitly scheduled commands run during INIT too. Defaults begin at START.
     // ---------------------------------------------------------------------------------------------
 
-    /** Starts {@code command}; see {@link Scheduler#schedule}. */
+    /**
+     * Queues {@code command} for the next scheduler update. Commands queued in {@link #onTick()} or
+     * {@link #onInitLoop()} are processed in the same loop. See {@link Scheduler#schedule}.
+     */
     protected final void schedule(Command command) {
         scheduler.schedule(command);
     }
 
-    /** Stops {@code command} if it's running or waiting. */
+    /** Interrupts a running command or removes it from the queue. */
     protected final void cancel(Command command) {
         scheduler.cancel(command);
     }
 
-    /** Stops every running or waiting command; defaults come back once their requirements are free. */
+    /** Cancels running and queued commands. Registered defaults can restart when their requirements are free. */
     protected final void cancelAll() {
         scheduler.cancelAll();
     }
@@ -311,12 +312,15 @@ public abstract class OpModeCore extends LinearOpMode {
         return scheduler.isScheduled(command);
     }
 
-    /** After START, runs {@code command} whenever nothing else is using what it requires; see {@link Scheduler#setDefault}. */
+    /**
+     * Registers {@code command} to run after START whenever its requirements are free. See
+     * {@link Scheduler#setDefault}.
+     */
     protected final void setDefault(Command command) {
         scheduler.setDefault(command);
     }
 
-    /** Stops using {@code command} as a default. */
+    /** Removes a registered default and interrupts it if running. */
     protected final void removeDefault(Command command) {
         scheduler.removeDefault(command);
     }

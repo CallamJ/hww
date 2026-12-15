@@ -1,6 +1,6 @@
 package dev.cjomaa.hww.commands;
 
-/** Parts one after another. When a part finishes, the next starts and runs in the same loop. */
+/** Runs children in order. Each child starts in the same loop that its predecessor finishes. */
 final class Sequence extends Group {
     private int index;
 

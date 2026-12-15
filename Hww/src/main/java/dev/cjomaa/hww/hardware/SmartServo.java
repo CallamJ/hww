@@ -4,9 +4,9 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
 
 /**
- * A servo with the SDK {@link Servo}'s methods: {@link #setPosition(double)} from 0 to 1,
- * {@link #scaleRange(double, double)} and {@link #setDirection(Direction)}. {@link #getPosition()}
- * is the position it was last told to go to, cached once per loop, not a measurement.
+ * Positional servo with a configurable direction and range. {@link #setPosition(double)} takes a value from
+ * 0 to 1. {@link #getPosition()} reports the cached command. The servo provides no measured position through
+ * this API.
  */
 public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     private final Servo baseServo;
@@ -25,9 +25,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Returns the underlying servo controller on which this servo is situated.
-     *
-     * @return the underlying servo controller on which this servo is situated.
+     * @return the SDK controller for this servo
      * @see #getPortNumber()
      */
     @Override
@@ -36,9 +34,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Returns the port number on the underlying servo controller on which this motor is situated.
-     *
-     * @return the port number on the underlying servo controller on which this motor is situated.
+     * @return this servo's port on its controller
      * @see #getController()
      */
     @Override
@@ -47,11 +43,8 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Sets the logical direction in which this servo operates.
-     *
-     * @param direction the direction to set for this servo
+     * Sets the direction of increasing logical position.
      * @see #getDirection()
-     * @see Direction
      */
     @Override
     public void setDirection(Direction direction) {
@@ -59,9 +52,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Returns the current logical direction in which this servo is set as operating.
-     *
-     * @return the current logical direction in which this servo is set as operating.
+     * @return the servo's logical direction
      * @see #setDirection(Direction)
      */
     @Override
@@ -70,11 +61,9 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Sets the current position of the servo, expressed as a fraction of its available
-     * range. If PWM power is enabled for the servo, the servo will attempt to move to
-     * the indicated position.
-     *
-     * @param position the position to which the servo should move, a value in the range [0.0, 1.0]
+     * Sends a position command and invalidates the cached position. Motion requires PWM output to be
+     * enabled.
+     * @param position fraction of the configured range from 0 to 1
      * @see ServoController#pwmEnable()
      * @see #getPosition()
      */
@@ -85,15 +74,9 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Returns the position to which the servo was last commanded to move. Note that this method
-     * does NOT read a position from the servo through any electrical means, as no such electrical
-     * mechanism is, generally, available.
-     *
-     * @return the position to which the servo was last commanded to move, or Double.NaN
-     * if no such position is known
+     * @return the cached logical position last commanded through the SDK, or {@code Double.NaN} if unknown.
+     * This value cannot confirm that the servo has reached the target.
      * @see #setPosition(double)
-     * @see Double#NaN
-     * @see Double#isNaN()
      */
     @Override
     public double getPosition() {
@@ -101,27 +84,11 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Scales the available movement range of the servo to be a subset of its maximum range. Subsequent
-     * positioning calls will operate within that subset range. This is useful if your servo has
-     * only a limited useful range of movement due to the physical hardware that it is manipulating
-     * (as is often the case) but you don't want to have to manually scale and adjust the input
-     * to {@link #setPosition(double) setPosition()} each time.
-     *
-     * <p>For example, if scaleRange(0.2, 0.8) is set; then servo positions will be
-     * scaled to fit in that range:<br>
-     * setPosition(0.0) scales to 0.2<br>
-     * setPosition(1.0) scales to 0.8<br>
-     * setPosition(0.5) scales to 0.5<br>
-     * setPosition(0.25) scales to 0.35<br>
-     * setPosition(0.75) scales to 0.65<br>
-     * </p>
-     *
-     * <p>Note the parameters passed here are relative to the underlying full range of motion of
-     * the servo, not its currently scaled range, if any. Thus, scaleRange(0.0, 1.0) will reset
-     * the servo to its full range of movement.</p>
-     *
-     * @param min the lower limit of the servo movement range, a value in the interval [0.0, 1.0]
-     * @param max the upper limit of the servo movement range, a value in the interval [0.0, 1.0]
+     * Maps the logical range [0, 1] onto a portion of the servo's full range. For example,
+     * {@code scaleRange(0.2, 0.8)} maps {@code setPosition(0.25)} to 0.35 in the forward direction. Each
+     * call replaces the previous limits. {@code scaleRange(0, 1)} restores the full range.
+     * @param min lower limit as a fraction of full travel
+     * @param max upper limit as a fraction of full travel
      * @see #setPosition(double)
      */
     @Override
@@ -130,9 +97,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Returns an indication of the manufacturer of this device.
-     *
-     * @return the device's manufacturer
+     * @return the device manufacturer reported by the SDK
      */
     @Override
     public Manufacturer getManufacturer() {
@@ -140,11 +105,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Returns a string suitable for display to the user as to the type of device.
-     * Note that this is a device-type-specific name; it has nothing to do with the
-     * name by which a user might have configured the device in a robot configuration.
-     *
-     * @return device manufacturer and name
+     * @return the SDK product name. For the configuration name or port description, see {@link #getName()}.
      */
     @Override
     public String getDeviceName() {
@@ -152,9 +113,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Get connection information about this device in a human readable format
-     *
-     * @return connection info
+     * @return the SDK description of the device connection
      */
     @Override
     public String getConnectionInfo() {
@@ -162,9 +121,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Version
-     *
-     * @return get the version of this device
+     * @return the device version reported by the SDK
      */
     @Override
     public int getVersion() {
@@ -172,8 +129,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Resets the device's configuration to that which is expected at the beginning of an OpMode.
-     * For example, motors will reset the their direction to 'forward'.
+     * Restores the underlying device's SDK settings for a new opmode.
      */
     @Override
     public void resetDeviceConfigurationForOpMode() {
@@ -181,7 +137,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
     }
 
     /**
-     * Closes this device
+     * Closes the underlying SDK device.
      */
     @Override
     public void close() {

@@ -9,9 +9,9 @@ import java.util.Locale;
 import java.util.function.DoubleSupplier;
 
 /**
- * Holds a mechanism at a speed in its own units, using the hub's built-in loop
- * ({@code RUN_USING_ENCODER}) on the motor's encoder. Build one from the motor, then just set
- * targets: {@link Hardware} sends them at the end of every loop.
+ * Regulates one motor's speed with the hub's {@code RUN_USING_ENCODER} loop. Building the control reserves
+ * the motor. After the first {@link #setTarget}, HWW sends changes to the hub at the end of the loop. The
+ * hub continues regulating speed between opmode updates.
  * <pre>{@code
  * HubVelocityControl intake = hardware.motor("intake").hubVelocityControl()
  *         .unitsPerTick(Rev.coreHex().rpmPerTick())   // RPM
@@ -21,21 +21,15 @@ import java.util.function.DoubleSupplier;
  *
  * schedule(intake.spinUpTo(100));
  * }</pre>
- * The hub's target is a 16-bit number of ticks per second, so it can't go above
- * {@value #MAX_TICKS_PER_SECOND} ticks/s: fine for a motor's own encoder (a 6000 RPM goBILDA is
- * 2,800 ticks/s), but an 8192-count Through Bore tops out at about 240 RPM. {@link #setTarget}
- * throws past that; use {@link VelocityControl}, which corrects high speeds.
+ * The maximum target magnitude is {@value #MAX_TICKS_PER_SECOND} encoder ticks per second, about 240 RPM for
+ * an 8192-count encoder. {@link #setTarget} rejects higher speeds. {@link VelocityControl} supports higher
+ * encoder rates, acceleration limits, voltage compensation, and motor groups.
  * <p>
- * Gains (kP, kI, kD, kF) are in the hub's own units, working on raw ticks rather than
- * {@code unitsPerTick}, so numbers tuned on a {@code VelocityPID} don't carry over; kF is roughly
- * 32,767 divided by the motor's top speed in ticks/s. Unset gains keep the SDK's defaults for the
- * configured motor type, which it restores at the start of every opmode. Each gain also takes a
- * {@code DoubleSupplier} for live tuning; gains are re-sent only when one changes.
- * <p>
- * Compared with {@link VelocityControl}: the loop runs on the hub, so it keeps working however slow
- * the opmode loop gets, but there is no ramping, voltage compensation, high-speed correction or
- * motor groups. Building it takes over the motor like any control (a second control on it throws).
- * A target is sent only when it changes. Nothing moves until the first {@link #setTarget}.
+ * The hub uses raw encoder ticks for {@code kP}, {@code kI}, {@code kD}, and {@code kF}, regardless of
+ * {@code unitsPerTick}. A starting estimate for {@code kF} is 32,767 divided by maximum speed in ticks per
+ * second. The SDK restores the configured motor type's defaults each opmode. Unspecified gains retain those
+ * defaults. Each gain accepts a {@code DoubleSupplier} for live tuning. HWW sends gains only when they
+ * change.
  */
 public final class HubVelocityControl implements Updatable {
     /** The fastest target the hub's velocity loop accepts, in encoder ticks per second. */
@@ -84,8 +78,9 @@ public final class HubVelocityControl implements Updatable {
     }
 
     /**
-     * @return a command that sets the speed to {@code speed} and finishes once it's up to speed (no
-     * longer {@link #isBusy()}). It requires this control. Cancelling it leaves the speed set.
+     * @return a command that requires this control and sets the target to {@code speed} at start. It
+     * finishes when {@link #isBusy()} becomes false. Ending or canceling the command leaves the target in
+     * effect.
      */
     public Command spinUpTo(double speed) {
         return Command.build()
@@ -94,7 +89,10 @@ public final class HubVelocityControl implements Updatable {
                 .requires(this);
     }
 
-    /** @return a command that slows to a stop and finishes once stopped. It requires this control. */
+    /**
+     * @return a command equivalent to {@code spinUpTo(0)}. It requires this control and uses the same speed
+     * tolerance for completion.
+     */
     public Command spinDown() {
         return spinUpTo(0);
     }
@@ -169,7 +167,10 @@ public final class HubVelocityControl implements Updatable {
             return this;
         }
 
-        /** How close to the target speed counts as up to speed, for {@link #isBusy()}. Required. */
+        /**
+         * Sets the maximum absolute speed error for {@link #isBusy()} to report that the target has been
+         * reached. Required, in the same units as the target.
+         */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
                 throw new IllegalArgumentException("tolerance must be 0 or more");

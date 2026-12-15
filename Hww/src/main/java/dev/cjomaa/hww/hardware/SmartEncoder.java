@@ -3,21 +3,17 @@ package dev.cjomaa.hww.hardware;
 import dev.cjomaa.hww.utilities.Direction;
 
 /**
- * The encoder on a motor port, read from that port's per-loop cache, with a software zero and a
- * direction of its own. Velocities are corrected above 32,767 ticks/s. There are two kinds, told
- * apart by where they come from:
+ * Cached position and velocity on a motor port, with an independent software offset and direction. HWW
+ * corrects velocity overflow above 32,767 ticks/s.
  * <ul>
- *   <li>{@code motor.getEncoder()} follows the motor: FORWARD counts like
- *   {@link SmartMotor#getPosition()}, from the motor's zero. Reversing the motor reverses
- *   this too, and resetting the motor ({@link SmartMotor#resetEncoder()} or
- *   {@link SmartMotor#resetHubCount()}) makes this read 0 as well. Use it for the motor's own
- *   encoder, or an external one on the mechanism that motor drives.</li>
- *   <li>{@code hardware.encoder(name)} or {@code hub.encoder(port)} stands alone: FORWARD counts the
- *   way the hub does, starting from the hub's count, and nothing done to the port's motor changes
- *   it (its direction, its type, its zero, or a reset of the hub's count). Use it for an encoder
- *   that only borrows the port, such as a dead wheel or a turret encoder.</li>
+ * <li>{@code motor.getEncoder()} follows the motor's direction and zero. {@link SmartMotor#resetEncoder()}
+ * and {@link SmartMotor#resetHubCount()} also clear this view's offset. This view suits encoders on the
+ * mechanism the motor drives.</li>
+ * <li>{@code hardware.encoder(name)} and {@code hub.encoder(port)} follow the hub's raw count direction and
+ * preserve continuity across motor resets. Motor direction, type, and software zero have no effect on this
+ * view. This suits independent encoders such as dead wheels.</li>
  * </ul>
- * Either way, {@link #setDirection} and the zeroing methods here affect only this object.
+ * {@link #setDirection} and the zeroing methods on this view affect only this encoder.
  */
 public class SmartEncoder {
     private final SmartMotor port;

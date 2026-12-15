@@ -5,13 +5,13 @@ package dev.cjomaa.hww.utilities;
  * or reflection for the season's field. Then {@code robot.fromRed(pose)} takes a waypoint written
  * for red and returns the waypoint for the current alliance.
  * <p>
- * Coordinates are FTC field coordinates, with the origin at the centre of the field, the same as
+ * Coordinates are FTC field coordinates, with the origin at the center of the field, the same as
  * the AprilTag and Limelight field poses. Only x, y and heading change; z, pitch, roll and the
  * acquisition time are kept. Each one is its own inverse: applying it twice gives the pose back,
  * so it maps red to blue and blue to red alike.
  */
 public enum FieldSymmetry {
-    /** Turned half a turn about the field centre: (x, y, heading) becomes (-x, -y, heading + 180). */
+    /** Turned half a turn about the field center: (x, y, heading) becomes (-x, -y, heading + 180). */
     ROTATIONAL {
         @Override
         public Pose apply(Pose pose) {

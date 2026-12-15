@@ -1,6 +1,6 @@
 package dev.cjomaa.hww.commands;
 
-/** The first part and the others together, done when the first part is; any others still running are interrupted. */
+/** Runs all children concurrently and interrupts unfinished children when the first listed command completes. */
 final class Deadline extends Group {
     private boolean[] finished;   // index 0 is the deadline itself
 

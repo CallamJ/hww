@@ -61,7 +61,7 @@ public final class Rev {
         return gearing;
     }
 
-    /** @return the actual ratio of the UltraPlanetary cartridge labelled {@code nominal}:1. */
+    /** @return the actual ratio of the UltraPlanetary cartridge labeled {@code nominal}:1. */
     @SuppressLint("SwitchIntDef") // the cases are the ratios themselves; there are no named constants
     public static double ultraPlanetaryRatio(@UltraPlanetaryCartridge int nominal) {
         switch (nominal) {

@@ -15,19 +15,17 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * One frame of Limelight output. Targeting values are only meaningful when {@link #isValid()} is
- * true; the SDK reports zeros otherwise.
+ * One frame of Limelight output. Check {@link #isValid()} before using targeting values. The SDK can return
+ * the last frame repeatedly after a disconnect.
  * <p>
- * The SDK keeps returning the last frame forever if the Limelight stops answering. So once a result
- * is older than its age limit ({@link #DEFAULT_MAX_AGE_MS} unless changed with
- * {@link dev.cjomaa.hww.hardware.SmartLimelight3A#setMaxResultAgeMs(double)}),
- * it reports nothing: {@link #isValid()} is false, the target lists and bot poses are empty, and
- * Python output is an empty array. Frame details such as {@link #getAgeMs()} stay available.
+ * Once a frame exceeds the age limit, {@link #isValid()} returns false. Target lists, robot poses, and
+ * Python output are empty. Frame metadata such as {@link #getAgeMs()} remains available. The default limit
+ * is {@link #DEFAULT_MAX_AGE_MS}. Configure it with
+ * {@link dev.cjomaa.hww.hardware.SmartLimelight3A#setMaxResultAgeMs(double)}.
  * <p>
- * Results come back typed by pipeline: {@link #getFiducials()}, {@link #getColorTargets()},
- * {@link #getDetections()}, {@link #getBarcodes()}, {@link #getClassifications()} and
- * {@link #getPythonOutput()}. {@link #getTargets()} returns the positioned ones from whichever
- * pipeline is running, for code that just needs to aim at something.
+ * {@link #getTargets()} combines detections that have an image position. Pipeline-specific results are
+ * available through {@link #getFiducials()}, {@link #getColorTargets()}, {@link #getDetections()},
+ * {@link #getBarcodes()}, {@link #getClassifications()}, and {@link #getPythonOutput()}.
  */
 public final class LimelightResult {
     /** Results older than this report nothing; matches the SDK's own 250 ms "connected" cut-off. */
@@ -52,7 +50,7 @@ public final class LimelightResult {
         this.maxAgeMs = maxAgeMs;
     }
 
-    /** @return the SDK result, for anything not covered here. */
+    /** @return the underlying SDK result, including data that may exceed HWW's age limit */
     public LLResult getRaw() {
         return result;
     }
@@ -94,8 +92,7 @@ public final class LimelightResult {
     }
 
     /**
-     * @return the Limelight's own monotonic timestamp for this frame. Compare two results' values
-     * to tell whether a new frame has arrived.
+     * @return this frame's monotonic timestamp from the camera. Repeated timestamps identify the same frame.
      */
     public double getFrameTimestamp() {
         return result.getTimestamp();
@@ -188,7 +185,7 @@ public final class LimelightResult {
         return isFresh() ? allDetections() : Collections.<NeuralDetection>emptyList();
     }
 
-    /** @return detections labelled {@code className}, in the Limelight's order. */
+    /** @return detections labeled {@code className}, in the Limelight's order. */
     public List<NeuralDetection> getDetections(String className) {
         List<NeuralDetection> matching = new ArrayList<>();
         for (NeuralDetection detection : getDetections()) {

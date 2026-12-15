@@ -5,14 +5,13 @@ import java.util.function.DoubleUnaryOperator;
 import java.util.function.LongSupplier;
 
 /**
- * The engine behind {@code PositionControl.Builder.absolute}: one position from a <b>relative</b>
- * sensor (a quadrature encoder: fine and smooth, but only counts movement and keeps any slip) and an
- * <b>absolute</b> one (a potentiometer or analog encoder: always knows the true position, but noisy),
- * both already in mechanism units. It starts from the absolute sensor, follows the relative one's
- * changes straight away, and pulls toward the absolute one with a weight based on elapsed time, so
- * noise averages out and slips are corrected over about the time constant (a complementary filter).
- * An infinite time constant takes only the starting position. Reading it more than once in a loop is
- * fine: corrections scale with the time since the last read.
+ * Combines a relative position sensor and an absolute sensor in mechanism units for
+ * {@code PositionControl.Builder.absolute}. The initial estimate comes from the absolute reading. Each
+ * subsequent read adds the relative sensor's displacement, then applies a fraction of the difference between
+ * the absolute reading and the estimate.
+ * <p>
+ * The correction weight depends on elapsed time since the previous read. An infinite time constant disables
+ * correction after initialization.
  */
 final class FusedPosition {
     private final DoubleSupplier relative;
@@ -85,8 +84,7 @@ final class FusedPosition {
     }
 
     /**
-     * @return how far the absolute sensor disagreed with the relative one at the last read, before
-     * correcting. Hovering near 0 is healthy; a gap that grows as the mechanism moves means one of the scales is off; jumps are slips.
+     * @return the last absolute reading minus the estimated position before correction, in mechanism units
      */
     double getDisagreement() {
         return disagreement;

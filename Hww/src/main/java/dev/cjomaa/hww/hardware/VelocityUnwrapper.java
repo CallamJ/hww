@@ -29,7 +29,7 @@ final class VelocityUnwrapper {
         this.clock = nanoClock;
     }
 
-    /** Feeds a position reading. Call it before {@link #correct} with the same loop's position. */
+    /** Records the current position before {@link #correct} processes velocity for the same loop. */
     void observe(int position) {
         long now = clock.getAsLong();
         if (!started) {
@@ -47,7 +47,7 @@ final class VelocityUnwrapper {
         lastNanos = now;
     }
 
-    /** @return {@code reported} with the wraps put back. */
+    /** @return the reported velocity corrected for signed 16-bit overflow */
     double correct(double reported) {
         int low = (int) reported & 0xFFFF;
         long value = low + (long) (low % 20 / 4) * WRAP;
@@ -56,9 +56,9 @@ final class VelocityUnwrapper {
     }
 
     /**
-     * The median of the last three estimates, so one bad one (say, a reset done on the raw SDK motor) can't
-     * throw it off. Until there are three, their average; with none, 0, so a mechanism already
-     * spinning faster than about 160,000 ticks/s reads wrong on the very first reading only.
+     * Estimates velocity from the median of the last three position-based estimates to reject isolated
+     * outliers. With fewer samples, uses their mean or zero if none exist. Initial speeds above about
+     * 160,000 ticks/s can produce an incorrect first reading.
      */
     private double estimate() {
         double a = estimates[0], b = estimates[1], c = estimates[2];

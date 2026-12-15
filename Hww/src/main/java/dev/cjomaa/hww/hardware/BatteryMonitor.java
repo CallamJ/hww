@@ -4,12 +4,12 @@ import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
 
 /**
- * The robot's battery voltage, read every so often and smoothed. A battery read is its own request
- * to the hub, separate from the per-loop bulk read, so it costs a few milliseconds: it only happens
- * once something has asked for the voltage, and then at most once per interval.
+ * Samples the hub's input voltage on the first call to {@link #getVoltage()} and at most once per interval
+ * afterward. Each sample requires a separate hub request. Valid readings after the first contribute half of
+ * the new smoothed value.
  */
 final class BatteryMonitor {
-    /** Readings below this are treated as failed reads rather than a real battery. */
+    /** Minimum accepted battery voltage in volts. */
     static final double MIN_VALID_VOLTS = 7;
     private static final double MAX_VALID_VOLTS = 20;
     /** How much of each new reading goes into the smoothed value. */
@@ -35,7 +35,7 @@ final class BatteryMonitor {
         intervalNanos = intervalMs * 1_000_000L;
     }
 
-    /** Called at the start of every loop: reads again if someone uses the voltage and the interval has passed. */
+    /** Samples at loop start if periodic sampling is active and the interval has elapsed. */
     void update() {
         if (inUse && clock.getAsLong() - lastReadNanos >= intervalNanos) {
             readNow();
@@ -67,8 +67,8 @@ final class BatteryMonitor {
     }
 
     /**
-     * Scales {@code power} by {@code referenceVolts} / {@code batteryVolts}, so the motor gets the same
-     * voltage whatever the battery, then limits it to ±1. Leaves it unscaled without compensation or a valid battery reading.
+     * Multiplies {@code power} by {@code referenceVolts / batteryVolts} when compensation is enabled and a
+     * valid reading is available. Always clamps the result to [-1, 1].
      */
     static double compensate(double power, double referenceVolts, double batteryVolts) {
         if (referenceVolts > 0 && batteryVolts >= MIN_VALID_VOLTS) {

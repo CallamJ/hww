@@ -1,6 +1,6 @@
 package dev.cjomaa.hww.hardware;
 
-/** Something {@link Hardware} runs once per loop, e.g. a {@link PositionControl}. */
+/** A component that {@link Hardware} updates once per init or active loop, such as a position control. */
 interface Updatable {
     void update();
 }

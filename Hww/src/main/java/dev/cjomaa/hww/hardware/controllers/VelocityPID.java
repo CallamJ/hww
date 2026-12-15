@@ -5,12 +5,12 @@ import dev.cjomaa.hww.hardware.filters.DataFilter;
 import java.util.function.DoubleSupplier;
 
 /**
- * Velocity control: output = kP·error + integral + kD·(error change per second)
- * + kV·target + kS·sign(target) + feedforward. Most of the power usually comes from kV.
- * The loop always runs; see {@link BasePIDController} for how time and the integral are handled.
+ * Velocity controller with PID feedback and speed feedforward. The feedforward terms {@code kV * target} and
+ * {@code kS * sign(target)} depend on the requested speed. Additional feedforward functions contribute to
+ * the same output. See {@link BasePIDController} for timing and integral limits.
  * <p>
- * Usually you hand this to a {@code VelocityControl}, which works in mechanism units and decides
- * when the mechanism is up to speed. To use it directly:
+ * {@code VelocityControl} evaluates speed tolerance separately. The following example calculates motor power
+ * directly.
  * <pre>{@code
  * VelocityPID flywheel = VelocityPID.builder()
  *         .kP(0.0005).kV(0.00042).kS(0.03)

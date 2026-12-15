@@ -18,43 +18,37 @@ import java.util.Set;
 import java.util.function.UnaryOperator;
 
 /**
- * A path for {@link PedroDrive}, and the command that drives it. Start one from {@code robot.drive}
- * and add segments, each ending at a waypoint (a {@link Pose}, in inches and degrees):
+ * A sequence of line and curve segments that runs as one drive command. Each segment ends at a {@link Pose}
+ * in inches and degrees.
  * <pre>{@code
  * robot.drive.fromRed()
  *         .lineTo(PICKUP).backwards()
  *         .curveTo(SCORE, CONTROL).tangent()
  *         .lineTo(PARK).facing(GOAL).maxSpeed(30)
  * }</pre>
+ * The command requires {@code robot.drive}. Each run builds a Pedro path from the follower's current pose.
+ * Later segments start at the preceding waypoint.
  * <ul>
- * <li><b>Where</b>: the first segment starts wherever the robot is when the command starts; each
- * later one starts at the waypoint before it.</li>
- * <li><b>Heading</b>: each segment turns steadily, the short way, from the heading it starts with
- * (the robot's, or where the segment before left it) to its waypoint's. A rule written after a
- * segment changes that segment only: {@link #tangent()}, {@link #backwards()},
- * {@link #keepHeading()}, {@link #facing(Pose)} or {@link #turnWithin(double)}. Other than
- * {@code turnWithin}, they ignore the waypoint's heading.</li>
- * <li><b>Flow</b>: the whole path is one Pedro path, so with Pedro's path skip on (the default) the
- * robot carries on through waypoints without braking and stops only at the last. To stop at a
- * waypoint, end the path there and start another, e.g. in a {@code sequence}.</li>
- * <li><b>Speed</b>: {@link #maxSpeed(double)} after a segment limits that segment, and before the
- * first ({@code robot.drive.maxSpeed(30)}) the whole path; a segment's own limit wins.</li>
- * <li><b>Finishing</b>: done once Pedro is done: holding the last waypoint and settled (with
- * Pedro's hold end on, the default), or stopped. Interrupted, the robot holds where it is.</li>
- * <li><b>Already there</b>: a first segment shorter than half an inch, from where the robot is, is
- * skipped. If that leaves nothing, the robot holds the last waypoint instead, turning in place,
- * and the command finishes like {@link PedroDrive#turnTo}.</li>
- * <li><b>Mistakes</b> throw as the path is written, naming the segment: a later segment shorter than
- * half an inch, a second heading rule or speed for one segment, or adding to a path after it
- * has started.</li>
+ * <li><b>Heading.</b> Each segment interpolates along the shortest turn to its endpoint heading.
+ * {@link #tangent()}, {@link #backwards()}, {@link #keepHeading()}, and {@link #facing(Pose)} replace that
+ * heading for the preceding segment. {@link #turnWithin(double)} changes when the turn finishes.</li>
+ * <li><b>Waypoints.</b> With Pedro's default path skipping, the follower continues through intermediate
+ * waypoints without braking for a stop. To stop at a waypoint, split the motion into separate path
+ * commands.</li>
+ * <li><b>Speed.</b> {@code robot.drive.maxSpeed(30)} limits the whole path. {@link #maxSpeed(double)} after
+ * a segment overrides that limit for the segment.</li>
+ * <li><b>Completion.</b> The command ends when {@code follower.isBusy()} returns false. Interruption holds
+ * the current pose.</li>
+ * <li><b>Short segments.</b> The command skips leading segments shorter than half an inch. If all segments
+ * are skipped, the follower holds the final waypoint and uses the completion criteria of
+ * {@link PedroDrive#turnTo}.</li>
  * </ul>
- * Every path requires {@code robot.drive}, so a new drive command interrupts the one in progress.
- * Pedro's path is built when the command starts, so a path can be run again from somewhere else.
+ * The builder rejects later segments shorter than half an inch, duplicate heading or speed settings on a
+ * segment, and changes after the first run starts.
  */
 public final class DrivePath implements Command {
     /**
-     * Segments shorter than this go nowhere: a first one is skipped, a later one throws. Pedro's own
-     * line throws at zero length.
+     * Minimum segment length in inches. Shorter leading segments are skipped at start.
      */
     static final double MIN_SEGMENT_INCHES = 0.5;
 
@@ -82,18 +76,16 @@ public final class DrivePath implements Command {
     }
 
     /**
-     * Adds a Bézier curve to {@code end}, pulled toward the control points (in order from the
-     * segment's start). One control point makes a gentle arc; it doesn't pass through it. Control
-     * points' headings are ignored.
+     * Adds a Bézier curve to {@code end}. Control points shape the curve in the order supplied. The curve
+     * need not pass through them, and their headings are ignored.
      */
     public DrivePath curveTo(Pose end, Pose control, Pose... moreControls) {
         return add(Kind.CURVE, "curveTo", end, prepend(control, moreControls));
     }
 
     /**
-     * Adds one smooth curve that passes through every point in order, ending at the last, which is
-     * this segment's waypoint. Only the last point's heading is used. Keep it to a few points: one
-     * curve through many can swing wide between them.
+     * Adds one Bézier curve through all supplied points in order. The last point defines the endpoint and
+     * heading. With many points, the curve can deviate substantially between them.
      */
     public DrivePath curveThrough(Pose first, Pose second, Pose... more) {
         Pose[] all = prepend(first, prepend(second, more));
@@ -103,12 +95,12 @@ public final class DrivePath implements Command {
     // ---------------------------------------------------------------------------------------------
     // Heading rules and speed, for the segment just added
 
-    /** The last segment faces along the path, the way it's going. */
+    /** Aligns the robot's heading with the direction of travel along the last segment. */
     public DrivePath tangent() {
         return setHeading(HeadingRule.TANGENT, 1, null, "tangent()");
     }
 
-    /** The last segment drives backwards along the path. */
+    /** Faces the robot opposite the direction of travel along the last segment. */
     public DrivePath backwards() {
         return setHeading(HeadingRule.BACKWARDS, 1, null, "backwards()");
     }
@@ -125,8 +117,8 @@ public final class DrivePath implements Command {
     }
 
     /**
-     * The last segment finishes turning to its waypoint's heading {@code fraction} of the way along
-     * (0.3: within the first 30% of its length), then holds it.
+     * Completes the last segment's turn by {@code fraction} of its length, then holds the endpoint heading.
+     * For example, {@code 0.3} completes the turn in the first 30%.
      */
     public DrivePath turnWithin(double fraction) {
         if (!(fraction > 0 && fraction <= 1)) {
@@ -137,8 +129,7 @@ public final class DrivePath implements Command {
     }
 
     /**
-     * The last segment drives no faster than {@code inchesPerSecond}, slowing down once it gets
-     * there. Needs Pedro's Foresight algorithm (the default).
+     * Sets the last segment's maximum speed in inches per second. Requires Pedro's Foresight algorithm.
      */
     public DrivePath maxSpeed(double inchesPerSecond) {
         checkNotStarted();
@@ -346,8 +337,8 @@ public final class DrivePath implements Command {
     }
 
     /**
-     * A path before its first segment, from {@code robot.drive.fromRed()}, {@code fromBlue()} or
-     * {@code maxSpeed(..)}; each can be given once, in any order, then add a segment.
+     * Configures alliance mapping and a path-wide speed limit before the first segment. Each option can be
+     * set once, in either order.
      */
     public static final class Start {
         private final PedroDrive drive;

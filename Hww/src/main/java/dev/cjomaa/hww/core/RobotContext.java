@@ -3,7 +3,7 @@ package dev.cjomaa.hww.core;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import dev.cjomaa.hww.hardware.Hardware;
 
-/** What a {@link Robot} is built from: this opmode run's hardware, display and alliance. */
+/** Hardware, display, and alliance supplied to the {@link Robot} constructor for one opmode run. */
 public final class RobotContext {
     private final Hardware hardware;
     private final HardwareMap hardwareMap;

@@ -116,8 +116,9 @@ public final class MatchStateConfig<R extends Robot> {
         }
 
         /**
-         * Decide at each user INIT whether to keep, discard or restore a fresh sample.
-         * The default gives just the next opmode a chance. See {@link MatchStatePolicy}.
+         * Selects the policy for each user INIT while a sample is valid. By default, the next user INIT
+         * restores the sample for a matching teleop or discards it. {@link MatchStatePolicy} can retain the
+         * sample until a later INIT without extending its lifetime.
          */
         public Builder<R> policy(MatchStatePolicy policy) {
             this.policy = Objects.requireNonNull(policy, "policy");

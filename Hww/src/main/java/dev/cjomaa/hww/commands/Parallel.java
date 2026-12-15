@@ -1,6 +1,6 @@
 package dev.cjomaa.hww.commands;
 
-/** Parts together, done when all are. */
+/** Runs all children concurrently until every child completes. */
 final class Parallel extends Group {
     private boolean[] finished;
 

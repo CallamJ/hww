@@ -5,9 +5,9 @@ import dev.cjomaa.hww.utilities.Pose;
 import java.util.Objects;
 
 /**
- * A teleop for a {@link Robot}: name the robot, and it's built for you as {@link #robot}. Like
- * autos, each alliance gets its own opmode; share the code in one class and add a one-line class
- * per alliance:
+ * Teleop with a shared {@link Robot} definition. At INIT, HWW constructs {@link #robot} and restores
+ * eligible measurements from {@link #matchStateConfig()} before {@link #onInitialize()}. A restored pose
+ * takes precedence over {@link #startPose()}.
  * <pre>{@code
  * public abstract class MainTeleOp extends RobotTeleOp<Chip> {
  *     @Override protected void onInitialize() {
@@ -23,8 +23,7 @@ import java.util.Objects;
  *     @TeleOp(name = "Blue TeleOp") public static class Blue extends MainTeleOp implements BlueAlliance {}
  * }
  * }</pre>
- * HWW builds the robot and restores any measurements selected by {@link #matchStateConfig()}
- * before {@link #onInitialize()}. A restored pose takes the place of {@link #startPose()}.
+ * The example registers one opmode per alliance and shares the teleop logic between them.
  */
 public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
     /** The robot, built before {@link #onInitialize()}. */
@@ -33,14 +32,18 @@ public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
     private boolean restored;
 
     /**
-     * The alliance this teleop plays for: red if the opmode {@code implements RedAlliance}, blue if
-     * it {@code implements BlueAlliance}. Neither or both throws at INIT. You can override it instead.
+     * By default, HWW determines the alliance at INIT from {@link RedAlliance} or {@link BlueAlliance}.
+     * Override this method to select the alliance another way.
+     * @throws IllegalStateException if the default implementation finds both markers or neither
      */
     protected Alliance alliance() {
         return Alliance.ofOpMode(this);
     }
 
-    /** Where to start if no pose was restored. Null (the default) leaves the robot's pose alone. */
+    /**
+     * @return the initial field pose if none was restored, or {@code null} (the default) to retain the
+     * robot's initial estimate
+     */
     protected Pose startPose() {
         return null;
     }

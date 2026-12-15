@@ -3,16 +3,13 @@ package dev.cjomaa.hww.hardware;
 import androidx.annotation.NonNull;
 
 /**
- * How a {@link PositionControl} mechanism is allowed to move, and so how a requested target is
- * turned into the position it actually goes to. The choice is made when the target is set.
+ * Maps a requested {@link PositionControl} target to a position the mechanism can reach. Angular travel
+ * defaults to a 360° period. A period of 1 represents revolutions and {@code 2 * Math.PI} represents
+ * radians.
  * <p>
- * The angle-based options assume degrees (positions repeating every 360); pass a period for other
- * units, e.g. 1 for revolutions or {@code 2 * Math.PI} for radians.
- * <p>
- * {@link #continuous} and {@link #wrapped} sometimes have two equally good ways to reach a target,
- * e.g. exactly half a turn away. So a noisy sensor or a target that wobbles each loop can't make the
- * mechanism flip between them, they keep their previous choice unless the other is better by more
- * than a margin: 1/36 of the period (10 degrees) by default; change it with {@link #hysteresis}.
+ * {@link #continuous} and {@link #wrapped} retain the previous choice of turn when two routes have similar
+ * lengths. This prevents changes in direction from small sensor or target fluctuations near a tie.
+ * {@link #hysteresis} sets the switching margin, which defaults to 1/36 of a period (10°).
  */
 public final class Travel {
     private enum Kind { FREE, CONTINUOUS, WRAPPED, CLAMPED }
@@ -31,12 +28,12 @@ public final class Travel {
         this.hysteresis = hysteresis;
     }
 
-    /** No limits and no wrapping: the target is used as given. The default. */
+    /** Uses the requested position directly, without limits or wrapping. This is the default. */
     public static Travel free() {
         return new Travel(Kind.FREE, 0, 0, 0, 0);
     }
 
-    /** Turns forever (slip-ring turret, swerve steering): takes the short way round. */
+    /** Allows unlimited rotation and initially selects the nearest equivalent angle in degrees. */
     public static Travel continuous() {
         return continuous(360);
     }
@@ -48,10 +45,10 @@ public final class Travel {
     }
 
     /**
-     * Turns, but must stay within [min, max], e.g. a cabled turret: the target wraps to whichever
-     * equivalent angle (the target ± whole turns) inside the range is nearest. If none is inside (only
-     * possible with less than a full turn of range), goes to the end of the range nearest the target.
-     * Unlike {@link #clamped}, asking for 350 with a range of -270 to 270 goes to -10, not 270.
+     * Selects an equivalent angle within {@code [min, max]} degrees, initially choosing the one closest to
+     * the current position. If no equivalent angle fits, the nearer endpoint by angular distance becomes the
+     * target. For example, a request of 350° within [-270°, 270°] resolves to -10°. {@link #clamped} would
+     * select 270°.
      */
     public static Travel wrapped(double min, double max) {
         return wrapped(min, max, 360);
@@ -74,11 +71,10 @@ public final class Travel {
     }
 
     /**
-     * Sets how much better another way to reach the target must be before {@link #continuous} or
-     * {@link #wrapped} switches to it, in position units (default 1/36 of the period). Raise it for
-     * noisy sensors or targets; 0 always takes the strictly best way.
-     *
-     * @return a copy of this travel with the margin
+     * Sets the minimum improvement in travel distance required to switch between equivalent targets or range
+     * endpoints. The alternative must reduce the distance by more than this margin. The default is 1/36 of
+     * the period. Zero permits switching for any reduction.
+     * @return a copy with the specified margin
      */
     public Travel hysteresis(double margin) {
         if (kind != Kind.CONTINUOUS && kind != Kind.WRAPPED) {
@@ -90,14 +86,15 @@ public final class Travel {
         return new Travel(kind, min, max, period, margin);
     }
 
-    /** @return the position to actually go to when {@code requested} is asked for from {@code current}. */
+    /** @return the target selected for {@code requested} from {@code current} without a previous target */
     double chooseTarget(double requested, double current) {
         return chooseTarget(requested, current, Double.NaN);
     }
 
     /**
-     * @param previous the target chosen last time, or NaN if none
-     * @return the position to actually go to when {@code requested} is asked for from {@code current}
+     * @param previous the last selected target, or {@code NaN} for the first selection
+     * @return the target selected for {@code requested} from {@code current} after applying travel limits
+     * and hysteresis
      */
     double chooseTarget(double requested, double current, double previous) {
         switch (kind) {
@@ -135,9 +132,8 @@ public final class Travel {
     }
 
     /**
-     * For continuous travel: if the mechanism ended up more than half a turn plus the margin from
-     * {@code target} (e.g. pushed round, or a sensor that wraps at ±180), returns the equivalent
-     * target the short way from {@code current}; otherwise {@code target} unchanged.
+     * For continuous travel, selects the nearest equivalent target when the position error exceeds half a
+     * period plus the hysteresis margin. Otherwise retains {@code target}.
      */
     double reanchor(double target, double current) {
         if (kind != Kind.CONTINUOUS) {

@@ -7,13 +7,13 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A smooth path from a start to a goal that never exceeds a top speed or acceleration: speed up,
- * cruise, slow down, arriving at the goal stopped. Short moves never reach top speed (a triangle
- * instead of a trapezoid).
+ * Plans motion to a stationary goal with speed and acceleration limits. Short moves can have a triangular
+ * velocity profile with no cruise phase. If the initial velocity points away from the goal or exceeds the
+ * speed limit, the profile brakes first. When the stopping distance exceeds the remaining travel, the
+ * profile overshoots and returns to the goal.
  * <p>
- * The start can already be moving. If it's moving away from the goal, faster than the top speed,
- * or too fast to stop in time, the profile first brakes, overshooting and coming back if it must.
- * Units are whatever you use: e.g. degrees, degrees per second, degrees per second squared.
+ * Use consistent units for position, velocity, and acceleration, such as degrees, degrees per second, and
+ * degrees per second squared.
  */
 public final class TrapezoidProfile {
     private static final double EPSILON = 1e-9;
@@ -44,7 +44,7 @@ public final class TrapezoidProfile {
         this.totalTime = time;
     }
 
-    /** @return where the profile is, how fast and how hard it's accelerating, {@code t} seconds in. */
+    /** @return position, velocity, and acceleration {@code t} seconds after the profile starts */
     public State sample(double t) {
         double start = 0;
         for (Segment segment : segments) {

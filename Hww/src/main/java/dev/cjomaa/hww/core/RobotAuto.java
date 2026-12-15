@@ -8,9 +8,10 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * An autonomous for a {@link Robot}: name the robot, say where it starts, and give the routine.
- * Write one class per routine, with its poses written once for one alliance, and a one-line class
- * per alliance:
+ * Autonomous opmode with a shared {@link Robot} definition. At INIT, HWW constructs {@link #robot} and
+ * applies {@link #startPose()} before {@link #onInitialize()}. At START, HWW calls {@link #onRun()}, then
+ * builds and schedules {@link #routine()}. The routine can use selections made in {@link #onInitLoop()}.
+ * Telemetry reports its elapsed time.
  * <pre>{@code
  * public abstract class FarAuto extends RobotAuto<Chip> {
  *     static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45);   // red's
@@ -24,13 +25,9 @@ import java.util.Objects;
  *     @Autonomous(name = "Blue Far") public static class Blue extends FarAuto implements BlueAlliance {}
  * }
  * }</pre>
- * {@code fromRed} maps red's poses to blue's by the robot's {@link Robot#fieldSymmetry()};
- * {@code robot.drive} comes from {@link PedroRobot}. The SDK only runs opmode classes that are
- * top-level or {@code static}.
- * The robot is built and moved to {@link #startPose()} at INIT, before {@link #onInitialize()}.
- * {@link #routine()} is built when start is pressed, right after {@link #onRun()}, so it can use
- * anything worked out during init (e.g. in {@link #onInitLoop()}), and then scheduled. Telemetry
- * shows how long the routine ran.
+ * The example shares one routine between two alliance-specific opmodes. {@code fromRed} maps poses using
+ * {@link Robot#fieldSymmetry()}. {@link PedroRobot} provides {@code robot.drive}. The SDK requires
+ * registered opmode classes to be top-level or static.
  */
 public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     /** The robot, built before {@link #onInitialize()}. */
@@ -59,17 +56,21 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     private double endedAfterSeconds = Double.NaN;
 
     /**
-     * The alliance this auto plays for: red if the opmode {@code implements RedAlliance}, blue if it
-     * {@code implements BlueAlliance}. Neither or both throws at INIT. You can override it instead.
+     * By default, HWW determines the alliance at INIT from {@link RedAlliance} or {@link BlueAlliance}.
+     * Override this method to select the alliance another way.
+     * @throws IllegalStateException if the default implementation finds both markers or neither
      */
     protected Alliance alliance() {
         return Alliance.ofOpMode(this);
     }
 
-    /** Where the robot starts on the field, for {@link #getAlliance()}; null leaves it as the robot set it up. */
+    /**
+     * @return the initial field pose for {@link #getAlliance()}, or {@code null} to retain the robot's
+     * initial estimate
+     */
     protected abstract Pose startPose();
 
-    /** The auto itself. Built when start is pressed, right after {@link #onRun()}. */
+    /** @return the command HWW schedules after {@link #onRun()} for the first active loop */
     protected abstract Command routine();
 
     /**

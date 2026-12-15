@@ -8,14 +8,15 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
- * A command made from lambdas; start from {@link Command#build()}:
+ * Configures a command with callbacks for each stage of its lifecycle. Each builder method modifies this
+ * instance.
  * <pre>{@code
  * Command liftUp = Command.build()
  *         .onStart(() -> lift.setTarget(28))
  *         .doneWhen(() -> !lift.isBusy())
  *         .requires(lift);
  * }</pre>
- * Without {@link #doneWhen} it runs until interrupted.
+ * Without {@link #doneWhen}, the command runs until interrupted.
  */
 public final class CommandBuilder implements Command {
     private static final Runnable NOTHING = () -> {};
@@ -29,31 +30,31 @@ public final class CommandBuilder implements Command {
     CommandBuilder() {
     }
 
-    /** Runs once when the command begins. */
+    /** Sets the callback invoked once at the start of each run. */
     public CommandBuilder onStart(Runnable start) {
         this.start = start;
         return this;
     }
 
-    /** Runs every loop while the command runs. */
+    /** Sets the callback invoked each loop before the completion test. */
     public CommandBuilder onUpdate(Runnable update) {
         this.update = update;
         return this;
     }
 
-    /** When the command is finished, checked after each update. */
+    /** Sets the completion test evaluated after each update. Returning true ends the command normally. */
     public CommandBuilder doneWhen(BooleanSupplier done) {
         this.done = done;
         return this;
     }
 
-    /** Runs once when the command stops, with {@code true} if it was interrupted. */
+    /** Sets the callback invoked at the end of each run. Its argument is true on interruption. */
     public CommandBuilder onEnd(Consumer<Boolean> end) {
         this.end = end;
         return this;
     }
 
-    /** Adds what the command uses, usually controls. */
+    /** Adds resources to the set reserved by this command and returns the same builder. */
     @Override
     public CommandBuilder requires(Object... more) {
         requirements.addAll(Arrays.asList(more));

@@ -67,9 +67,9 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * @param distanceUnit The unit the distance should be returned in
-     * @return distance to the closest obstruction directly in front of the color sensor
-     * @throws IllegalStateException if this color sensor does not support distance sensing. You can check this programmatically by calling hasDistanceSensing().
+     * @param distanceUnit unit for the returned distance
+     * @return the cached distance to the nearest obstruction in front of the sensor
+     * @throws IllegalStateException if {@link #hasDistanceSensing()} returns false
      */
     public double getDistance(DistanceUnit distanceUnit) {
         if (distanceCacheMm != null) {
@@ -81,8 +81,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * @implNote if this method returns false on a color sensor object, then calling getDistance() on that object will throw an IllegalStateException
-     * @return whether this color sensor supports distance sensing.
+     * @return whether the underlying device supports {@link #getDistance(DistanceUnit)}
      */
     public boolean hasDistanceSensing() {
         return distanceCacheMm != null;
@@ -105,9 +104,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * Reads the colors from the sensor
-     *
-     * @return the current set of colors from the sensor
+     * @return the cached normalized color channels
      */
     @Override
     public NormalizedRGBA getNormalizedColors() {
@@ -115,9 +112,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * Returns an indication of the manufacturer of this device.
-     *
-     * @return the device's manufacturer
+     * @return the device manufacturer reported by the SDK
      */
     @Override
     public Manufacturer getManufacturer() {
@@ -125,11 +120,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * Returns a string suitable for display to the user as to the type of device.
-     * Note that this is a device-type-specific name; it has nothing to do with the
-     * name by which a user might have configured the device in a robot configuration.
-     *
-     * @return device manufacturer and name
+     * @return the SDK product name. For the configuration name or port description, see {@link #getName()}.
      */
     @Override
     public String getDeviceName() {
@@ -137,9 +128,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * Get connection information about this device in a human readable format
-     *
-     * @return connection info
+     * @return the SDK description of the device connection
      */
     @Override
     public String getConnectionInfo() {
@@ -147,9 +136,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * Version
-     *
-     * @return get the version of this device
+     * @return the device version reported by the SDK
      */
     @Override
     public int getVersion() {
@@ -157,8 +144,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * Resets the device's configuration to that which is expected at the beginning of an OpMode.
-     * For example, motors will reset the their direction to 'forward'.
+     * Restores the underlying device's SDK settings for a new opmode.
      */
     @Override
     public void resetDeviceConfigurationForOpMode() {
@@ -166,7 +152,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     /**
-     * Closes this device
+     * Closes the underlying SDK device.
      */
     @Override
     public void close() {

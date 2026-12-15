@@ -3,8 +3,8 @@ package dev.cjomaa.hww.hardware;
 import dev.cjomaa.hww.utilities.Direction;
 
 /**
- * An absolute encoder that reports its angle as a voltage, rising evenly over one turn: Axon servo
- * feedback, analog magnetic encoders, and similar.
+ * Measures shaft angle from a voltage that varies linearly over one revolution. Readings are in encoder
+ * degrees. For geared mechanisms, {@code Gearing.encoder(360)} converts these readings to mechanism units.
  * <pre>{@code
  * AnalogEncoder steer = new AnalogEncoder(hardware.controlHub().analog(0));
  * steer.setVoltageRange(0.02, 3.28);   // if it doesn't quite reach 0 V and 3.3 V
@@ -18,28 +18,20 @@ import dev.cjomaa.hww.utilities.Direction;
  * motor.positionControl(armEncoder::getTotalAngle)
  *      .unitsPerTick(Gearing.encoder(360).stage(20, 60).degreesPerTick())...
  * }</pre>
- * Readings are always in degrees of the encoder's own shaft, like a motor encoder's ticks; whatever
- * uses them is told how they become mechanism units ({@code Gearing.encoder(360)}, since a sensor
- * reporting degrees counts 360 per turn).
  * <p>
- * <b>Absolute only within one turn of the encoder.</b> On the mechanism itself (1:1), the angle is
- * known at power-on. Geared, one encoder turn covers less of the mechanism (a third, through a
- * 20 -> 60 stage); if the mechanism can move further than that, the reading at power-on is
- * ambiguous and it needs homing like any other encoder.
+ * <b>Starting position.</b> The voltage identifies an angle within one encoder turn. With a 20-to-60
+ * reduction, that spans 120° of mechanism travel. If several starting positions can produce the same
+ * voltage, the mechanism needs a known starting range or a homing step.
  * <p>
- * <b>Counting turns.</b> {@link #getTotalAngle()} tracks full turns across the 0°/360° boundary.
- * The encoder shaft must move less than half a turn between loop readings for the count to stay
- * accurate. At 312 RPM it moves about a tenth of a turn in a 20 ms loop.
+ * <b>Counting turns.</b> {@link #getTotalAngle()} tracks full turns across the 0°/360° boundary. The encoder
+ * must rotate less than half a turn between readings to preserve the count.
  * <p>
- * <b>With a quadrature sensor too</b> (the other output of Melonbotics' Encoder or AndyMark's
- * HexBore, or the motor's own encoder): steer by the quadrature for fast, fine, multi-turn counting,
- * and give this to the control as its absolute sensor, which sets the starting position and can
- * keep correcting slips. See {@code PositionControl.Builder.absolute}. Set both directions first so
- * they count the same way.
+ * <b>Combining sensors.</b> {@code PositionControl.Builder.absolute} can initialize a quadrature encoder's
+ * position from this sensor and correct drift over time. Both sensors must count in the same direction.
  * <p>
- * This reads the input's unfiltered voltage, because a filter would average readings across the
- * seam (3.3 V and 0 V average to 180°). Like other sensor wrappers it holds no cache of its own;
- * build one per physical encoder and share it, since the offset and turn count live in this object.
+ * This wrapper uses the input's unfiltered voltage. Averaging 3.3 V and 0 V at the wrap boundary would
+ * produce a false 180° reading. Share one instance per physical encoder to keep the offset and turn count
+ * consistent.
  */
 public class AnalogEncoder extends Device {
     private final SmartAnalogInput input;
@@ -124,11 +116,9 @@ public class AnalogEncoder extends Device {
     }
 
     /**
-     * @return the angle equivalent to {@link #getAngle()} that is closest to {@code reference}, within
-     * half a turn either side: {@code getAngleNear(0)} reads -10 rather than 350. Use it to match the
-     * absolute reading to a mechanism's own range, e.g. to start a quadrature count from it: pass the
-     * middle of the mechanism's travel, so every position in that travel reads as itself (45 for an
-     * arm that goes from -30 to 120).
+     * @return the angle equivalent to {@link #getAngle()} nearest {@code reference}, in degrees. For
+     * example, {@code getAngleNear(0)} maps 350° to -10°. The midpoint of the mechanism's travel can serve
+     * as the reference when the range spans less than one encoder turn.
      */
     public double getAngleNear(double reference) {
         return reference + wrap(getAngle() - reference + 180) - 180;

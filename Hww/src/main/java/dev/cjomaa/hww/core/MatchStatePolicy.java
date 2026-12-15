@@ -106,7 +106,7 @@ public interface MatchStatePolicy {
         public static final Decision KEEP = new Decision(Action.KEEP, null);
         /** Start fresh and forget the sample. */
         public static final Decision DISCARD = new Decision(Action.DISCARD, null);
-        /** Request restoration now. A failed compatibility check still discards the sample. */
+        /** Restores the sample for a compatible teleop and discards it if the compatibility check fails. */
         public static final Decision RESTORE = new Decision(Action.RESTORE, null);
 
         final Action action;

@@ -11,8 +11,9 @@ import java.util.function.DoubleUnaryOperator;
 import java.util.function.LongSupplier;
 
 /**
- * Drives a mechanism to a position in its own units (degrees, inches, ...). Build one from the
- * motor, then just set targets: {@link Hardware} runs it at the end of every loop.
+ * Controls position in mechanism units, such as inches or degrees, using sensor feedback.
+ * {@code motor.positionControl()} creates the builder. Building the control reserves the motor and selects
+ * {@code RUN_WITHOUT_ENCODER}. Motor direction affects both power and encoder readings.
  * <pre>{@code
  * PositionControl turret = hardware.motor("turret").positionControl()
  *         .unitsPerTick(Gearing.encoder(288).degreesPerTick())
@@ -24,21 +25,16 @@ import java.util.function.LongSupplier;
  * turret.setTarget(90);
  * if (!turret.isBusy()) { ... }
  * }</pre>
- * Building it takes over the motor: it switches the motor to plain power ({@code RUN_WITHOUT_ENCODER})
- * and sets its power every loop. Direction comes from the motor ({@code motor.setDirection(...)}),
- * which flips both the power and the encoder. The control starts moving toward its first
- * {@link #setTarget} at the end of the loop, including during INIT. For manual operation use
- * {@link #setManualPower}, then {@link #holdCurrentPosition} when the driver lets go.
+ * {@link Hardware} updates the control after commands in each init and active loop. The first
+ * {@link #setTarget} can start motion during INIT. For manual operation, {@link #setManualPower} replaces
+ * the target and {@link #holdCurrentPosition} holds the position measured when manual input ends.
  * <p>
- * With {@link Builder#profile(double, double)}, the target moves smoothly toward the goal at
- * limited speed and acceleration, and the controller follows it; {@link Builder#kV} and
- * {@link Builder#kA} add power for the planned speed and acceleration.
+ * {@link Builder#profile(double, double)} limits setpoint velocity and acceleration. {@link Builder#kV} and
+ * {@link Builder#kA} add feedforward for the planned velocity and acceleration.
  * <p>
- * <b>Two sensors.</b> With {@link Builder#absolute}, the control also reads an absolute sensor (a
- * potentiometer or {@link AnalogEncoder}) told its own scale, alongside the one it steers by. It
- * takes its starting position from the absolute sensor, so there's no homing, and with a time
- * constant it keeps pulling toward it, correcting slips and backlash while steering by the smooth
- * quadrature:
+ * {@link Builder#absolute} initializes the position from a second sensor, such as a potentiometer or
+ * {@link AnalogEncoder}. The primary sensor tracks subsequent motion. With a correction time constant, the
+ * control also uses the absolute sensor to correct drift over time.
  * <pre>{@code
  * PositionControl arm = hub.motor(1).positionControl()
  *         .unitsPerTick(Melonbotics.encoder().stage(20, 60).degreesPerTick())         // quadrature -> arm
@@ -97,9 +93,9 @@ public final class PositionControl implements Updatable {
     }
 
     /**
-     * Sets where to go, in mechanism units. The {@link Travel} decides the actual position (e.g. the
-     * short way round, or the equivalent angle inside the limits). Setting the same target again,
-     * e.g. every loop, changes nothing. After manual power, even the old target starts a fresh move.
+     * Sets a target in mechanism units. {@link Travel} maps the request to a reachable position. Repeating
+     * the active request preserves the selected position and any running profile. After manual power, even
+     * the previous target starts a new move.
      */
     public void setTarget(double target) {
         if (hasTarget && target == requested) {
@@ -127,9 +123,9 @@ public final class PositionControl implements Updatable {
     }
 
     /**
-     * @return a command that sets the target and waits for arrival. It requires this control.
-     * Cancelling it leaves the target set. Direct manual power pauses the wait until there's
-     * a new target or hold. Schedule {@link #manualPower} to interrupt the move instead.
+     * @return a command that requires this control, sets the target at start, and finishes when manual mode
+     * is off and {@link #isBusy()} is false. Canceling the command leaves the target in effect. Direct
+     * manual power suspends the wait. Scheduling {@link #manualPower} interrupts the move by default.
      */
     public Command moveTo(double target) {
         return Command.build()
@@ -209,22 +205,25 @@ public final class PositionControl implements Updatable {
     }
 
     /**
-     * @return how far the absolute sensor disagreed with the one steered by at the last reading,
-     * before correcting, in mechanism units; NaN without {@link Builder#absolute}. Hovering near 0 is
-     * healthy; a gap that grows as the mechanism moves means one of the two scales is off; sudden jumps are slips.
+     * @return the absolute reading minus the estimated position before the last correction, in mechanism
+     * units, or {@code NaN} without {@link Builder#absolute}. A difference that grows with travel can
+     * indicate a scale mismatch. A sudden change can indicate slippage.
      */
     public double getAbsoluteDisagreement() {
         return fused != null ? fused.getDisagreement() : Double.NaN;
     }
 
-    /** @return target minus position, the short way round for continuous travel, or 0 without a target. */
+    /**
+     * @return the signed position error in mechanism units, or zero without a target. Continuous travel
+     * applies its hysteresis margin when selecting an equivalent target.
+     */
     public double getError() {
         return hasTarget ? travel.error(target, getPosition()) : 0;
     }
 
     /**
-     * @return true while the mechanism is still moving to its target: the profile hasn't finished,
-     * or it's further than the tolerance away. False when disabled, manual or without a target.
+     * @return true while enabled with a target and either the profile is running or the absolute position
+     * error exceeds tolerance. Manual mode clears the target.
      */
     public boolean isBusy() {
         if (!enabled || !hasTarget) {
@@ -234,8 +233,8 @@ public final class PositionControl implements Updatable {
     }
 
     /**
-     * @return where the controller is currently aiming: the profile's moving setpoint, or the target
-     * itself (stopped) without a profile.
+     * @return the current profile position, velocity, and acceleration. Without a profile, the setpoint is
+     * the target with zero velocity and acceleration.
      */
     public TrapezoidProfile.State getSetpoint() {
         if (isProfiled() && profile != null) {
@@ -280,7 +279,7 @@ public final class PositionControl implements Updatable {
         output.accept(0);
     }
 
-    /** Resumes driving toward the target, starting fresh from where the mechanism is now. */
+    /** Resumes position control from the current measurement if a target is set. */
     public void enable() {
         if (enabled) {
             return;
@@ -355,9 +354,8 @@ public final class PositionControl implements Updatable {
     }
 
     /**
-     * Where a control with voltage compensation reads the battery: the supplier given for tests, or
-     * the {@link Hardware} its device came from. Checked before the device is claimed, so a refusal
-     * leaves it free.
+     * Resolves the battery voltage source before claiming the device. A missing source leaves the device
+     * available for another control.
      */
     static DoubleSupplier batterySource(double referenceVolts, DoubleSupplier given, List<? extends Device> devices) {
         if (referenceVolts <= 0 || given != null) {
@@ -400,8 +398,9 @@ public final class PositionControl implements Updatable {
         }
 
         /**
-         * Mechanism units per encoder tick (or per unit of the position source). Work it out with
-         * {@link Gearing}, e.g. {@code Gearing.encoder(28).gearbox(19.2).stage(20, 60).degreesPerTick()}. Defaults to 1.
+         * Sets mechanism units per encoder tick or per unit of the position source. The default is 1.
+         * {@link Gearing} computes the scale, for example
+         * {@code Gearing.encoder(28).gearbox(19.2).stage(20, 60).degreesPerTick()}.
          */
         public Builder unitsPerTick(double unitsPerTick) {
             if (unitsPerTick == 0 || Double.isNaN(unitsPerTick)) {
@@ -423,7 +422,10 @@ public final class PositionControl implements Updatable {
             return this;
         }
 
-        /** How close counts as arrived, for {@link #isBusy()}, in mechanism units. Required. */
+        /**
+         * Sets the maximum absolute position error for arrival, in mechanism units. Required.
+         * {@link #isBusy()} also waits for the profile to finish.
+         */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
                 throw new IllegalArgumentException("tolerance must be 0 or more");
@@ -432,7 +434,10 @@ public final class PositionControl implements Updatable {
             return this;
         }
 
-        /** Moves the target smoothly at up to {@code maxVelocity} and {@code maxAcceleration}, in units per second (squared). */
+        /**
+         * Limits the profile to {@code maxVelocity} mechanism units per second and {@code maxAcceleration}
+         * mechanism units per second squared.
+         */
         public Builder profile(double maxVelocity, double maxAcceleration) {
             if (!(maxVelocity > 0) || !(maxAcceleration > 0)) {
                 throw new IllegalArgumentException("maxVelocity and maxAcceleration must be positive");
@@ -463,21 +468,19 @@ public final class PositionControl implements Updatable {
         }
 
         /**
-         * Adds an absolute encoder, told its own scale like the sensor this control steers by: how
-         * far the mechanism moves per encoder degree, e.g.
-         * {@code Gearing.encoder(360).stage(20, 60).degreesPerTick()}. The control takes its starting
-         * position from it (matched to {@link #startNear}, so its 0/360 seam never matters) and then
-         * steers by its main sensor. Only the start comes from it; add a time constant to keep
-         * correcting.
+         * Initializes position from an absolute encoder. {@code unitsPerDegree} converts encoder degrees to
+         * mechanism units, for example {@code Gearing.encoder(360).stage(20, 60).degreesPerTick()}. The
+         * initial reading uses the equivalent angle nearest {@link #startNear}. Subsequent motion uses only
+         * the primary sensor.
          */
         public Builder absolute(AnalogEncoder encoder, double unitsPerDegree) {
             return absolute(encoder, unitsPerDegree, Double.POSITIVE_INFINITY);
         }
 
         /**
-         * Like {@link #absolute(AnalogEncoder, double)}, and keeps pulling toward the absolute
-         * encoder, correcting slips and backlash over about {@code timeConstantSeconds} (shorter fixes
-         * them faster but lets more of its noise through; 0.5-2 s is typical).
+         * Initializes position as in {@link #absolute(AnalogEncoder, double)} and corrects drift toward the
+         * absolute reading over time. A shorter {@code timeConstantSeconds} corrects drift faster but passes
+         * more sensor noise through. Typical values are 0.5 to 2 seconds.
          */
         public Builder absolute(AnalogEncoder encoder, double unitsPerDegree, double timeConstantSeconds) {
             requireScale(unitsPerDegree, "unitsPerDegree");
@@ -501,10 +504,10 @@ public final class PositionControl implements Updatable {
         }
 
         /**
-         * The middle of the mechanism's travel, in mechanism units (default 0). An absolute encoder
-         * repeats every turn, so its first reading is taken as the position closest to this. Needs
-         * {@link #absolute}. Geared, one encoder turn covers less of the mechanism (120° through
-         * 20 -> 60), so the true starting position must be within half that of this value.
+         * Sets the reference position for resolving the first absolute encoder reading. The default is zero.
+         * The true starting position must be within half an encoder turn of this reference in mechanism
+         * units. With a 20-to-60 reduction, one encoder turn spans 120° of mechanism travel, so the
+         * reference must be within 60°. Requires {@link #absolute}.
          */
         public Builder startNear(double reference) {
             this.startReference = reference;
@@ -528,20 +531,14 @@ public final class PositionControl implements Updatable {
         }
 
         /**
-         * Scales the output against the battery: power x {@code referenceVolts} / battery voltage,
-         * limited to ±1, so the mechanism behaves the same however charged the battery is.
-         * Covers every term (PID, feedforward, {@link #kV}, {@link #kA}). It can't add voltage that isn't there: full power on a weak
-         * battery stays full power. Reads {@code Hardware.getBatteryVoltage()}.
+         * Scales the total controller output, including feedforward, by
+         * {@code referenceVolts / batteryVolts} before clipping to [-1, 1]. If
+         * {@link Hardware#getBatteryVoltage()} has no valid reading, the control skips scaling. Once output
+         * reaches full power, compensation cannot offset further voltage drops.
          * <p>
-         * Two ways to use it:
-         * <ul>
-         *   <li><b>On before tuning</b> (simplest): pick any fixed value, e.g. 12, and tune as usual;
-         *   the gains absorb it.</li>
-         *   <li><b>Added to gains you've already tuned</b>: pass the battery voltage you tuned them
-         *   at, so they behave as they did then.</li>
-         * </ul>
-         *
-         * @param referenceVolts the battery voltage the output is scaled relative to, e.g. 12.5.
+         * For a new tune, choose a fixed reference before adjusting gains. For existing gains, use the
+         * battery voltage measured during tuning.
+         * @param referenceVolts reference voltage in volts, for example {@code 12.5}
          */
         public Builder referenceVoltage(double referenceVolts) {
             if (!(referenceVolts >= 6 && referenceVolts <= 20)) {

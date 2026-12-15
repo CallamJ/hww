@@ -4,14 +4,14 @@ import com.pedropathing.follower.Follower;
 import dev.cjomaa.hww.utilities.Pose;
 
 /**
- * Holds a pose with Pedro and says when the robot has turned to its heading. Pedro's own busy flag
- * can't be used for this: Foresight stops being busy 100 ms into any hold, long before a big turn
- * is over. The robot keeps holding the pose after this says it's done.
+ * Tracks turn completion from heading error and angular speed while Pedro holds a pose. Foresight can clear
+ * its busy flag after 100 ms even while the robot is turning. Completion leaves the follower holding the
+ * target.
  */
 final class TurnInPlace {
-    /** Within this many degrees of the target heading, and turning slowly, the turn is done. */
+    /** Maximum heading error for a stopped turn to finish without waiting for the stall timeout. */
     static final double TOLERANCE_DEGREES = 2;
-    /** Turning slower than this, the robot counts as stopped. */
+    /** Angular speed threshold in degrees per second below which the robot counts as stopped. */
     static final double STOPPED_DEGREES_PER_SECOND = 10;
     /** Seconds below the stopped-speed threshold before a turn outside tolerance finishes. */
     static final double STALL_SECONDS = 0.5;

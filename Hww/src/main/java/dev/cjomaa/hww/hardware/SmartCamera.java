@@ -19,14 +19,11 @@ import org.firstinspires.ftc.vision.opencv.ImageRegion;
 import java.util.function.BiConsumer;
 
 /**
- * A webcam, and where it sits on the robot, for the SDK's vision library. Get one with
- * {@code hardware.camera(name, pose)}, then give it to an
- * {@link dev.cjomaa.hww.vision.AprilTagReader}, or read colors with
- * {@link #asColorSensor()}.
+ * Wraps an SDK camera and its mounting pose relative to the robot. {@code hardware.camera(name, pose)}
+ * creates the wrapper for {@link dev.cjomaa.hww.vision.AprilTagReader} or {@link #asColorSensor()}.
  * <p>
- * The pose is handed to the SDK's AprilTag processor with 90 degrees taken off its pitch, so a
- * pitch of 0 is a level camera (the SDK's own zero is a camera pointing straight up). The SDK
- * sample {@code ConceptAprilTagLocalization} describes the axes that processor expects.
+ * A level camera has zero pitch in HWW. The wrapper subtracts 90° from the supplied pitch for the SDK
+ * AprilTag processor, whose zero pitch points upward. {@link #getPose()} returns the adjusted pose.
  */
 public class SmartCamera extends Device implements CameraName, WrappedDevice<CameraName> {
     private final CameraName cameraName;
@@ -97,10 +94,7 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
     }
 
     /**
-     * Returns whether or not this name is that of a webcam. If true, then the
-     * {@link CameraName} can be cast to a {@link WebcamName}.
-     *
-     * @return whether or not this name is that of a webcam
+     * @return whether {@link #getRaw()} identifies a webcam
      * @see WebcamName
      */
     @Override
@@ -109,10 +103,7 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
     }
 
     /**
-     * Returns whether or not this name is that of a builtin phone camera. If true, then the
-     * {@link CameraName} can be cast to a {@link BuiltinCameraName}.
-     *
-     * @return whether or not this name is that of a builtin phone camera
+     * @return whether {@link #getRaw()} identifies a built-in phone camera
      * @see BuiltinCameraName
      */
     @Override
@@ -121,11 +112,8 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
     }
 
     /**
-     * Returns whether this name is one representing the ability to switch amongst a
-     * series of member cameras. If true, then the receiver can be cast to a
-     * {@link SwitchableCameraName}.
-     *
-     * @return whether this is a {@link SwitchableCameraName}
+     * @return whether {@link #getRaw()} represents a group of cameras that support switching
+     * @see SwitchableCameraName
      */
     @Override
     public boolean isSwitchable() {
@@ -133,9 +121,7 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
     }
 
     /**
-     * Returns whether or not this name represents that of an unknown or indeterminate camera.
-     *
-     * @return whether or not this name represents that of an unknown or indeterminate camera
+     * @return whether the SDK classifies the underlying camera as unknown
      */
     @Override
     public boolean isUnknown() {
@@ -143,19 +129,13 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
     }
 
     /**
-     * Requests from the user permission to use the camera if same has not already been granted.
-     * This may take a long time, as interaction with the user may be necessary. When the outcome
-     * is known, the reportResult continuation is called with the result. The report may occur either
-     * before or after the call to {@link #asyncRequestCameraPermission} has itself returned. The report will
-     * be delivered using the indicated {@link Continuation}
-     *
-     * @param context      the context in which the permission request should run
-     * @param deadline     the time by which the request must be honored or given up as ungranted.
-     *                     If this {@link Deadline} is cancelled while the request is outstanding,
-     *                     then the permission request will be aborted and false reported as
-     *                     the result of the request.
-     * @param continuation the dispatcher used to deliver results of the permission request
-     * @throws IllegalArgumentException if the cameraName does not match any known camera device.
+     * Requests camera permission if needed. The SDK delivers the result through {@code continuation}, which
+     * may run before this method returns. Canceling the deadline aborts a pending request and reports
+     * {@code false}.
+     * @param context Android context for the permission request
+     * @param deadline time limit for obtaining permission
+     * @param continuation dispatcher and callback for the permission result
+     * @throws IllegalArgumentException if the SDK cannot identify the camera
      * @see #requestCameraPermission
      * @noinspection JavadocDeclaration
      */
@@ -166,12 +146,9 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
     }
 
     /**
-     * Requests from the user permission to use the camera if same has not already been granted.
-     * This may take a long time, as interaction with the user may be necessary. The call is made
-     * synchronously: the calling thread blocks until an answer is obtained.
-     *
-     * @param deadline the time by which the request must be honored or given up as ungranted
-     * @return whether or not permission to use the camera has been granted.
+     * Blocks until the SDK resolves the camera permission request or the deadline expires.
+     * @param deadline time limit for obtaining permission
+     * @return whether the SDK granted camera access
      * @see #asyncRequestCameraPermission
      */
     @Override
@@ -180,10 +157,7 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
     }
 
     /**
-     * <p>Query the capabilities of a camera device. These capabilities are
-     * immutable for a given camera.</p>
-     *
-     * @return The properties of the given camera. A degenerate empty set of properties is returned on error.
+     * @return the camera's supported capabilities, or an empty set of properties on error
      */
     @Override
     public CameraCharacteristics getCameraCharacteristics() {

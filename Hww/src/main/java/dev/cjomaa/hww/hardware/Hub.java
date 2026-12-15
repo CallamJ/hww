@@ -33,20 +33,19 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A REV Control Hub or Expansion Hub, with devices fetched by port number. Port numbers match the
- * robot configuration screen: motors 0-3, servos 0-5, analog 0-3, digital 0-7, I2C buses 0-3.
+ * Provides access to a REV Control Hub or Expansion Hub by port number. Port ranges match the robot
+ * configuration screen (motors 0–3, servos 0–5, analog 0–3, digital 0–7, I2C buses 0–3).
  * <p>
- * Ports don't need to be in the robot configuration. If one is, you get the same object as the
- * matching name-based getter on {@link Hardware}, including the configured motor or servo type.
- * If it isn't, the device is created directly on the hub:
+ * Configured ports resolve to the same wrapper as the name-based lookup on {@link Hardware}, preserving the
+ * configured device type. For unconfigured ports, HWW creates the device on first access.
  * <ul>
- *   <li>Motors start as the SDK's unspecified motor type, so the hub's own loops
- *   ({@link SmartMotor#hubPositionControl()}, {@link SmartMotor#hubVelocityControl()}) start from
- *   its generic gains: give the gains, or set the type with {@code getRaw().setMotorType(...)}.</li>
- *   <li>Color sensors default to {@link RevColorSensorV3}; pass another sensor class if needed.</li>
+ * <li>Motors use the SDK's unspecified motor type and generic gains for
+ * {@link SmartMotor#hubPositionControl()} and {@link SmartMotor#hubVelocityControl()}. To customize the
+ * gains, set them on the control builder or set the motor type with {@code getRaw().setMotorType(...)}.</li>
+ * <li>Color sensors default to {@code RevColorSensorV3} unless the lookup specifies another driver.</li>
  * </ul>
- * Asking for the same port twice returns the same object; parameters on later calls are ignored.
- * Sensor-specific wrappers are built on these, e.g. {@code Rev.potentiometer(hub.analog(1))}.
+ * Repeated lookups of the same device return the original wrapper. Later arguments do not reconfigure it.
+ * Vendor-specific wrappers can use these devices directly, as in {@code Rev.potentiometer(hub.analog(1))}.
  */
 public final class Hub {
     private final Hardware hardware;
@@ -75,7 +74,7 @@ public final class Hub {
         return controlHub;
     }
 
-    /** @return the SDK module, for bulk caching, LED colour, or raw Lynx commands. */
+    /** @return the SDK module, for bulk caching, LED color, or raw Lynx commands. */
     public LynxModule getModule() {
         return module;
     }
@@ -92,10 +91,10 @@ public final class Hub {
     }
 
     /**
-     * The encoder on this motor port, standing alone: it counts the way the hub does, and nothing
-     * done to the port's motor changes it (see {@link SmartEncoder}). Works on configured and
-     * unconfigured ports, and is the same object as {@code hardware.encoder(name)} for a configured
-     * one. For the motor's own encoder, use {@code motor(port).getEncoder()}.
+     * Returns the independent encoder on this motor port. Its direction and zero are independent of the
+     * motor's settings. A configured port shares its {@link SmartEncoder} with
+     * {@code hardware.encoder(name)}. For an encoder that follows the motor, use
+     * {@code motor(port).getEncoder()}.
      */
     public SmartEncoder encoder(int port) {
         return motor(port).separateEncoder();

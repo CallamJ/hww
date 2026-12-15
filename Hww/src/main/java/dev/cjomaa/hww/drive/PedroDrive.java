@@ -17,10 +17,9 @@ import java.util.function.DoubleSupplier;
 import java.util.function.UnaryOperator;
 
 /**
- * Drives with Pedro Pathing 3 in HWW {@link Pose}s; a {@code PedroRobot} has one as
- * {@code robot.drive}. A path is a command: a chain of waypoints, starting from wherever the robot
- * is when the command starts. One waypoint is the simple case, and a longer path is the same chain
- * with more on it:
+ * Creates Pedro Pathing 3 drive commands using HWW poses. A {@link dev.cjomaa.hww.core.PedroRobot} exposes
+ * this object as {@code robot.drive}. Each {@link DrivePath} starts at the follower's estimated pose when
+ * the command starts.
  * <pre>{@code
  * robot.drive.lineTo(SCORE)                       // straight there, turning to SCORE's heading
  *
@@ -29,23 +28,23 @@ import java.util.function.UnaryOperator;
  *         .curveTo(SCORE, CONTROL).tangent()
  *         .lineTo(PARK).facing(GOAL).maxSpeed(30) // one smooth path, stopping only at PARK
  * }</pre>
- * {@link DrivePath} has the rules; {@link #turnTo(double)} turns in place. In a teleop, make
- * driver-controlled driving the default, and paths and turns take over from it and hand back when
- * they finish. The teleop picks the controls:
+ * In teleop, register driver control as the default command. Scheduling a path or {@link #turnTo(double)}
+ * interrupts manual driving. The scheduler restarts the default when the drive is free.
  * <pre>{@code
  * setDefault(robot.drive.fieldCentric(() -> -gamepad1.leftStickY, () -> -gamepad1.leftStickX, () -> -gamepad1.rightStickX));
  * if (gamepad1.optionPressed()) robot.drive.resetHeading();    // in onTick: robot faces away from the driver
  * }</pre>
- * {@link #turnPowerTo} and {@link #turnPowerToward} give a turn from Pedro's tuned heading control,
- * to aim while the driver drives:
- * {@code () -> gamepad1.rightBumper ? robot.drive.turnPowerToward(robot.nearestGoal()) : -gamepad1.rightStickX}.
- * Every drive command requires this object, so a new one interrupts the one in progress; a command
- * of your own that drives the robot should {@code .requires(robot.drive)} too.
+ * {@link #turnPowerTo} and {@link #turnPowerToward} compute turn power while the driver controls
+ * translation. For example,
+ * {@code () -> gamepad1.rightBumper ? robot.drive.turnPowerToward(robot.nearestGoal()) : -gamepad1.rightStickX}
+ * switches between automatic aiming and manual turning.
  * <p>
- * {@link #follower} and {@link #follow(Path)} are there for anything this doesn't cover.
+ * All drive commands require this instance. Custom commands that control the follower should declare
+ * {@code .requires(robot.drive)} to participate in the same conflict checks. {@link #follow(Path)} accepts
+ * paths built directly with Pedro's API.
  */
 public final class PedroDrive {
-    /** After a pause this long between {@link #turnPowerTo} calls, it starts Pedro's heading controllers fresh. */
+    /** Maximum interval between {@link #turnPowerTo} calculations before the heading controllers reset. */
     static final double RESTART_AFTER_SECONDS = 0.1;
 
     /** The Pedro follower. A {@code PedroRobot} updates it every loop; don't call {@code update()} on it yourself. */
@@ -53,18 +52,18 @@ public final class PedroDrive {
     private final Robot robot;
     private long lastTurnPowerNanos;
 
-    /** {@code PedroRobot} makes one; there's no need to make your own. */
+    /** Constructs the drive that {@link dev.cjomaa.hww.core.PedroRobot} exposes as {@code robot.drive}. */
     public PedroDrive(Follower follower, Robot robot) {
         this.follower = Objects.requireNonNull(follower, "follower");
         this.robot = Objects.requireNonNull(robot, "robot");
     }
 
-    /** @return a path in a straight line from wherever the robot is to {@code end}; see {@link DrivePath#lineTo}. */
+    /** @return a straight path from the pose at command start to {@code end}. See {@link DrivePath#lineTo}. */
     public DrivePath lineTo(Pose end) {
         return start().lineTo(end);
     }
 
-    /** @return a path that curves from wherever the robot is to {@code end}; see {@link DrivePath#curveTo}. */
+    /** @return a Bézier path from the pose at command start to {@code end}. See {@link DrivePath#curveTo}. */
     public DrivePath curveTo(Pose end, Pose control, Pose... moreControls) {
         return start().curveTo(end, control, moreControls);
     }
@@ -75,23 +74,22 @@ public final class PedroDrive {
     }
 
     /**
-     * Starts a path whose poses are written for the red alliance: unchanged on red, mapped by the
-     * robot's {@code fieldSymmetry()} on blue. Waypoints, control points and points to face are all
-     * mapped; where the robot starts isn't, since that's already a real position.
+     * Returns a path builder for red-alliance coordinates. On blue, the builder applies the robot's field
+     * symmetry to each waypoint, control point, and facing point as it is added. The starting pose always
+     * comes directly from the follower when the command starts.
      */
     public DrivePath.Start fromRed() {
         return start().fromRed();
     }
 
-    /** Starts a path whose poses are written for the blue alliance; see {@link #fromRed()}. */
+    /** Returns a path builder that maps blue-alliance coordinates to red on red runs. See {@link #fromRed()}. */
     public DrivePath.Start fromBlue() {
         return start().fromBlue();
     }
 
     /**
-     * Starts a path that drives no faster than {@code inchesPerSecond} all the way, e.g.
-     * {@code robot.drive.maxSpeed(30).lineTo(A).lineTo(B)}. It doesn't change the robot's speed
-     * outside that path. Needs Pedro's Foresight algorithm (the default).
+     * Returns a path builder with a speed limit in inches per second for all segments. A segment's own limit
+     * takes precedence. The limit applies only to this path and requires Pedro's Foresight algorithm.
      */
     public DrivePath.Start maxSpeed(double inchesPerSecond) {
         return start().maxSpeed(inchesPerSecond);
@@ -113,36 +111,35 @@ public final class PedroDrive {
     // Teleop
 
     /**
-     * Drives relative to the field, from three numbers read every loop (-1 to 1): {@code forward}
-     * is away from this alliance's driver whichever way the robot faces (see
-     * {@code Robot.redDriverHeading()}), {@code left} is the driver's left, and
-     * {@code counterClockwise} turns. Where they come from is up to the teleop; see
-     * {@link TeleOpDrive}. It depends on the robot's heading being right: give the teleop a start
-     * pose, or have the driver point the robot away from them and call {@link #resetHeading()}.
+     * Returns a manual drive command relative to the driver's station. Positive inputs drive away from the
+     * driver, strafe to the driver's left, and turn counterclockwise. {@link TeleOpDrive} reads each input
+     * every loop in the range -1 to 1. Field-centric driving requires an accurate heading estimate. Set a
+     * start pose or use {@link #resetHeading()} when the robot faces away from the driver.
      */
     public TeleOpDrive fieldCentric(DoubleSupplier forward, DoubleSupplier left, DoubleSupplier counterClockwise) {
         return new TeleOpDrive(this, forward, left, counterClockwise, true, robot.driverHeading());
     }
 
     /**
-     * Drives relative to the robot: {@code forward} is the way it faces, {@code left} its left,
-     * {@code counterClockwise} turns. See {@link #fieldCentric}.
+     * Returns a manual drive command relative to the robot. Positive inputs drive forward, strafe to the
+     * robot's left, and turn counterclockwise. Input ranges match {@link #fieldCentric}.
      */
     public TeleOpDrive robotCentric(DoubleSupplier forward, DoubleSupplier left, DoubleSupplier counterClockwise) {
         return new TeleOpDrive(this, forward, left, counterClockwise, false, 0);
     }
 
     /**
-     * Turn power, counter-clockwise from -1 to 1, that points the robot at field heading
-     * {@code headingDegrees}, using Pedro's own tuned heading control: the same controllers, static
-     * feedforward and braking prediction that hold heading at the end of a path. Meant as the turn
-     * for {@link #fieldCentric}/{@link #robotCentric}, e.g. while a button is held:
+     * Computes turn power from -1 to 1 toward the field heading {@code headingDegrees}. Positive power turns
+     * counterclockwise. Foresight predicts the heading after braking, then applies heading feedback and
+     * static feedforward. A teleop can use this as the turn input to {@link #fieldCentric} or
+     * {@link #robotCentric}.
      * <pre>{@code
      * () -> gamepad1.rightBumper ? robot.drive.turnPowerTo(90) : -gamepad1.rightStickX
      * }</pre>
-     * It reads 0 while a path, turn or hold is driving the robot, since those use the same
-     * controllers, and after a pause of {@value #RESTART_AFTER_SECONDS} s it starts them fresh.
-     * Needs Pedro's Foresight algorithm (the default).
+     * Returns zero while the follower tracks a path or holds a pose because both operations use the same
+     * controllers. The controllers reset after a gap longer than {@value #RESTART_AFTER_SECONDS} seconds
+     * between calculations.
+     * @throws IllegalStateException if the follower does not use Foresight
      */
     public double turnPowerTo(double headingDegrees) {
         ForesightConfig config = foresight("turnPowerTo").config;
@@ -166,8 +163,8 @@ public final class PedroDrive {
     }
 
     /**
-     * Turn power that points the robot at {@code point} (its heading is ignored); see
-     * {@link #turnPowerTo}. 0 within half an inch of it, where there's no direction to face.
+     * Computes turn power toward the X and Y coordinates of {@code point} using {@link #turnPowerTo}.
+     * Ignores the point's heading and returns zero at distances under half an inch.
      */
     public double turnPowerToward(Pose point) {
         Pose here = Pose.fromPedro(follower.pose());
@@ -175,18 +172,17 @@ public final class PedroDrive {
     }
 
     /**
-     * Tells the drive the robot is facing straight away from this alliance's driver now, for
-     * field-centric driving when its heading is off (e.g. teleop started without a known pose).
-     * Only the heading changes, so x and y stay as they were.
+     * Sets the follower's heading estimate to the alliance's forward direction, preserving X and Y. For
+     * field-centric driving, call this when the robot faces directly away from the driver.
      */
     public void resetHeading() {
         follower.setHeading(Math.toRadians(robot.driverHeading()));
     }
 
     /**
-     * Follows a path made with Pedro's own API, in Pedro poses ({@code pose.toPedro()}). It needs a
-     * heading ({@code .linear(..)}, {@code .tangent()}, {@code .constant(..)}...). It finishes and
-     * is interrupted like any {@link DrivePath}.
+     * Returns a command that follows a Pedro path with a configured heading rule, such as
+     * {@code .linear(..)} or {@code .tangent()}. The command ends when the follower clears its busy flag.
+     * Interruption holds the current pose.
      */
     public Command follow(Path path) {
         Objects.requireNonNull(path, "path");
@@ -201,7 +197,11 @@ public final class PedroDrive {
         return new DrivePath.Start(this);
     }
 
-    /** @return the follower's Foresight algorithm, or throws naming {@code feature}, which needs it. */
+    /**
+     * @return the follower's Foresight algorithm
+     * @throws IllegalStateException if {@code feature} requires Foresight and the follower uses another
+     * algorithm
+     */
     Foresight foresight(String feature) {
         if (!(follower.algorithm() instanceof Foresight)) {
             throw new IllegalStateException(feature + " needs Pedro's Foresight algorithm, but this follower uses "

@@ -1,6 +1,6 @@
 package dev.cjomaa.hww.commands;
 
-/** Parts together, done when the first is; the others are interrupted. */
+/** Runs all children concurrently and interrupts unfinished children when any child completes. */
 final class Race extends Group {
     private boolean finished;
 

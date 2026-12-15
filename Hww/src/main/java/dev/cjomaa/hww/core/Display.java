@@ -15,12 +15,12 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * What the robot shows on the Driver Station, also mirrored to Panels. Three kinds of entry:
+ * Thread-safe telemetry for the Driver Station and Panels, with logging to the Control Hub.
  * <ul>
- *   <li>{@link #show}: a value read from a lambda every loop, for readings and positions.</li>
- *   <li>{@link #put}: a value you set, from anywhere; it stays until you put that key again.</li>
- *   <li>{@link #log}: lines that pile up, for what happened. The last few show at the bottom of the
- *   Driver Station, and every line goes to the Control Hub's log file for after the match.</li>
+ * <li>{@link #show} reads a supplier each loop for live values.</li>
+ * <li>{@link #put} stores a value until the entry changes or is removed.</li>
+ * <li>{@link #log} writes every message to the hub log. The Driver Station also shows the last
+ * {@value Display#LOG_LINES_SHOWN} non-debug messages.</li>
  * </ul>
  * <pre>{@code
  * display.show("Lift", lift::getPosition, "in");
@@ -31,10 +31,10 @@ import java.util.function.Supplier;
  * display.log.info("Picked up sample");
  * display.debug("Raw ticks/s", flywheel::getRawVelocity);   // Panels only
  * }</pre>
- * Opmodes have it as {@code display}, robot classes as {@code display()}, and any other code can use
- * {@link #current()}. Entries appear in the order they were first added, inside their section.
- * Numbers show 1 decimal place unless an entry says otherwise. A lambda that throws shows a warning
- * in place of its value and is logged once; it never stops the opmode. Safe to use from any thread.
+ * Access the display through {@code display} in an opmode, {@code display()} in a robot, or
+ * {@link #current()} elsewhere. Sections and entries retain insertion order. Numbers default to one decimal
+ * place. If a supplier throws, the display substitutes a warning and logs the failure once. The opmode
+ * continues running.
  */
 public final class Display {
     static final int LOG_LINES_SHOWN = 5;
@@ -70,7 +70,7 @@ public final class Display {
     private final ArrayDeque<LogLine> recentLogs = new ArrayDeque<>();
     private final long startNanos = System.nanoTime();
 
-    /** Lines that pile up; see {@link Log}. */
+    /** Writes messages to the hub log and displays recent non-debug messages. See {@link Log}. */
     public final Log log = new Log();
 
     Display(Telemetry driverStation, Panels panels, LogWriter logWriter) {
@@ -124,7 +124,7 @@ public final class Display {
     // Top-level entries
     // ---------------------------------------------------------------------------------------------
 
-    /** Shows {@code value}, read every loop. Showing a key again replaces it. */
+    /** Reads {@code value} each loop. Reusing a key replaces its source in place. */
     public Entry show(String key, Supplier<?> value) {
         return root.show(key, value);
     }
@@ -134,7 +134,10 @@ public final class Display {
         return root.show(key, value, unit);
     }
 
-    /** Shows {@code value} until the key is put again. Call it from anywhere. */
+    /**
+     * Stores a fixed value under {@code key}, replacing any supplier and preserving the entry's position and
+     * unit.
+     */
     public Entry put(String key, Object value) {
         return root.put(key, value);
     }
@@ -144,7 +147,7 @@ public final class Display {
         return root.put(key, value, unit);
     }
 
-    /** Shows {@code value} on Panels only, keeping the Driver Station uncluttered. */
+    /** Reads {@code value} each loop for Panels only. */
     public Entry debug(String key, Supplier<?> value) {
         return root.debug(key, value);
     }
@@ -314,9 +317,9 @@ public final class Display {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Lines that pile up. Every line goes to the Control Hub's log (tag "HWW"); info, warnings and
-     * errors also show at the bottom of the Driver Station, the newest {@value Display#LOG_LINES_SHOWN}
-     * first, with the time since INIT.
+     * Writes every message to the Control Hub log under the {@code HWW} tag. The Driver Station shows the
+     * latest {@value Display#LOG_LINES_SHOWN} info, warning, and error messages, newest first, with elapsed
+     * time since INIT.
      */
     public final class Log {
         private Log() {
@@ -389,7 +392,7 @@ public final class Display {
     // Output
     // ---------------------------------------------------------------------------------------------
 
-    /** Once per loop: sends to the Driver Station (the SDK limits how often) and to Panels. */
+    /** Updates Panels each loop and submits telemetry to the Driver Station at the SDK's transmission rate. */
     void update() {
         if (driverStation != null) {
             driverStation.update();

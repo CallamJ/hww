@@ -10,19 +10,17 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Runs {@link Command}s, one step per loop. {@code OpModeCore} owns one per opmode run and steps it
- * every loop after {@code onInitLoop()} or {@code onTick()}, before controls update, so you normally just call
- * {@code schedule(...)}.
+ * Schedules commands for one opmode run. HWW updates the scheduler after {@code onInitLoop()} or
+ * {@code onTick()} and before updating mechanism controls.
  * <p>
- * <b>Sharing.</b> A command holds everything it {@link Command#requirements() requires} while it
- * runs. Scheduling one that needs something in use interrupts the command using it (newest wins),
- * unless the new one says otherwise with {@link Command#ifBusy}, or the running one is
- * {@link Command#uninterruptible()}, in which case the new one is skipped (or waits, with
- * {@link IfBusy#WAIT}).
+ * Each running command reserves its {@link Command#requirements() requirements}. By default, a new command
+ * interrupts conflicting commands. If any conflict is {@link Command#uninterruptible() uninterruptible}, the
+ * scheduler skips the new command. {@link Command#ifBusy} can instead specify {@link IfBusy#WAIT} or
+ * {@link IfBusy#SKIP}.
  * <p>
- * <b>Defaults.</b> {@link #setDefault} registers a background command, such as auto-aim, that runs
- * after START whenever nothing else is using what it requires. Any other command takes over from it, whatever
- * its options, and the default starts again, from the beginning, once its requirements are free.
+ * After START, a {@linkplain #setDefault default command} starts whenever all its requirements are free. A
+ * default always yields to a conflicting scheduled command and restarts from the beginning once the
+ * resources are free.
  */
 public final class Scheduler {
     private final List<Command> pending = new ArrayList<>();
@@ -42,13 +40,13 @@ public final class Scheduler {
     }
 
     /**
-     * Queues {@code command} to start at the beginning of the next {@link #update()} (for code in an
-     * opmode's hooks, later in the same loop), where it starts, waits or is skipped per the rules
-     * above, then runs its first step. This includes init loops. Scheduling a command that's
-     * already running restarts it.
+     * Queues {@code command} for the next scheduler update. Commands queued from {@code onInitLoop()} or
+     * {@code onTick()} are processed in the same loop. Commands queued during a scheduler update are
+     * processed in the next loop. Rescheduling a running instance follows the same conflict policy as a
+     * shared requirement.
      * <p>
-     * Options like {@code ifBusy}, {@code uninterruptible} and {@code requires} return a new command:
-     * keep and cancel the object you scheduled.
+     * Use the scheduled instance for cancellation, including any wrappers returned by {@link Command#ifBusy}
+     * or {@link Command#uninterruptible()}.
      */
     public void schedule(Command command) {
         Objects.requireNonNull(command, "command");
@@ -100,14 +98,20 @@ public final class Scheduler {
         begin(command);
     }
 
-    /** Stops {@code command} if it's running ({@code end(true)}), or drops it if it's queued or waiting. A cancelled default comes back once its requirements are free. */
+    /**
+     * Interrupts a running command or removes it from the pending and waiting queues. A canceled default
+     * remains registered.
+     */
     public void cancel(Command command) {
         pending.remove(command);
         waiting.remove(command);
         stop(command, true);
     }
 
-    /** Cancels everything running or waiting. Defaults come back once their requirements are free. */
+    /**
+     * Interrupts all running commands and clears both queues. Registered defaults can restart on the next
+     * active loop.
+     */
     public void cancelAll() {
         pending.clear();
         waiting.clear();
@@ -127,8 +131,9 @@ public final class Scheduler {
     }
 
     /**
-     * Runs {@code command} whenever nothing else is using what it requires, starting it afresh each
-     * time. Replaces any default that shares a requirement with it.
+     * Registers a command to run after START whenever all its requirements are free. Replaces any default
+     * that shares a requirement with it.
+     * @throws IllegalArgumentException if the command has no requirements
      */
     public void setDefault(Command command) {
         Objects.requireNonNull(command, "command");
@@ -154,9 +159,8 @@ public final class Scheduler {
     }
 
     /**
-     * One loop: start newly scheduled commands, then waiting commands and defaults whose
-     * requirements are free, then step everything running. Commands scheduled from inside a
-     * command start in the next loop.
+     * Processes new commands, retries waiting commands, starts eligible defaults, then updates each running
+     * command. Commands queued during this update are processed on the next call.
      */
     public void update() {
         update(true);

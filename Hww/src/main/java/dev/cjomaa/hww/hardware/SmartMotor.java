@@ -13,9 +13,9 @@ import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
 
 /**
- * An FTC motor with cached position and velocity readings. Use {@link #setPower(double)} for
- * direct power control, or {@link #hubPositionControl()} and {@link #hubVelocityControl()} to
- * run a closed loop on the hub.
+ * FTC motor with cached position and velocity readings. {@link #setPower(double)} sets power directly.
+ * {@link #positionControl()} and {@link #velocityControl()} build software controls.
+ * {@link #hubPositionControl()} and {@link #hubVelocityControl()} use the hub's built-in control loops.
  * <pre>{@code
  * SmartMotor lift = hardware.motor("lift");
  * lift.setDirection(Direction.REVERSE);
@@ -24,16 +24,14 @@ import java.util.function.LongSupplier;
  * lift.getPosition();      // ticks from this motor's zero
  * lift.resetEncoder();     // zero here, in software
  * }</pre>
- * Readings follow the motor's direction. Velocities above 32,767 ticks/s, which the hub sends
- * wrapped (an 8192-count Through Bore above about 240 RPM), are corrected.
+ * Encoder readings follow the motor's direction. HWW corrects signed 16-bit velocity overflow above 32,767
+ * ticks/s, about 240 RPM on an 8192-count encoder.
  * <p>
- * {@link #resetEncoder()} zeroes in software: the hub's count is untouched, the motor keeps
- * running, and a {@linkplain Hardware#encoder(String) separate encoder} on this port never notices.
- * {@link #resetHubCount()} zeroes the count on the hub itself, which lasts until the hub loses
- * power.
+ * {@link #resetEncoder()} sets a software zero for this run. {@link #resetHubCount()} resets the hub's count
+ * across opmodes. Both preserve the independent encoder returned by {@link Hardware#encoder(String)}.
  * <p>
- * {@link #getRaw()} is the SDK motor, for libraries and anything not covered here. It counts from
- * the hub's zero, not this motor's, and a reset done through it isn't seen here.
+ * {@link #getRaw()} returns the SDK motor, which uses the hub's zero. Resetting the encoder through the SDK
+ * directly bypasses HWW's offset tracking.
  */
 public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
 
@@ -82,8 +80,8 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Sets the power, from -1 to 1. While a control drives this motor it sets the power every loop,
-     * so don't also set it here.
+     * Sets motor power from -1 to 1. Direct power writes can interfere with an active position or velocity
+     * control.
      */
     public void setPower(double power) {
         motor.setPower(power);
@@ -156,11 +154,9 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Makes this motor's position read 0 here, in software: positions, targets and
-     * {@link #getEncoder()} (whose own zero is cleared) all count from here, from this loop on.
-     * Nothing is sent to the hub, so the motor keeps running, and a separate encoder on this port
-     * never notices. The zero lasts until the opmode ends; for one that lasts into the next opmode,
-     * use {@link #resetHubCount()}.
+     * Sets the current encoder position to zero for this opmode without sending a hub command or stopping
+     * the motor. Position readings and targets use the new zero immediately. {@link #getEncoder()} also
+     * clears its own offset. Independent encoders on this port retain their counts.
      */
     public void resetEncoder() {
         zero = getCount();
@@ -168,11 +164,10 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
     }
 
     /**
-     * Zeroes the count on the hub itself ({@code STOP_AND_RESET_ENCODER}, then back to the current
-     * mode), so it lasts until the hub loses power: a later opmode that doesn't reset reads from
-     * here. The motor stops for the reset. This motor and {@link #getEncoder()} read 0 at once; a
-     * separate encoder on this port carries on unbroken (if the motor was moving, the few
-     * milliseconds between this loop's reading and the reset are lost).
+     * Stops the motor to reset the hub count with {@code STOP_AND_RESET_ENCODER}, then resumes the previous
+     * operating mode. The new zero persists across opmodes until another reset or loss of hub power. This
+     * motor and {@link #getEncoder()} read zero immediately. HWW preserves the independent encoder's count,
+     * except for motion between the cached reading and the reset.
      */
     public void resetHubCount() {
         RunMode initial = motor.getMode();

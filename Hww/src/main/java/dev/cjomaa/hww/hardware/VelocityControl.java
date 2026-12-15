@@ -10,8 +10,9 @@ import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
 
 /**
- * Holds a mechanism at a speed in its own units (RPM, inches per second, ...). Build one from the
- * motor, then just set targets: {@link Hardware} runs it at the end of every loop.
+ * Regulates speed in mechanism units such as RPM or inches per second. {@code motor.velocityControl()}
+ * creates the builder. Building the control reserves the motor and selects {@code RUN_WITHOUT_ENCODER}. The
+ * motor's direction setting applies to both power and encoder readings.
  * <pre>{@code
  * VelocityControl flywheel = hardware.motor("shooter").velocityControl()
  *         .unitsPerTick(Gearing.encoder(28).rpmPerTick())   // RPM
@@ -24,9 +25,8 @@ import java.util.function.LongSupplier;
  * flywheel.setTarget(3000);
  * if (!flywheel.isBusy()) { ... }   // up to speed
  * }</pre>
- * Building it takes over the motor: it switches the motor to plain power ({@code RUN_WITHOUT_ENCODER})
- * and sets its power every loop. Direction comes from the motor. Nothing moves until the first
- * {@link #setTarget}. {@link #stop()} slows to 0 under control; {@link #disable()} cuts power.
+ * After the first {@link #setTarget}, {@link Hardware} calculates and applies power at the end of each init
+ * and active loop. {@link #stop()} sets a zero-speed target. {@link #disable()} immediately cuts power.
  */
 public final class VelocityControl implements Updatable {
     private final DoubleConsumer output;
@@ -66,14 +66,15 @@ public final class VelocityControl implements Updatable {
         this.hasTarget = true;
     }
 
-    /** Slows to a stop under control; the mechanism is driven toward 0. */
+    /** Sets the target speed to zero. The controller remains active and applies any configured ramp. */
     public void stop() {
         setTarget(0);
     }
 
     /**
-     * @return a command that sets the speed to {@code speed} and finishes once it's up to speed (no
-     * longer {@link #isBusy()}). It requires this control. Cancelling it leaves the speed set.
+     * @return a command that requires this control and sets the target to {@code speed} at start. It
+     * finishes when {@link #isBusy()} becomes false. Ending or canceling the command leaves the target in
+     * effect.
      */
     public Command spinUpTo(double speed) {
         return Command.build()
@@ -82,7 +83,10 @@ public final class VelocityControl implements Updatable {
                 .requires(this);
     }
 
-    /** @return a command that slows to a stop under control and finishes once stopped. It requires this control. */
+    /**
+     * @return a command equivalent to {@code spinUpTo(0)}. It requires this control and uses the same speed
+     * tolerance for completion.
+     */
     public Command spinDown() {
         return spinUpTo(0);
     }
@@ -92,7 +96,7 @@ public final class VelocityControl implements Updatable {
         return hasTarget ? target : Double.NaN;
     }
 
-    /** @return the speed the controller is aiming at right now: the target, or partway there while ramping. */
+    /** @return the current speed setpoint, which can differ from the final target during a ramp */
     public double getCommandedVelocity() {
         return hasTarget ? command : Double.NaN;
     }
@@ -102,7 +106,10 @@ public final class VelocityControl implements Updatable {
         return rawVelocity.getAsDouble() * unitsPerTick;
     }
 
-    /** @return true until within the tolerance of the target. False when disabled or before the first target. */
+    /**
+     * @return true while enabled with a target and the measured speed differs from the final target by more
+     * than the configured tolerance
+     */
     public boolean isBusy() {
         return enabled && hasTarget && Math.abs(target - getVelocity()) > tolerance;
     }
@@ -188,8 +195,8 @@ public final class VelocityControl implements Updatable {
         }
 
         /**
-         * Mechanism units per encoder tick (or per unit of the velocity source). Work it out with
-         * {@link Gearing}, e.g. {@code Gearing.encoder(28).rpmPerTick()} for RPM. Defaults to 1.
+         * Sets the conversion from sensor speed to mechanism speed. The default is 1. For example,
+         * {@code Gearing.encoder(28).rpmPerTick()} converts ticks per second to RPM for a 28-tick encoder.
          */
         public Builder unitsPerTick(double unitsPerTick) {
             if (unitsPerTick == 0 || Double.isNaN(unitsPerTick)) {
@@ -205,7 +212,10 @@ public final class VelocityControl implements Updatable {
             return this;
         }
 
-        /** How close to the target speed counts as up to speed, for {@link #isBusy()}. Required. */
+        /**
+         * Sets the maximum absolute speed error for {@link #isBusy()} to report that the target has been
+         * reached. Required, in the same units as the target.
+         */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
                 throw new IllegalArgumentException("tolerance must be 0 or more");
@@ -214,7 +224,7 @@ public final class VelocityControl implements Updatable {
             return this;
         }
 
-        /** Ramps target changes at up to this many units per second, for smooth spin-up and spin-down. */
+        /** Limits the rate of change of the speed setpoint in both directions, in speed units per second. */
         public Builder maxAcceleration(double maxAcceleration) {
             if (!(maxAcceleration > 0)) {
                 throw new IllegalArgumentException("maxAcceleration must be positive");
@@ -224,20 +234,14 @@ public final class VelocityControl implements Updatable {
         }
 
         /**
-         * Scales the output against the battery: power x {@code referenceVolts} / battery voltage,
-         * limited to ±1, so the mechanism behaves the same however charged the battery is, and a flywheel holds its speed as the battery drains.
-         * Covers every term. It can't add voltage that isn't there: full power on a weak
-         * battery stays full power. Reads {@code Hardware.getBatteryVoltage()}.
+         * Scales the total controller output, including feedforward, by
+         * {@code referenceVolts / batteryVolts} before clipping to [-1, 1]. If
+         * {@link Hardware#getBatteryVoltage()} has no valid reading, the control skips scaling. Once output
+         * reaches full power, compensation cannot offset further voltage drops.
          * <p>
-         * Two ways to use it:
-         * <ul>
-         *   <li><b>On before tuning</b> (simplest): pick any fixed value, e.g. 12, and tune as usual;
-         *   the gains absorb it.</li>
-         *   <li><b>Added to gains you've already tuned</b>: pass the battery voltage you tuned them
-         *   at, so they behave as they did then.</li>
-         * </ul>
-         *
-         * @param referenceVolts the battery voltage the output is scaled relative to, e.g. 12.5.
+         * For a new tune, choose a fixed reference before adjusting gains. For existing gains, use the
+         * battery voltage measured during tuning.
+         * @param referenceVolts reference voltage in volts, for example {@code 12.5}
          */
         public Builder referenceVoltage(double referenceVolts) {
             if (!(referenceVolts >= 6 && referenceVolts <= 20)) {

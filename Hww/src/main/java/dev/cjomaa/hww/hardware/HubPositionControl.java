@@ -70,9 +70,9 @@ public final class HubPositionControl implements Updatable {
     }
 
     /**
-     * @return a command that sets the target and waits for arrival. It requires this control.
-     * Cancelling it leaves the target set. Direct manual power pauses the wait until there's
-     * a new target or hold. Schedule {@link #manualPower} to interrupt the move instead.
+     * @return a command that requires this control, sets the target at start, and finishes when manual mode
+     * is off and {@link #isBusy()} is false. Canceling the command leaves the target in effect. Direct
+     * manual power suspends the wait. Scheduling {@link #manualPower} interrupts the move by default.
      */
     public Command moveTo(double target) {
         return Command.build()
@@ -251,7 +251,10 @@ public final class HubPositionControl implements Updatable {
             return this;
         }
 
-        /** How close to the target counts as there, for {@link #isBusy()} and the hub. Required. */
+        /**
+         * Sets the position tolerance in mechanism units for both {@link #isBusy()} and the hub's position
+         * loop. Required.
+         */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
                 throw new IllegalArgumentException("tolerance must be 0 or more");

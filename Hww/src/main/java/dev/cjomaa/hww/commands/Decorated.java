@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** A command with extra requirements or different scheduling options; behaves exactly like the one it wraps. */
+/** Overrides requirements or scheduling options and delegates lifecycle calls to the wrapped command. */
 final class Decorated implements Command {
     private final Command inner;
     private final Set<Object> requirements;

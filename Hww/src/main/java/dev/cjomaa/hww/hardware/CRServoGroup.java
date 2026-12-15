@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.function.DoubleSupplier;
 
 /**
- * CR servos that turn the same thing, such as two servos on one arm joint, driven as one: the same
- * power goes to every servo, and one control measures the mechanism once.
+ * Drives mechanically linked continuous rotation servos with the same power. A group control uses one
+ * external measurement for the mechanism.
  * <pre>{@code
  * RevPotentiometer pot = Rev.potentiometer(hardware.analog("armPot"));
  * PositionControl arm = hardware.crServos("armLeft", "armRight")   // or hub.crServos(0, 1)
@@ -17,9 +17,8 @@ import java.util.function.DoubleSupplier;
  *         .tolerance(2)
  *         .build();
  * }</pre>
- * Direction stays on each servo: if two servos face each other, reverse one with
- * {@code servo.setDirection(REVERSE)}. Building a control claims every servo in the group, so a
- * separate control on one of them throws.
+ * Set each servo's direction separately so positive power moves the mechanism in the same direction on all
+ * servos. Building a control reserves every servo in the group. A second control on any member throws.
  */
 public final class CRServoGroup {
     private final List<SmartCRServo> servos;

@@ -22,17 +22,16 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * A Limelight 3A. Polling starts as soon as you get it from {@link Hardware}; results are cached
- * once per loop.
+ * USB Limelight 3A with background discovery and polling. {@link Hardware} returns the wrapper without
+ * waiting for the camera to boot. By default, polling begins when a device is available and HWW caches the
+ * latest result once per loop. Until the first response, {@link #isConnected()} returns false and
+ * {@link #getResult()} contains no targets. {@link #waitUntilConnected} blocks for up to the specified
+ * timeout.
  * <p>
- * Getting one never waits for the camera. Until it answers (still booting, unplugged, or not found
- * yet over USB) it reports no results and {@link #isConnected()} is false, and it starts working
- * when the camera does; {@link #switchPipeline} is applied then too. Use {@link #waitUntilConnected}
- * where you'd rather wait, e.g. in a test opmode.
- * <p>
- * The per-loop inputs, {@link #setRobotYaw(double)} and {@link #setPythonInputs(double...)}, never
- * block: a background thread sends the latest values. Other methods that talk to the Limelight
- * say "Network call" and block until it answers, so keep them out of the loop.
+ * {@link #switchPipeline} retains the selected pipeline across camera startup and reconnects.
+ * {@link #setRobotYaw(double)} and {@link #setPythonInputs(double...)} queue the latest inputs for
+ * background transmission. Methods labeled <b>Network call</b> block the calling thread and can delay the
+ * opmode loop.
  */
 public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3A> {
     private static final String YAW = "robot yaw";
@@ -64,8 +63,8 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     }
 
     /**
-     * A Limelight that isn't there yet: {@code find} is tried on a background thread until it
-     * returns one, which is then used as if it had been passed in from the start.
+     * Runs {@code find} on a background thread until it returns an SDK device or the wrapper closes. The
+     * device then uses the current polling settings.
      */
     SmartLimelight3A(String name, Supplier<Limelight3A> find) {
         super(name);
@@ -96,7 +95,7 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
 
     private static final long FIND_INTERVAL_MS = 250;
 
-    /** Starts using {@code found}, with the polling settings asked for so far. */
+    /** Applies the current polling rate and enabled state to the discovered device. */
     private void connect(Limelight3A found) {
         synchronized (lock) {
             if (closed) {
@@ -119,10 +118,9 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     }
 
     /**
-     * Blocks until results are arriving, for up to {@code timeout}. Pressing stop while this waits
-     * ends the opmode normally: it throws {@link CancellationException}, which the SDK treats as a stop.
-     *
-     * @return whether the Limelight is answering.
+     * Blocks until {@link #isConnected()} returns true or {@code timeout} elapses in the specified unit.
+     * @return false on timeout, true on connection
+     * @throws CancellationException if the thread is interrupted while waiting, including on STOP
      */
     public boolean waitUntilConnected(long timeout, TimeUnit unit) {
         long deadline = System.nanoTime() + unit.toNanos(timeout);
@@ -214,18 +212,17 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * @return the latest result, the same object for the rest of this loop and for as long as the
-     * SDK hasn't polled a newer one. Never null. Reports nothing once it's older than
-     * {@link #setMaxResultAgeMs(double) the age limit}.
+     * @return the latest cached result, always non-null. Before the first response and after the
+     * {@link #setMaxResultAgeMs(double) age limit}, the result has no valid targets.
      */
     public LimelightResult getResult() {
         return resultCache.read();
     }
 
     /**
-     * @return whether this loop's result is a camera frame the previous loop didn't have. Useful to
-     * avoid feeding the same measurement to a filter twice. Assumes the default caching strategy,
-     * which reads the result once per loop.
+     * @return true if the cached result is fresh and its nonzero frame timestamp differs from the previous
+     * cache refresh. With default caching, this prevents a filter from processing the same frame on
+     * consecutive loops.
      */
     public boolean isNewFrame() {
         resultCache.read();
@@ -233,8 +230,9 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     }
 
     /**
-     * Sets how old a result can get before it reports nothing, in milliseconds (default
-     * {@link LimelightResult#DEFAULT_MAX_AGE_MS}). Takes effect from the next loop.
+     * Sets the maximum age of a usable frame in milliseconds. The default is
+     * {@link LimelightResult#DEFAULT_MAX_AGE_MS}. The new limit applies on the next cache refresh.
+     * @throws IllegalArgumentException if {@code maxAgeMs} is not positive
      */
     public void setMaxResultAgeMs(double maxAgeMs) {
         if (!(maxAgeMs > 0)) {
@@ -263,9 +261,9 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Sends the robot's field-relative yaw, which MegaTag2 needs every loop.
-     *
-     * @param yawDegrees robot heading in degrees, in the same field frame as the Limelight's field map.
+     * Queues the latest field-relative robot yaw for MegaTag2. Update it each loop. A new value replaces any
+     * pending yaw before transmission.
+     * @param yawDegrees heading in degrees in the Limelight field map's coordinate system
      */
     public void setRobotYaw(double yawDegrees) {
         sender.submit(YAW, () -> {
@@ -285,9 +283,8 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     }
 
     /**
-     * Sends 1-32 numbers to a Python SnapScript pipeline.
-     *
-     * @throws IllegalArgumentException if there are none or more than 32.
+     * Queues 1–32 numbers for a Python SnapScript pipeline. New inputs replace any unsent values.
+     * @throws IllegalArgumentException if the input count is outside this range
      */
     public void setPythonInputs(double... inputs) {
         if (inputs == null || inputs.length == 0 || inputs.length > MAX_PYTHON_INPUTS) {
@@ -310,11 +307,9 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Runs pipeline {@code index} (0-9). Never blocks: a background thread sends the switch whenever
-     * the Limelight is answering with a different pipeline, and sends it again if the switch doesn't
-     * show up in its results. So it can be called in init before the Limelight has booted, and the
-     * pipeline comes back if the Limelight reboots. {@code getResult().getPipelineIndex()} shows when
-     * it's active.
+     * Selects pipeline {@code index} (0–9) without blocking. A background thread compares the requested
+     * index with the active one and retries the switch while they differ. The selection persists through
+     * camera startup and reboots. {@code getResult().getPipelineIndex()} reports the active pipeline.
      */
     public void switchPipeline(int index) {
         if (index < 0 || index > MAX_PIPELINE) {
@@ -383,13 +378,13 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
         return current != null && current.captureSnapshot(snapshotName);
     }
 
-    /** <b>Network call.</b> */
+    /** Deletes the named snapshot from the Limelight. <b>Network call.</b> */
     public boolean deleteSnapshot(String snapshotName) {
         Limelight3A current = limelight;
         return current != null && current.deleteSnapshot(snapshotName);
     }
 
-    /** <b>Network call.</b> */
+    /** Deletes all snapshots stored on the Limelight. <b>Network call.</b> */
     public boolean deleteAllSnapshots() {
         Limelight3A current = limelight;
         return current != null && current.deleteSnapshots();
@@ -482,8 +477,8 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Stops the background sender and the USB search, and means a Limelight found from now on is
-     * never used. {@link Hardware} calls this when the opmode ends.
+     * Stops background transmission, pipeline selection, and USB discovery. Devices discovered after closure
+     * are ignored. {@link Hardware} calls this when the opmode ends.
      */
     void stopBackgroundWork() {
         sender.stop();
@@ -521,8 +516,8 @@ public class SmartLimelight3A extends Device implements WrappedDevice<Limelight3
     }
 
     /**
-     * Sends the latest value of each per-loop input on its own thread, so a slow Limelight can't
-     * stall the loop. A newer value replaces an unsent one; a hung request only delays later ones.
+     * Transmits pending inputs on a background thread. A new value replaces the unsent value for the same
+     * input. A slow network request delays subsequent transmissions while the opmode loop continues.
      */
     private static final class BackgroundSender {
         private final String name;

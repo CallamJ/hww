@@ -33,48 +33,33 @@ import javax.lang.model.type.TypeMirror;
 import javax.tools.Diagnostic;
 
 /**
- * Stops the build when an opmode uses {@code robot}, {@code hardware}, {@code display} or a gamepad
- * while the opmode object is being created: in a field's starting value, an initializer block or a
- * constructor.
+ * Reports direct reads of {@code robot}, {@code hardware}, {@code display}, {@code gamepad1}, or
+ * {@code gamepad2} during opmode construction. The SDK constructs the opmode before HWW initializes these
+ * fields. Accessing them at that point can cause a {@code NullPointerException} before HWW starts.
  * <pre>{@code
  * public class MyTeleOp extends RobotTeleOp<Chip> {
  *     SmartMotor lift = hardware.motor("lift");
  * }</pre>
- * The build stops there with:
+ * The compiler reports the access at the source line.
  * <pre>
  * MyTeleOp.java:2: error: hardware is null until INIT. Set lift in onInitialize().
  * </pre>
- * The message says what's wrong and where the code goes, and no more; why is in
- * {@code docs/opmodes.md} and in the lint rule's description.
- * A field is reported once, however many times it uses one of them, and so is a line of a
- * constructor or an initializer block.
- * The SDK creates the opmode object when INIT is pressed, then resets every device, and only then
- * runs HWW, which makes those members. So at that point they're all null, and using one ends the
- * opmode before it starts with a {@code NullPointerException} the Driver Station reports as a
- * "System exception", leaving the robot needing a restart. HWW isn't running yet, so it can't
- * catch that or explain it; this check reports it at the line instead.
- *
- * <p>What it looks at, in every class that extends {@code OpModeCore} outside HWW's own
- * {@code core} package: the starting values of fields that aren't static, initializer blocks that
- * aren't static, and constructors. Code inside a lambda or inside the body of an anonymous or
- * local class runs later, so it's left alone; {@code robot::getPose} isn't, because Java reads
- * {@code robot} straight away to make it. Robot classes aren't checked, because a robot is built
- * at INIT with everything ready.
- *
- * <p>What it can't see: a field whose value comes from a method that uses one of these members.
- * That still fails on the robot the old way; {@code docs/troubleshooting.md} has the message.
- *
- * <p>{@code @SuppressWarnings("HwwUsedBeforeInit")} on the field, the constructor or the class
- * turns the check off there. It's the way out if the check is ever wrong about some code; it isn't
- * in the error message, because the fix is almost always to move the code.
- *
- * <p>HwwLint's {@code UsedBeforeInitDetector} is the same rule for Android Studio to underline.
- * Keep the two the same: if a framework class gains another member that's only made at INIT, add
- * its name to {@link #MADE_AT_INIT} in both, and change the messages in both.
+ * The check covers instance field initializers, instance initializer blocks, and constructors in
+ * {@code OpModeCore} subclasses outside the HWW core package. It reports one error per field or per line in
+ * an initializer block or constructor. Robot classes are outside its scope.
+ * <p>
+ * The scanner skips lambda bodies and bodies of local and anonymous classes. A bound method reference such
+ * as {@code robot::getPose} evaluates its receiver immediately, so the scanner checks it. The scanner does
+ * not follow calls into helper methods. See {@code docs/opmodes.md} for initialization order and
+ * {@code docs/troubleshooting.md} for runtime failures.
+ * <p>
+ * {@code @SuppressWarnings("HwwUsedBeforeInit")} suppresses the check on a field, constructor, or class.
+ * Keep {@link #MADE_AT_INIT}, detection rules, and diagnostics consistent with
+ * {@code UsedBeforeInitDetector} in HwwLint.
  */
 @SupportedAnnotationTypes("*")
 public final class UsedBeforeInitCheck extends AbstractProcessor {
-    /** The name that turns this check off: {@code @SuppressWarnings("HwwUsedBeforeInit")}. HwwLint's rule has the same id. */
+    /** Suppression ID shared with HwwLint. Use {@code @SuppressWarnings("HwwUsedBeforeInit")}. */
     private static final String ID = "HwwUsedBeforeInit";
 
     private static final String CORE_PACKAGE = "dev.cjomaa.hww.core";
@@ -126,7 +111,7 @@ public final class UsedBeforeInitCheck extends AbstractProcessor {
         return false;   // claims no annotations
     }
 
-    /** Finds opmode classes and hands the code that runs while one is created to {@link SetupCode}. */
+    /** Locates opmode subclasses and scans their construction code with {@link SetupCode}. */
     private final class OpModeFinder extends TreePathScanner<Void, Void> {
         private final CompilationUnitTree file;
 
@@ -167,7 +152,7 @@ public final class UsedBeforeInitCheck extends AbstractProcessor {
     private static final String NULL_UNTIL_INIT = " is null until INIT.";
     private static final String MOVE_IT = " Move this into onInitialize().";
 
-    /** Reports the {@link #MADE_AT_INIT} members used in code that runs straight away. */
+    /** Reports direct reads of {@link #MADE_AT_INIT} fields during opmode construction. */
     private final class SetupCode extends TreePathScanner<Void, Void> {
         private final CompilationUnitTree file;
         private final String problem;   // follows the member's name

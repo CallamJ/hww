@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/** A command chosen or built only when it starts; it requires whatever any choice might. */
+/** Selects a child command at start and reserves the requirements declared when the wrapper was created. */
 final class Deferred implements Command {
     private final Supplier<Command> choose;
     private final Set<Object> requirements;

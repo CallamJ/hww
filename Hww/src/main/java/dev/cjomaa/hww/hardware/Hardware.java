@@ -33,20 +33,18 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * The robot's hardware for one opmode run. Devices can be fetched two ways:
+ * Device registry for one opmode run. HWW creates a wrapper on the first lookup and reuses it throughout the
+ * run.
  * <ul>
- *   <li>By robot configuration name: {@code hardware.motor("intake")}. Throws
- *   {@link DeviceNotFoundException} if the name isn't configured as that type.</li>
- *   <li>By hub port, without configuring anything: {@code hardware.controlHub().motor(2)}.
- *   See {@link Hub}.</li>
+ * <li>{@code hardware.motor("intake")} looks up a configured motor by name. A missing name or incompatible
+ * device type causes a {@link DeviceNotFoundException}.</li>
+ * <li>{@code hardware.controlHub().motor(2)} selects a {@link Hub} port, including one without a
+ * configuration entry.</li>
  * </ul>
- * Asking for the same device twice, by either route, returns the same object, so encoder offsets
- * and caches are shared. The first call creates the device.
- * <p>
- * This class only hands out general device types. Sensor- or vendor-specific classes wrap one of
- * them, e.g. {@code GoBilda.ledIndicator(hardware.servo("led"))} or
- * {@code Rev.potentiometer(hub.analog(1))}. Wrappers read through the general
- * device's cache, so they need no registration here.
+ * The name and port of a configured device resolve to the same wrapper, so both share cached readings and
+ * encoder offsets. Vendor-specific wrappers such as {@code GoBilda.ledIndicator(hardware.servo("led"))} and
+ * {@code Rev.potentiometer(hub.analog(1))} reuse the underlying device's cache without separate
+ * registration.
  */
 public class Hardware {
     private static final String TAG = "Hardware";
@@ -134,10 +132,10 @@ public class Hardware {
     }
 
     /**
-     * The encoder on the port of the motor configured as {@code name}, standing alone: it counts the
-     * way the hub does, and nothing done to that port's motor changes it (see {@link SmartEncoder}).
-     * For an encoder that borrows a motor's port, such as a dead wheel. The same object every time;
-     * for the motor's own encoder, use {@code motor(name).getEncoder()}.
+     * Returns the independent encoder on the port configured for motor {@code name}. It follows the hub's
+     * count and direction independently of the motor's direction and software zero. Repeated calls return
+     * the same {@link SmartEncoder}. For an encoder that follows the motor, use
+     * {@code motor(name).getEncoder()}.
      */
     public SmartEncoder encoder(String name) {
         return motor(name).separateEncoder();
@@ -204,15 +202,12 @@ public class Hardware {
     }
 
     /**
-     * The Limelight plugged in over USB, without configuring it. It is found the same way the
-     * configuration screen's scan finds it, and if it is configured, this returns the same object as
-     * {@link #limelight(String)}.
-     * <p>
-     * This never waits. A Limelight takes a while to boot after the robot powers on; until it shows up,
-     * this one keeps looking in the background and reports no results, then starts working by itself.
-     * Call {@link SmartLimelight3A#waitUntilConnected} if you'd rather wait.
-     *
-     * @throws IllegalStateException if more than one is connected; use {@link #limelightAt(String)} then.
+     * Returns a USB Limelight without waiting for the camera to boot. If the initial scan finds one
+     * configured camera, the result is the same wrapper as {@link #limelight(String)}. If the scan finds
+     * none, a background thread continues discovery. The wrapper reports no results until polling receives
+     * data. {@link SmartLimelight3A#waitUntilConnected} can block until then.
+     * @throws IllegalStateException if the initial scan finds multiple cameras. Use
+     * {@link #limelightAt(String)} to select one.
      */
     public SmartLimelight3A limelight() {
         if (usbLimelight != null) {
@@ -236,11 +231,9 @@ public class Hardware {
     }
 
     /**
-     * The Limelight at {@code address}, e.g. {@code "172.29.0.1"}, without configuring it. If one is
-     * configured at that address, this returns the same object as {@link #limelight(String)}. Like
-     * the others, it never waits: results start whenever the Limelight answers.
-     *
-     * @param address an IPv4 address in dotted form; host names aren't looked up.
+     * Returns the Limelight at {@code address} without waiting for a response. A configured address resolves
+     * to the same wrapper as {@link #limelight(String)}.
+     * @param address a numeric IPv4 address such as {@code "172.29.0.1"}. Host names are unsupported.
      */
     public SmartLimelight3A limelightAt(String address) {
         InetAddress ip = parseIpv4(address);
@@ -297,9 +290,8 @@ public class Hardware {
     }
 
     /**
-     * Fetches an SDK device with no wrapper, for anything the getters above don't cover.
-     *
-     * @throws DeviceNotFoundException if the name isn't configured as that type.
+     * Returns an SDK device directly from the hardware map, without an HWW wrapper.
+     * @throws DeviceNotFoundException if the name is missing or the device has a different type
      */
     public <T> T raw(Class<T> type, String name) {
         return lookup(type, name);
@@ -321,27 +313,28 @@ public class Hardware {
     }
 
     /**
-     * Counts cache refreshes (init loops and loops). Readings taken in a later loop than something
-     * sent to a hub are known to show it, since the bulk caches were cleared in between.
+     * Counts cache refreshes across init and active loops. A new count indicates that HWW has cleared the
+     * hub bulk caches since the previous loop.
      */
     long getLoop() {
         return loop;
     }
 
     /**
-     * @return the battery voltage, smoothed, or NaN if no reading has come in. The first call reads
-     * it, and from then on it is re-read at the start of a loop every
-     * {@link #setBatteryReadIntervalMs interval} (100 ms by default). A battery read is its own
-     * request to the hub, so it costs a few milliseconds; nothing reads it unless asked.
+     * The first call reads the hub's input voltage and enables periodic sampling. Subsequent calls return
+     * the smoothed value. HWW samples at the start of the first loop after each
+     * {@link #setBatteryReadIntervalMs interval} (100 ms by default). Failed reads and readings outside 7–20
+     * V leave the previous value unchanged.
+     * @return the smoothed battery voltage in volts, or {@code NaN} until the first valid reading
      */
     public double getBatteryVoltage() {
         return battery.getVoltage();
     }
 
     /**
-     * How often {@link #getBatteryVoltage()} is re-read once in use. Longer costs less loop time but
-     * follows the battery's sag under load less closely; a very long interval effectively reads it
-     * once at the start.
+     * Sets the minimum time between battery reads in milliseconds. Each sample requires a separate hub
+     * request. A longer interval reduces loop overhead but delays detection of voltage changes under load.
+     * @throws IllegalArgumentException if {@code intervalMs} is zero or negative
      */
     public void setBatteryReadIntervalMs(long intervalMs) {
         battery.setIntervalMs(intervalMs);
@@ -369,9 +362,9 @@ public class Hardware {
     }
 
     /**
-     * Releases what this class started for the opmode: drivers it created on unconfigured I2C
-     * buses, and background threads such as the Limelight's yaw sender. The SDK cleans up
-     * configured devices itself. {@code OpModeCore} calls this when the opmode ends.
+     * Closes I2C drivers created for unconfigured ports and stops background tasks such as Limelight
+     * discovery and yaw transmission. HWW calls this at the end of each opmode. The SDK manages configured
+     * devices.
      */
     public void close() {
         for (Map.Entry<String, Runnable> action : closeActions) {

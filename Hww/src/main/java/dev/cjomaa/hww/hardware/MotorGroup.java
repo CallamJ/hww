@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.function.DoubleSupplier;
 
 /**
- * Motors that turn the same thing, such as two motors on one lift spool or flywheel shaft, driven
- * as one: the same power goes to every motor, and one control measures the mechanism once.
+ * Drives mechanically linked motors with the same power. By default, the first motor's encoder measures the
+ * group's position and velocity. Other motors can run without encoders.
  * <pre>{@code
  * MotorGroup liftMotors = hardware.motors("liftLeft", "liftRight");
  * // or by port: hardware.expansionHub().motors(0, 1)
@@ -19,18 +19,13 @@ import java.util.function.DoubleSupplier;
  *         .tolerance(0.5)
  *         .build();
  * }</pre>
- * Direction stays on each motor: if two motors face each other, reverse one with
- * {@code motor.setDirection(Direction.REVERSE)} so that positive power moves the mechanism the same way on both.
- * Groups use software control only: the hub's own loops ({@code hubPositionControl()}) steer each
- * motor by its own port's encoder, so they're on single motors.
+ * {@link #averaged()} uses the mean of all encoder readings when each motor measures the same motion. Set
+ * each motor's direction separately so positive power moves the mechanism in the same direction on all
+ * motors.
  * <p>
- * The group is measured by the first motor's encoder, so a follower whose encoder is unplugged
- * can't throw the reading off. Use {@link #averaged()} to average every motor's encoder instead,
- * when they all have one plugged in and count the same shaft.
- * <p>
- * Building a control claims every motor in the group, so a separate control on one of them throws.
- * For sides that aren't linked mechanically, such as two lift towers each with their own encoder,
- * a shared power would let them drift apart; give each its own control instead.
+ * A software control reserves every motor in the group. Building a second control on any member throws. Hub
+ * controls use one motor's encoder and are available only on individual motors. Mechanically independent
+ * axes need separate controls to correct drift between them.
  */
 public final class MotorGroup {
     private final List<SmartMotor> motors;
@@ -41,7 +36,10 @@ public final class MotorGroup {
         this.averaged = averaged;
     }
 
-    /** Groups {@code first} and {@code others}; {@code first} is the one measured unless {@link #averaged()}. */
+    /**
+     * Groups {@code first} and {@code others}. The group uses the encoder on {@code first} unless
+     * {@link #averaged()} is selected.
+     */
     public static MotorGroup of(SmartMotor first, SmartMotor... others) {
         List<SmartMotor> motors = new ArrayList<>();
         motors.add(first);

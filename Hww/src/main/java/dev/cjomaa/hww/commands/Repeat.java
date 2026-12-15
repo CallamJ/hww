@@ -2,7 +2,7 @@ package dev.cjomaa.hww.commands;
 
 import java.util.Set;
 
-/** One command run again each time it finishes, a set number of times or forever; each run after the first starts the loop after the last one finished. */
+/** Restarts the child in the loop after it completes, up to the requested count or until interrupted. */
 final class Repeat implements Command {
     static final int FOREVER = -1;
 

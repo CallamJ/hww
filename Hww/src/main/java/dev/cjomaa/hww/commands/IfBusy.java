@@ -1,11 +1,11 @@
 package dev.cjomaa.hww.commands;
 
-/** What a command does when it's scheduled while something it requires is in use. */
+/** Policy for a new command that conflicts with a running non-default command. Defaults always yield. */
 public enum IfBusy {
-    /** Interrupt whatever is using it, then start (the default). If that's uninterruptible, the new command is skipped. */
+    /** Interrupts conflicting commands unless any is uninterruptible. In that case, skips the new command. */
     INTERRUPT,
-    /** Wait until everything it requires is free, then start. Doesn't interrupt anything. */
+    /** Queues the new command until no non-default command holds any of its requirements. */
     WAIT,
-    /** Don't run at all. Doesn't interrupt anything. */
+    /** Drops the new command without interrupting any running commands. */
     SKIP
 }

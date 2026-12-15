@@ -57,7 +57,7 @@ final class HandoffDelivery implements OpModeManagerNotifier.Notifications {
     public void onOpModePostStop(OpMode opMode) {
     }
 
-    /** Belongs to just this INIT. Only an explicit KEEP can put its sample back. */
+    /** Evaluates a snapshot for this INIT. Only {@code KEEP} retains it for a later INIT. */
     static final class Offer {
         final MatchStateConfig.Snapshot snapshot;
         private final double age;

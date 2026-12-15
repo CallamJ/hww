@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** Shared parts of commands made of other commands: they require everything their parts require, for their whole run. */
+/** Reserves the union of all child requirements for the entire run, including steps that have already finished. */
 abstract class Group implements Command {
     final List<Command> parts;
     private final Set<Object> requirements;

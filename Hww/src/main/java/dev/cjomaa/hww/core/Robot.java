@@ -8,8 +8,9 @@ import dev.cjomaa.hww.utilities.Pose;
 import java.util.Objects;
 
 /**
- * Everything on one robot, set up once and shared by every opmode that names it. The framework
- * builds a fresh one for each opmode run, before {@code onInitialize()}:
+ * Shared hardware and mechanism definitions for {@link RobotTeleOp} and {@link RobotAuto}. At INIT, HWW
+ * calls the constructor that accepts a {@link RobotContext} to create a new instance for this run. Hardware
+ * lookup failures identify the missing device before {@code onInitialize()} runs.
  * <pre>{@code
  * public class Chip extends PedroRobot {          // or Robot, without Pedro
  *     public final SmartMotor intake;
@@ -24,12 +25,9 @@ import java.util.Objects;
  *
  * public abstract class MainTeleOp extends RobotTeleOp<Chip> { ... }   // robot.intake, robot.drive.lineTo(..)
  * }</pre>
- * A robot class needs a constructor taking a {@link RobotContext}, as above; the framework calls
- * it. A missing device fails here, at INIT, naming the device.
- * <p>
- * Mechanisms take their hardware and work in their own units (a turret's angle, a lift's height).
- * Logic that needs the field, like aiming at a goal, belongs here, where {@link #getPose()} and
- * {@link #getAlliance()} are plain calls, usually as a command that requires the mechanism.
+ * Mechanisms operate in their own units, such as degrees or inches. Commands that depend on the field
+ * position or alliance can use {@link #getPose()} and {@link #getAlliance()} here and declare the mechanisms
+ * they require.
  */
 public abstract class Robot {
     private final RobotContext context;
@@ -47,7 +45,7 @@ public abstract class Robot {
         return context.hardwareMap();
     }
 
-    /** What the robot shows on the Driver Station and Panels; see {@link Display}. */
+    /** Returns this opmode's {@link Display} for telemetry and logging. */
     protected final Display display() {
         return context.display();
     }
@@ -68,38 +66,40 @@ public abstract class Robot {
         }
     }
 
-    /** @return where the robot is on the field, or null if it doesn't track that. */
+    /** @return the estimated field pose, or {@code null} if the robot does not track its pose */
     public Pose getPose() {
         return null;
     }
 
-    /** Moves the robot's idea of where it is, e.g. to an auto's start pose. */
+    /**
+     * Sets the estimated field pose, for example at the start of autonomous. The default implementation does
+     * nothing. Robots with localization override this method and {@link #getPose()}.
+     */
     public void setPose(Pose pose) {
     }
 
     /**
-     * How this season's field maps one alliance's half onto the other's, for {@link #fromRed} and
-     * {@link #fromBlue}. Override it once in your robot. Null (the default) makes those throw.
+     * Defines the field transformation between alliances. The default is {@code null}, which causes
+     * {@link #fromRed} and {@link #fromBlue} to throw even on the original alliance.
      */
     protected FieldSymmetry fieldSymmetry() {
         return null;
     }
 
     /**
-     * @return {@code redPose}, written for the red alliance, on this run's alliance: unchanged on
-     * red, mapped by {@link #fieldSymmetry()} on blue. For example
-     * {@code startPose() { return robot.fromRed(START); }}. A {@link PedroRobot}'s paths map all
-     * their poses at once with {@code robot.drive.fromRed()}.
+     * Maps a red-alliance pose to the current alliance. For an entire path, use
+     * {@code robot.drive.fromRed()} on a {@link PedroRobot}.
+     * @return {@code redPose} on red or its transformation under {@link #fieldSymmetry()} on blue
+     * @throws IllegalStateException if the robot has no field symmetry
      */
     public final Pose fromRed(Pose redPose) {
         return forAlliance(Alliance.RED, redPose);
     }
 
     /**
-     * The field heading, in degrees, that red's drivers face from their station: pushing the stick
-     * up drives this way in field-centric teleop. For example 90 if they face +y. Override it once
-     * in your robot, with {@link #fieldSymmetry()}, which gives blue's. Not set (the default) makes
-     * {@link #driverHeading()} throw.
+     * Defines forward for field-centric driving on red, in field degrees. For example, {@code 90} means the
+     * drivers face positive Y. {@link #driverHeading()} derives blue's heading from {@link #fieldSymmetry()}
+     * and throws if either setting is missing.
      */
     protected double redDriverHeading() {
         return Double.NaN;
@@ -116,7 +116,10 @@ public abstract class Robot {
         return fromRed(new Pose(0, 0, red)).heading();
     }
 
-    /** @return {@code bluePose}, written for the blue alliance, on this run's alliance; see {@link #fromRed}. */
+    /**
+     * @return {@code bluePose} on blue or its transformation under {@link #fieldSymmetry()} on red
+     * @throws IllegalStateException if the robot has no field symmetry
+     */
     public final Pose fromBlue(Pose bluePose) {
         return forAlliance(Alliance.BLUE, bluePose);
     }

@@ -3,13 +3,12 @@ package dev.cjomaa.hww.hardware.controllers;
 import java.util.function.DoubleSupplier;
 
 /**
- * Output a controller adds from what it knows about the mechanism, rather than from error: holding
- * a lift up against gravity, or the power a flywheel needs to spin at a given speed. Pass one to a
- * controller builder's {@code feedforward(...)}. For velocity control, {@code kV(...)} and
- * {@code kS(...)} on {@link VelocityPID.Builder} set up {@link #velocity} for you.
+ * Additional power calculated from the target and measurement, such as gravity compensation at a measured
+ * arm angle or the power needed to maintain a target speed. A controller builder accepts a
+ * {@code (target, measured) -> power} function through {@code feedforward(...)}. {@link #plus(Feedforward)}
+ * adds the outputs of two functions.
  * <p>
- * Write your own as a lambda of {@code (target, measured) -> power}, and combine them with
- * {@link #plus(Feedforward)}.
+ * On {@code VelocityPID.Builder}, {@code kV(...)} and {@code kS(...)} configure {@link #velocity}.
  */
 @FunctionalInterface
 public interface Feedforward {

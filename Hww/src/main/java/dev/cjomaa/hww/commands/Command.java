@@ -6,29 +6,28 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /**
- * Something the robot does over one or more loops: move the lift, follow a path, wait. Commands are
- * scheduled with {@code schedule(...)} in an opmode and stepped once per loop, so a sequence of them
- * reads like a script without blocking the loop.
+ * An action that the scheduler advances once per loop. A command can wait for a mechanism or a timer while
+ * the rest of the opmode continues to run.
  * <pre>{@code
  * schedule(sequence(
  *         lift.moveTo(28),
  *         parallel(arm.moveTo(95), waitSeconds(0.3)),
  *         instant(claw::open)));
  * }</pre>
- * Build one from lambdas with {@link #build()}, or from the factories in {@link Commands}. Each
- * command lists what it {@link #requirements() requires} (usually controls): scheduling one that
- * needs something already in use interrupts the command using it, unless told otherwise with
- * {@link #ifBusy} or protected with {@link #uninterruptible()}.
+ * Create commands with {@link #build()} or the factories in {@link Commands}. The scheduler reserves each
+ * command's {@link #requirements()} until it ends. By default, a new command interrupts conflicting
+ * commands. See {@link #ifBusy} and {@link #uninterruptible()} for other conflict policies.
  * <p>
- * Lifecycle: {@link #start()} once, then {@link #update()} every loop until {@link #isDone()}, then
- * {@link #end(boolean)} once. {@code end} is only called on a command that started. A command can
- * be run again after it ends (starting resets it), but one instance can't be running in two places
- * at once; methods like {@code lift.moveTo(28)} return a new command each call. Options like
- * {@link #ifBusy}, {@link #uninterruptible()} and {@link #requires} return a new command too, so
- * keep and cancel the object you actually scheduled.
+ * Each run begins with {@link #start()}. The scheduler calls {@link #update()} and then checks
+ * {@link #isDone()} each loop. A started command receives one {@link #end(boolean)} call on completion or
+ * interruption. The same instance can run again after it ends. Use separate instances for concurrent runs.
+ * <p>
+ * Keep the instance passed to {@code schedule} for cancellation. {@link #ifBusy} and
+ * {@link #uninterruptible()} return wrappers. {@link #requires} also returns a wrapper unless called on a
+ * {@link CommandBuilder}.
  */
 public interface Command {
-    /** A command that does nothing and is done at once. */
+    /** A command that completes on its first update without performing an action. */
     Command NONE = new Command() {
         @Override
         public boolean isDone() {
@@ -45,28 +44,31 @@ public interface Command {
     default void start() {
     }
 
-    /** Called every loop while the command runs, including the loop it starts in. */
+    /** The scheduler calls this once per loop while the command is active, including its first loop. */
     default void update() {
     }
 
     /** Checked after each {@link #update()}; once true, the command ends. */
     boolean isDone();
 
-    /** Called once when the command stops, if it started: {@code interrupted} when it didn't finish. */
+    /**
+     * Called once per started run. {@code interrupted} is false on normal completion and true on
+     * cancellation or interruption.
+     */
     default void end(boolean interrupted) {
     }
 
-    /** What this command uses, usually controls. Two commands needing the same thing can't run at once. */
+    /** Returns the resources this command reserves. Commands with a shared requirement cannot run concurrently. */
     default Set<Object> requirements() {
         return Collections.emptySet();
     }
 
-    /** Whether a newer command needing the same things may interrupt this one. Only checked on scheduled commands. */
+    /** Returns whether a conflicting command can interrupt this scheduled command. Defaults always yield. */
     default boolean isInterruptible() {
         return true;
     }
 
-    /** What happens when this is scheduled while something it needs is in use. Only checked on scheduled commands. */
+    /** Returns the scheduling policy for conflicts with running non-default commands. */
     default IfBusy busyBehavior() {
         return IfBusy.INTERRUPT;
     }
@@ -75,32 +77,32 @@ public interface Command {
     // Combining
     // ---------------------------------------------------------------------------------------------
 
-    /** This, then each of {@code next} in turn. */
+    /** Returns a sequence that runs this command first, followed by {@code next} in order. */
     default Command then(Command... next) {
         return Commands.sequence(Commands.prepend(this, next));
     }
 
-    /** This and {@code others} together, done when all are. */
+    /** Returns a parallel group that finishes when this command and all {@code others} finish. */
     default Command with(Command... others) {
         return Commands.parallel(Commands.prepend(this, others));
     }
 
-    /** This and {@code others} together, done when the first one is; the rest are interrupted. */
+    /** Runs the commands concurrently. The first completion interrupts any unfinished commands. */
     default Command raceWith(Command... others) {
         return Commands.race(Commands.prepend(this, others));
     }
 
-    /** This, but stopped early once {@code condition} is true. */
+    /** Interrupts this command if {@code condition} becomes true before the command finishes. */
     default Command until(BooleanSupplier condition) {
         return Commands.race(this, Commands.waitUntil(condition));
     }
 
-    /** This, but stopped after {@code seconds} if it hasn't finished. */
+    /** Interrupts this command if it is still running after {@code seconds} seconds. */
     default Command withTimeout(double seconds) {
         return Commands.race(this, Commands.waitSeconds(seconds));
     }
 
-    /** This, but skipped if {@code condition} is true when it would start. */
+    /** Skips this command if {@code condition} is true at the start of the run. */
     default Command unless(BooleanSupplier condition) {
         return Commands.either(condition, NONE, this);
     }
@@ -109,17 +111,20 @@ public interface Command {
     // Scheduling options
     // ---------------------------------------------------------------------------------------------
 
-    /** This, also requiring {@code more}. */
+    /** Returns a wrapper that reserves the additional resources in {@code more} for the entire run. */
     default Command requires(Object... more) {
         return new Decorated(this, Arrays.asList(more), isInterruptible(), busyBehavior());
     }
 
-    /** This, but newer commands needing the same things are skipped (or wait, with {@link IfBusy#WAIT}) until it ends. */
+    /**
+     * Prevents other scheduled commands from interrupting this command. Conflicting commands are skipped
+     * unless they specify {@link IfBusy#WAIT}. Explicit cancellation still works.
+     */
     default Command uninterruptible() {
         return new Decorated(this, Collections.emptyList(), false, busyBehavior());
     }
 
-    /** This, with {@code behavior} when something it needs is in use as it's scheduled. */
+    /** Returns a wrapper that applies {@code behavior} when a required resource is already reserved. */
     default Command ifBusy(IfBusy behavior) {
         return new Decorated(this, Collections.emptyList(), isInterruptible(), behavior);
     }

@@ -3,10 +3,9 @@ package dev.cjomaa.hww.hardware;
 import org.firstinspires.ftc.robotcore.external.Supplier;
 
 /**
- * A generic caching mechanism for hardware values, reducing redundant hardware reads.
- * This class supports different caching strategies to optimize performance.
- *
- * @param <T> The type of value being cached.
+ * Stores one reading from a supplier. By default, invalidation immediately refreshes the value. See
+ * {@link Caching.Strategy} for other refresh policies.
+ * @param <T> type of reading
  */
 public class HardwareCache<T> implements Caching {
     private T cachedValue;
@@ -15,18 +14,15 @@ public class HardwareCache<T> implements Caching {
     private final Supplier<T> valueSupplier;
 
     /**
-     * Constructs a HardwareCache with a given value supplier.
-     *
-     * @param valueSupplier A function that retrieves the latest hardware value.
+     * @param valueSupplier reads the device when the cache refreshes
      */
     public HardwareCache(Supplier<T> valueSupplier) {
         this.valueSupplier = valueSupplier;
     }
 
     /**
-     * Invalidates the cache based on the current caching strategy.
-     * If the strategy is {@link Strategy#UPDATE_WHEN_INVALIDATED},
-     * the cache will be immediately refreshed upon invalidation.
+     * Refreshes immediately under {@link Strategy#UPDATE_WHEN_INVALIDATED}. Other strategies defer the
+     * refresh until the next read.
      */
     @Override
     public void invalidateCache() {
@@ -47,9 +43,8 @@ public class HardwareCache<T> implements Caching {
     }
 
     /**
-     * Reads the cached value, updating it if necessary based on the caching strategy.
-     *
-     * @return The latest cached value.
+     * Refreshes an invalid cache before returning its value. {@link Strategy#ALWAYS_UPDATE} forces a refresh
+     * on every read. {@link Strategy#INVALID_AFTER_FIRST_READ} marks the value invalid after each read.
      */
     public T read() {
         if (!cacheValid || strategy == Strategy.ALWAYS_UPDATE) {
@@ -64,18 +59,14 @@ public class HardwareCache<T> implements Caching {
     }
 
     /**
-     * Checks if the cache is currently valid.
-     *
-     * @return {@code true} if the cache is valid, {@code false} otherwise.
+     * @return whether the cache holds a valid reading
      */
     public boolean isCacheValid() {
         return cacheValid;
     }
 
     /**
-     * Sets the caching strategy, invalidating the cache in the process.
-     *
-     * @param strategy The new caching strategy.
+     * Changes the refresh strategy and marks the cached value invalid without calling the supplier.
      */
     public void setStrategy(Strategy strategy) {
         this.strategy = strategy;
@@ -83,17 +74,14 @@ public class HardwareCache<T> implements Caching {
     }
 
     /**
-     * Gets the current caching strategy.
-     *
-     * @return The active caching strategy.
+     * @return the current refresh strategy
      */
     public Strategy getStrategy() {
         return strategy;
     }
 
     /**
-     * Updates the cache, then returns the new value.
-     * @return the newly cached value.
+     * Reads the supplier once, caches the result, and returns it.
      */
     public T updateAndGet() {
         updateCache();

@@ -23,10 +23,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     }
 
     /**
-     * Represents how much force is applied to the touch sensor; for some touch sensors
-     * this value will only ever be 0 or 1.
-     *
-     * @return a number between 0 and 1
+     * @return the cached sensor reading from 0 to 1. Digital sensors report only 0 or 1.
      */
     @Override
     public double getValue() {
@@ -34,9 +31,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     }
 
     /**
-     * Return true if the touch sensor is being pressed
-     *
-     * @return true if the touch sensor is being pressed
+     * @return whether the cached reading indicates a press
      */
     @Override
     public boolean isPressed() {
@@ -44,9 +39,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     }
 
     /**
-     * Returns an indication of the manufacturer of this device.
-     *
-     * @return the device's manufacturer
+     * @return the device manufacturer reported by the SDK
      */
     @Override
     public Manufacturer getManufacturer() {
@@ -54,11 +47,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     }
 
     /**
-     * Returns a string suitable for display to the user as to the type of device.
-     * Note that this is a device-type-specific name; it has nothing to do with the
-     * name by which a user might have configured the device in a robot configuration.
-     *
-     * @return device manufacturer and name
+     * @return the SDK product name. For the configuration name or port description, see {@link #getName()}.
      */
     @Override
     public String getDeviceName() {
@@ -66,9 +55,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     }
 
     /**
-     * Get connection information about this device in a human readable format
-     *
-     * @return connection info
+     * @return the SDK description of the device connection
      */
     @Override
     public String getConnectionInfo() {
@@ -76,9 +63,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     }
 
     /**
-     * Version
-     *
-     * @return get the version of this device
+     * @return the device version reported by the SDK
      */
     @Override
     public int getVersion() {
@@ -86,8 +71,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     }
 
     /**
-     * Resets the device's configuration to that which is expected at the beginning of an OpMode.
-     * For example, motors will reset the their direction to 'forward'.
+     * Restores the underlying device's SDK settings for a new opmode.
      */
     @Override
     public void resetDeviceConfigurationForOpMode() {
@@ -95,7 +79,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     }
 
     /**
-     * Closes this device
+     * Closes the underlying SDK device.
      */
     @Override
     public void close() {

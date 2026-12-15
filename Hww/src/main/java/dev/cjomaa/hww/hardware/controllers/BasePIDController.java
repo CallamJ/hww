@@ -5,18 +5,14 @@ import dev.cjomaa.hww.hardware.filters.DataFilter;
 import java.util.function.DoubleSupplier;
 
 /**
- * The PID maths shared by {@link PID} and {@link VelocityPID}.
+ * Shared PID calculations for {@link PID} and {@link VelocityPID}. Each step uses elapsed seconds to
+ * accumulate {@code kI * error * dt} and compute the derivative from the rate of change of error. The
+ * integral contribution is limited to ±{@code integralLimit} (default 1). An optional filter smooths the
+ * error rate before multiplication by {@code kD}.
  * <p>
- * Time is measured between calls in seconds, so gains don't depend on loop speed: the integral
- * builds up kI × error × seconds, and the derivative is kD × change in error per second. The first
- * call after construction or {@link #reset()} has no previous sample, so it applies only the
- * proportional, static and feedforward terms. The integral is clamped to ±integralLimit (default
- * 1, a full motor power). An optional filter smooths the rate of change of error before kD is
- * applied, for noisy sensors such as potentiometers. Calling twice within 0.1 ms counts as the
- * same loop: the integral and derivative aren't advanced.
- * <p>
- * Whether the mechanism has arrived is decided by whatever uses the controller, e.g.
- * {@code PositionControl.isBusy()}, not here.
+ * The first step after construction or {@link #reset()} applies only proportional, static, and feedforward
+ * terms. Calls less than 0.1 ms apart do not advance the integral or derivative. The mechanism control
+ * evaluates arrival using its own tolerance.
  */
 public abstract class BasePIDController {
     private static final double SAME_LOOP_SECONDS = 1e-4;
@@ -44,8 +40,8 @@ public abstract class BasePIDController {
     }
 
     /**
-     * Forgets the integral and the previous sample. Call it when control resumes after a pause,
-     * or after the mechanism was moved by something else, so old error doesn't kick the output.
+     * Clears accumulated error and sample history. Reset before resuming control after a pause or manual
+     * movement.
      */
     public void reset() {
         integral = 0;
@@ -97,7 +93,7 @@ public abstract class BasePIDController {
         return result;
     }
 
-    /** Current time; overridable so the timing maths can be tested without sleeping. */
+    /** Returns the time used to calculate the interval between samples. Tests can override the clock. */
     protected long nanoTime() {
         return System.nanoTime();
     }

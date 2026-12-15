@@ -5,9 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Something the Limelight found at a position in the image: an AprilTag, a color blob, a neural
- * detection, or a barcode. {@link LimelightResult#getTargets()} returns these for whichever
- * pipeline is running, so aiming code doesn't need to know the pipeline type.
+ * An AprilTag, color blob, neural detection, or barcode with an image position.
+ * {@link LimelightResult#getTargets()} exposes these detections through a common interface across pipelines.
  */
 public abstract class LimelightTarget {
     private final double tx;
@@ -51,12 +50,12 @@ public abstract class LimelightTarget {
         return tyNoCrosshair;
     }
 
-    /** @return target centre x in image pixels. */
+    /** @return target center x in image pixels. */
     public double getXPixels() {
         return xPixels;
     }
 
-    /** @return target centre y in image pixels. */
+    /** @return target center y in image pixels. */
     public double getYPixels() {
         return yPixels;
     }

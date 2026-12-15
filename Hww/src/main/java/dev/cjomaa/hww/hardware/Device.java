@@ -7,10 +7,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Base class for everything {@link Hardware} hands out and the wrappers built on top of them.
- * <p>
- * Devices create their per-loop caches with {@link #cache(Supplier)}; {@link Hardware} refreshes
- * them at the start of every loop, so subclasses never manage cache invalidation themselves.
+ * Base class for hardware wrappers. Subclasses register readings through {@link #cache(Supplier)}.
+ * {@link Hardware} invalidates these caches at the start of each loop, and the cache strategy determines
+ * when the supplier runs.
  */
 public abstract class Device {
     private final String name;
@@ -23,10 +22,8 @@ public abstract class Device {
     }
 
     /**
-     * @return the robot configuration name, or a description of the hub port such as
-     * "Control Hub motor port 2" for devices on unconfigured ports. Not to be confused with the
-     * SDK's {@code getDeviceName()}, which several devices also have and which returns the
-     * product name (e.g. "REV Color Sensor V3").
+     * @return the robot configuration name or a port description such as {@code "Control Hub motor port 2"}.
+     * The SDK's {@code getDeviceName()} identifies the product model.
      */
     public String getName() {
         return name;
@@ -52,7 +49,7 @@ public abstract class Device {
         return cache;
     }
 
-    /** Has {@link Hardware} refresh {@code part}'s caches along with this device's. */
+    /** Includes the existing caches of {@code part} in this device's refresh cycle. */
     protected final void include(Device part) {
         caches.addAll(part.caches);
     }
@@ -61,7 +58,7 @@ public abstract class Device {
         return Collections.unmodifiableList(caches);
     }
 
-    /** Remembers the {@link Hardware} that handed this device out, so controls built on it get updated. */
+    /** Records the first {@link Hardware} instance to register this device. It also updates the device's controls. */
     void setOwner(Hardware owner) {
         if (this.owner == null) {
             this.owner = owner;
@@ -72,7 +69,7 @@ public abstract class Device {
         return owner;
     }
 
-    /** @return the {@link Hardware} the first of {@code devices} came from, or null if none came from one. */
+    /** @return the first non-null owner in {@code devices}, or {@code null} if all devices are unregistered */
     static Hardware ownerOf(List<? extends Device> devices) {
         for (Device device : devices) {
             if (device.owner != null) {
@@ -83,10 +80,9 @@ public abstract class Device {
     }
 
     /**
-     * Marks {@code devices} as driven by one control, since a second control on any of them would
-     * fight the first. Checks them all before claiming any, so a refusal leaves none claimed.
-     *
-     * @return the {@link Hardware} that should update the control, or null if none came from one
+     * Reserves all devices for one control. Validation completes before any reservation changes.
+     * @return the first registered owner, or {@code null} if all devices are unregistered
+     * @throws IllegalStateException if another control already owns any listed device
      */
     static Hardware claimForControl(List<? extends Device> devices) {
         for (Device device : devices) {

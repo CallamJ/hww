@@ -3,20 +3,19 @@ package dev.cjomaa.hww.core;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 /**
- * Base class for teleops. {@link #gamepad1} and {@link #gamepad2} are {@link SmartGamepad}s,
- * refreshed at the start of every loop, so presses work in any hook; most teleop code goes in
- * {@link #onTick()}, which also has this loop's fresh readings:
+ * Base class for teleops. {@link #gamepad1} and {@link #gamepad2} contain snapshots of the current and
+ * previous gamepad readings. A press or release has the same value throughout {@link #onInitLoop()} or
+ * {@link #onTick()} and the commands that follow.
  * <pre>{@code
  * @Override protected void onTick() {
  *     intake.setPower(gamepad1.rightTrigger);
  *     if (gamepad2.aPressed()) schedule(robot.lift.moveTo(28));
  * }
  * }</pre>
- * They also work in {@link #onInitLoop()}. A button already held when start is pressed doesn't
- * count as a fresh press. Because they're new objects each loop, anything that reads them later
- * (a command) reads them in a lambda, {@code () -> gamepad1.leftStickX}, not from a saved
- * {@code gamepad1}. The SDK's own gamepads aren't available; {@link SmartGamepad#getRaw()}
- * reaches them for anything not covered.
+ * A button held through START does not register a second press. HWW replaces both snapshots each loop. A
+ * command can read the latest input through a supplier such as {@code () -> gamepad1.leftStickX}. Saving
+ * {@code gamepad1} would retain a single loop's readings. {@link SmartGamepad#getRaw()} returns the live SDK
+ * gamepad.
  */
 public abstract class TeleOpCore extends OpModeCore {
 
@@ -48,7 +47,7 @@ public abstract class TeleOpCore extends OpModeCore {
         super.frameworkTick();
     }
 
-    /** Takes this loop's state, compared with last loop's for presses and releases. */
+    /** Captures both gamepads and saves the current readings for next loop's press and release checks. */
     private void readGamepads() {
         gamepad1 = read(sdkGamepad1(), previous1);
         gamepad2 = read(sdkGamepad2(), previous2);

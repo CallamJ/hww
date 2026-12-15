@@ -8,9 +8,8 @@ import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
 /**
- * Warns on the Driver Station when a hook doesn't return, which stops the loop: no fresh readings,
- * no controls, no commands. A background thread checks the hook currently running every 100 ms.
- * A hook that calls {@code tick()} itself keeps the loop going, so each tick resets its timer.
+ * Checks the active hook every 100 ms on a background thread. If the hook exceeds its time limit, the Driver
+ * Station displays a warning. Each call to {@code tick()} resets the timer.
  */
 final class HookWatchdog {
     private final Consumer<String> warn;

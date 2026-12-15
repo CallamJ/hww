@@ -32,13 +32,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The lint form of HwwChecks' {@code UsedBeforeInitCheck}: reports an opmode that uses
- * {@code robot}, {@code hardware}, {@code display} or a gamepad in a field's starting value, an
- * initializer block or a constructor. That class's documentation has the why and the rules; keep
- * the two the same, including {@link #MADE_AT_INIT} and the wording of the messages.
- *
- * <p>Lint turns the rule off for anything marked {@code @SuppressWarnings("HwwUsedBeforeInit")}
- * by itself.
+ * Android lint counterpart of {@code UsedBeforeInitCheck} in HwwChecks. Reports direct reads of HWW fields
+ * before initialization in instance field initializers, instance initializer blocks, and opmode
+ * constructors. Keep {@link #MADE_AT_INIT}, detection rules, and diagnostics consistent with the annotation
+ * processor. Lint handles {@code @SuppressWarnings("HwwUsedBeforeInit")} directly.
  */
 public final class UsedBeforeInitDetector extends Detector implements SourceCodeScanner {
     private static final String CORE_PACKAGE = "dev.cjomaa.hww.core";
@@ -107,7 +104,7 @@ public final class UsedBeforeInitDetector extends Detector implements SourceCode
         return name != null && name.startsWith(CORE_PACKAGE + ".") && name.indexOf('.', CORE_PACKAGE.length() + 1) < 0;
     }
 
-    /** Reports the {@link #MADE_AT_INIT} members used in code that runs straight away. */
+    /** Reports direct reads of {@link #MADE_AT_INIT} fields during opmode construction. */
     private static final class SetupCode extends AbstractUastVisitor {
         private final JavaContext context;
         private final String problem;   // follows the member's name
