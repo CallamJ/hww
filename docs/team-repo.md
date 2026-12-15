@@ -41,3 +41,17 @@ git pull upstream master
 - Unmodified files receive upstream changes, including deletions.
 - If both repositories changed the same lines, resolve the merge conflict. Preserve the team's names and tuning in `Constants.java` and incorporate any new configuration fields.
 - [Build the app](tools.md) and resolve compilation errors before deploying. The Markdown files in `docs/` describe the HWW version in the fork.
+
+## Documentation for your fork
+
+The [local docs](README.md) match the version of HWW in your fork. To preview them or build a searchable offline copy, install the documentation tools from the repository root in a Python 3.11+ virtual environment.
+
+```sh
+python -m pip install -r requirements-docs.txt
+```
+
+| Command | Result |
+| --- | --- |
+| `zensical serve` | Preview the site locally |
+| `zensical build --clean --strict` | Build the site and check for warnings |
+| `python scripts/build_offline_docs.py` | Create `site/hww-docs.zip`. Extract it and open `index.html` in a browser |

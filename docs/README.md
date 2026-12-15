@@ -23,6 +23,12 @@ Each quickstart explains one feature through a standalone example. Expand **Full
 | [Set up field-centric driving](quickstarts/driving.md) | How stick inputs and heading determine drive direction |
 | [Follow an autonomous path](quickstarts/autonomous.md) | How starting poses, alliance mapping and path commands work together |
 
+### Competition example
+
+[Chip.java](examples/Chip.java) combines autonomous and field-centric teleop for both alliances in one file. Both opmodes share a lift and claw, a scoring command and a [match state configuration](between-opmodes.md) that carries the robot’s pose and lift height into teleop.
+
+The example assumes a [tuned Pedro drivetrain](guides/pedro-setup.md), a lift motor and encoder on Expansion Hub motor port 0, and a claw servo on Control Hub servo port 2. **The lift must start fully lowered unless teleop restores its height.** Adjust the gearing, travel limits, gains, servo positions and field coordinates for your robot.
+
 ## Find a task
 
 ### Setup and opmodes
