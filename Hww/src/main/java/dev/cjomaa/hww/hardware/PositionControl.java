@@ -114,7 +114,9 @@ public final class PositionControl implements Updatable {
         this.target = travel.chooseTarget(target, position, hasTarget ? this.target : Double.NaN);
         this.hasTarget = true;
         if (isProfiled()) {
-            TrapezoidProfile.State start = isProfileRunning() ? currentSetpoint() : new TrapezoidProfile.State(position, 0, 0);
+            TrapezoidProfile.State start = isProfileRunning()
+                    ? currentSetpoint()
+                    : new TrapezoidProfile.State(position, 0, 0);
             startProfile(start.getPosition(), start.getVelocity());
         }
     }
@@ -258,7 +260,8 @@ public final class PositionControl implements Updatable {
      */
     public void resetPosition(double position) {
         if (fused != null) {
-            throw new IllegalStateException("This control takes its position from its absolute sensor; calibrate that sensor's offset instead");
+            throw new IllegalStateException(
+                    "This control takes its position from its absolute sensor; calibrate that sensor's offset instead");
         }
         offset += position - getPosition();
         if (hasTarget || isManual()) {
@@ -337,7 +340,8 @@ public final class PositionControl implements Updatable {
     private TrapezoidProfile.State currentSetpoint() {
         TrapezoidProfile.State state = profile.sample(elapsedSeconds());
         return profileShift == 0 ? state
-                : new TrapezoidProfile.State(state.getPosition() + profileShift, state.getVelocity(), state.getAcceleration());
+                : new TrapezoidProfile.State(state.getPosition() + profileShift, state.getVelocity(),
+                        state.getAcceleration());
     }
 
     private void startProfile(double startPosition, double startVelocity) {
@@ -361,7 +365,8 @@ public final class PositionControl implements Updatable {
         }
         Hardware owner = Device.ownerOf(devices);
         if (owner == null) {
-            throw new IllegalStateException("referenceVoltage reads the battery through Hardware, so the device must come from hardware or a hub");
+            throw new IllegalStateException(
+                    "referenceVoltage reads the battery through Hardware, so the device must come from hardware or a hub");
         }
         owner.getBatteryVoltage(); // starts the periodic reads
         return owner::getBatteryVoltage;
@@ -438,14 +443,24 @@ public final class PositionControl implements Updatable {
         }
 
         /** Power per unit/second of planned speed along the profile. Needs {@link #profile}. */
-        public Builder kV(double kV) { return kV(() -> kV); }
+        public Builder kV(double kV) {
+            return kV(() -> kV);
+        }
 
-        public Builder kV(DoubleSupplier kV) { this.kV = kV; return this; }
+        public Builder kV(DoubleSupplier kV) {
+            this.kV = kV;
+            return this;
+        }
 
         /** Power per unit/second² of planned acceleration along the profile. Needs {@link #profile}. */
-        public Builder kA(double kA) { return kA(() -> kA); }
+        public Builder kA(double kA) {
+            return kA(() -> kA);
+        }
 
-        public Builder kA(DoubleSupplier kA) { this.kA = kA; return this; }
+        public Builder kA(DoubleSupplier kA) {
+            this.kA = kA;
+            return this;
+        }
 
         /**
          * Adds an absolute encoder, told its own scale like the sensor this control steers by: how
@@ -499,7 +514,8 @@ public final class PositionControl implements Updatable {
 
         private Builder absoluteTimeConstant(double timeConstantSeconds) {
             if (!(timeConstantSeconds > 0)) {
-                throw new IllegalArgumentException("timeConstantSeconds must be positive (Double.POSITIVE_INFINITY for the start only)");
+                throw new IllegalArgumentException(
+                        "timeConstantSeconds must be positive (Double.POSITIVE_INFINITY for the start only)");
             }
             this.absoluteTimeConstant = timeConstantSeconds;
             return this;
@@ -529,7 +545,8 @@ public final class PositionControl implements Updatable {
          */
         public Builder referenceVoltage(double referenceVolts) {
             if (!(referenceVolts >= 6 && referenceVolts <= 20)) {
-                throw new IllegalArgumentException("referenceVoltage is a battery voltage, e.g. 12.5, not " + referenceVolts);
+                throw new IllegalArgumentException(
+                        "referenceVoltage is a battery voltage, e.g. 12.5, not " + referenceVolts);
             }
             this.referenceVolts = referenceVolts;
             return this;
@@ -549,13 +566,16 @@ public final class PositionControl implements Updatable {
 
         public PositionControl build() {
             if (controller == null) {
-                throw new IllegalStateException("PositionControl needs a controller, e.g. .controller(PID.builder()...build())");
+                throw new IllegalStateException(
+                        "PositionControl needs a controller, e.g. .controller(PID.builder()...build())");
             }
             if (Double.isNaN(tolerance)) {
-                throw new IllegalStateException("PositionControl needs a tolerance, so isBusy() knows when it has arrived");
+                throw new IllegalStateException(
+                        "PositionControl needs a tolerance, so isBusy() knows when it has arrived");
             }
             if ((kV != null || kA != null) && maxVelocity <= 0) {
-                throw new IllegalStateException("kV and kA only apply with a profile; add .profile(maxVelocity, maxAcceleration)");
+                throw new IllegalStateException(
+                        "kV and kA only apply with a profile; add .profile(maxVelocity, maxAcceleration)");
             }
             if (kV == null) kV = () -> 0;
             if (kA == null) kA = () -> 0;

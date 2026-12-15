@@ -66,7 +66,8 @@ public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
     @Override
     final void robotInitialize() {
         alliance = Objects.requireNonNull(alliance(), getClass().getSimpleName() + ".alliance() returned null");
-        robot = Robots.create(getClass(), RobotTeleOp.class, new RobotContext(hardware, hardware.getHardwareMap(), display, alliance));
+        robot = Robots.create(getClass(), RobotTeleOp.class,
+                new RobotContext(hardware, hardware.getHardwareMap(), display, alliance));
         HandoffDelivery.Offer offer = incomingHandoff;
         incomingHandoff = null;
         MatchStateConfig<R> stateConfig = matchStateConfig();

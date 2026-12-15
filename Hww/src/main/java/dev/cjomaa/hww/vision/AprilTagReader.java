@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
  */
 public class AprilTagReader {
 
-
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
 
     private boolean isInitialized = false;
@@ -35,11 +34,9 @@ public class AprilTagReader {
      */
     private VisionPortal visionPortal;
 
+    public AprilTagReader(SmartCamera camera) {
 
-
-    public AprilTagReader(SmartCamera camera){
-
-        if(!isInitialized){
+        if (!isInitialized) {
             aprilTag = new AprilTagProcessor.Builder()
                     .setCameraPose(camera.getPosition(), camera.getAngles())
                     .build();
@@ -65,19 +62,18 @@ public class AprilTagReader {
         }
     }
 
-
     /**
      * @return the robot's field pose from the first detected tag, or {@link Optional#empty()}
      * if the detection list is empty.
      * @see Detection#getRobotPose()
      */
-    public Optional<Pose> getFirstPose(){
-        try{
+    public Optional<Pose> getFirstPose() {
+        try {
             Detection detection = getDetections().get(0);
             Pose localization = detection.getRobotPose();
 
             return Optional.of(localization);
-        } catch(IndexOutOfBoundsException e) {
+        } catch (IndexOutOfBoundsException e) {
             return Optional.empty();
         }
     }
@@ -85,15 +81,14 @@ public class AprilTagReader {
     /**
      * @return the detections found by the processor.
      */
-    public List<Detection> getDetections (){
+    public List<Detection> getDetections() {
         return aprilTag.getDetections().stream().map(Detection::new).collect(Collectors.toList());
     }
 
     /**
      * @return whether the processor detects any april tags.
      */
-    public boolean hasDetections(){
+    public boolean hasDetections() {
         return !aprilTag.getDetections().isEmpty();
     }
-
 }

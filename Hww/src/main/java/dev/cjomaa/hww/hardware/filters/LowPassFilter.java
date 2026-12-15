@@ -6,47 +6,47 @@ package dev.cjomaa.hww.hardware.filters;
  * at any loop speed; calls within 0.1 ms of each other don't change the output.
  */
 public class LowPassFilter implements DataFilter {
-	private static final double SAME_LOOP_SECONDS = 1e-4;
+    private static final double SAME_LOOP_SECONDS = 1e-4;
 
-	private final double timeConstantSeconds;
-	private double output;
-	private long lastTimeNanos;
-	private boolean hasSample;
+    private final double timeConstantSeconds;
+    private double output;
+    private long lastTimeNanos;
+    private boolean hasSample;
 
-	/** @param timeConstantSeconds larger is smoother but slower to follow changes, e.g. 0.05. */
-	public LowPassFilter(double timeConstantSeconds) {
-		if (!(timeConstantSeconds >= 0)) {
-			throw new IllegalArgumentException("timeConstantSeconds must be 0 or more");
-		}
-		this.timeConstantSeconds = timeConstantSeconds;
-	}
+    /** @param timeConstantSeconds larger is smoother but slower to follow changes, e.g. 0.05. */
+    public LowPassFilter(double timeConstantSeconds) {
+        if (!(timeConstantSeconds >= 0)) {
+            throw new IllegalArgumentException("timeConstantSeconds must be 0 or more");
+        }
+        this.timeConstantSeconds = timeConstantSeconds;
+    }
 
-	@Override
-	public double compute(double value) {
-		long now = nanoTime();
-		if (!hasSample) {
-			output = value;
-			lastTimeNanos = now;
-			hasSample = true;
-			return output;
-		}
-		double dt = (now - lastTimeNanos) / 1e9;
-		if (dt < SAME_LOOP_SECONDS) {
-			return output;
-		}
-		double alpha = dt / (timeConstantSeconds + dt);
-		output += alpha * (value - output);
-		lastTimeNanos = now;
-		return output;
-	}
+    @Override
+    public double compute(double value) {
+        long now = nanoTime();
+        if (!hasSample) {
+            output = value;
+            lastTimeNanos = now;
+            hasSample = true;
+            return output;
+        }
+        double dt = (now - lastTimeNanos) / 1e9;
+        if (dt < SAME_LOOP_SECONDS) {
+            return output;
+        }
+        double alpha = dt / (timeConstantSeconds + dt);
+        output += alpha * (value - output);
+        lastTimeNanos = now;
+        return output;
+    }
 
-	@Override
-	public void reset() {
-		hasSample = false;
-	}
+    @Override
+    public void reset() {
+        hasSample = false;
+    }
 
-	/** Current time; overridable so the filter can be tested without sleeping. */
-	protected long nanoTime() {
-		return System.nanoTime();
-	}
+    /** Current time; overridable so the filter can be tested without sleeping. */
+    protected long nanoTime() {
+        return System.nanoTime();
+    }
 }

@@ -148,7 +148,8 @@ public final class Gearing {
         @NonNull
         @Override
         public String toString() {
-            return String.format(Locale.US, "Gearing.Linear(%.2f ticks/in, %.5f in/tick)", ticksPerInch(), inchesPerTick());
+            return String.format(Locale.US, "Gearing.Linear(%.2f ticks/in, %.5f in/tick)", ticksPerInch(),
+                    inchesPerTick());
         }
     }
 }

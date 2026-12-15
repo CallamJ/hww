@@ -71,11 +71,12 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
      * @return distance to the closest obstruction directly in front of the color sensor
      * @throws IllegalStateException if this color sensor does not support distance sensing. You can check this programmatically by calling hasDistanceSensing().
      */
-    public double getDistance(DistanceUnit distanceUnit){
+    public double getDistance(DistanceUnit distanceUnit) {
         if (distanceCacheMm != null) {
             return distanceUnit.fromUnit(DistanceUnit.MM, distanceCacheMm.read());
-        }else {
-            throw new IllegalStateException("Color sensor is not an instance of DistanceSensor, this color sensor likely doesn't support distance sensing.");
+        } else {
+            throw new IllegalStateException(
+                    "Color sensor is not an instance of DistanceSensor, this color sensor likely doesn't support distance sensing.");
         }
     }
 
@@ -83,13 +84,13 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
      * @implNote if this method returns false on a color sensor object, then calling getDistance() on that object will throw an IllegalStateException
      * @return whether this color sensor supports distance sensing.
      */
-    public boolean hasDistanceSensing(){
+    public boolean hasDistanceSensing() {
         return distanceCacheMm != null;
     }
 
     @Override
-    public void setGain(float gain){
-        if(gain <= 0)
+    public void setGain(float gain) {
+        if (gain <= 0)
             throw new IllegalArgumentException("Gain must be positive");
 
         colorSensor.setGain(gain);
@@ -99,7 +100,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
     }
 
     @Override
-    public float getGain(){
+    public float getGain() {
         return colorSensor.getGain();
     }
 

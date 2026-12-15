@@ -271,34 +271,60 @@ public final class HubPositionControl implements Updatable {
          * The hub uses raw ticks even when targets are in mechanism units. Omitted gains keep the
          * SDK's defaults for the configured motor type.
          */
-        public Builder positionKP(double kP) { return positionKP(() -> kP); }
+        public Builder positionKP(double kP) {
+            return positionKP(() -> kP);
+        }
 
-        public Builder positionKP(DoubleSupplier kP) { this.positionP = kP; return this; }
+        public Builder positionKP(DoubleSupplier kP) {
+            this.positionP = kP;
+            return this;
+        }
 
         /**
          * Sets the P gain of the hub velocity loop that tracks the position loop's speed goal.
          * The I, D and F setters configure the same loop. Each gain accepts a fixed value or a
          * {@link DoubleSupplier} for live tuning. Changes are sent on the next control update.
          */
-        public Builder velocityKP(double kP) { return velocityKP(() -> kP); }
+        public Builder velocityKP(double kP) {
+            return velocityKP(() -> kP);
+        }
 
-        public Builder velocityKP(DoubleSupplier kP) { this.velocityP = kP; return this; }
+        public Builder velocityKP(DoubleSupplier kP) {
+            this.velocityP = kP;
+            return this;
+        }
 
-        public Builder velocityKI(double kI) { return velocityKI(() -> kI); }
+        public Builder velocityKI(double kI) {
+            return velocityKI(() -> kI);
+        }
 
-        public Builder velocityKI(DoubleSupplier kI) { this.velocityI = kI; return this; }
+        public Builder velocityKI(DoubleSupplier kI) {
+            this.velocityI = kI;
+            return this;
+        }
 
-        public Builder velocityKD(double kD) { return velocityKD(() -> kD); }
+        public Builder velocityKD(double kD) {
+            return velocityKD(() -> kD);
+        }
 
-        public Builder velocityKD(DoubleSupplier kD) { this.velocityD = kD; return this; }
+        public Builder velocityKD(DoubleSupplier kD) {
+            this.velocityD = kD;
+            return this;
+        }
 
-        public Builder velocityKF(double kF) { return velocityKF(() -> kF); }
+        public Builder velocityKF(double kF) {
+            return velocityKF(() -> kF);
+        }
 
-        public Builder velocityKF(DoubleSupplier kF) { this.velocityF = kF; return this; }
+        public Builder velocityKF(DoubleSupplier kF) {
+            this.velocityF = kF;
+            return this;
+        }
 
         public HubPositionControl build() {
             if (Double.isNaN(tolerance)) {
-                throw new IllegalStateException("HubPositionControl needs a tolerance, so isBusy() knows when it's there");
+                throw new IllegalStateException(
+                        "HubPositionControl needs a tolerance, so isBusy() knows when it's there");
             }
             Hardware owner = Device.claimForControl(Collections.singletonList(motor));
             motor.useRawPower();

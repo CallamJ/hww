@@ -130,7 +130,8 @@ public final class DrivePath implements Command {
      */
     public DrivePath turnWithin(double fraction) {
         if (!(fraction > 0 && fraction <= 1)) {
-            throw new IllegalArgumentException("turnWithin takes a fraction of the segment, above 0 and at most 1, not " + fraction);
+            throw new IllegalArgumentException(
+                    "turnWithin takes a fraction of the segment, above 0 and at most 1, not " + fraction);
         }
         return setHeading(HeadingRule.TURN, fraction, null, "turnWithin(" + fraction + ")");
     }
@@ -254,7 +255,8 @@ public final class DrivePath implements Command {
 
     private static Modifier speedLimit(PedroDrive drive, double inchesPerSecond) {
         if (!(inchesPerSecond > 0) || Double.isInfinite(inchesPerSecond)) {
-            throw new IllegalArgumentException("maxSpeed takes a speed in inches per second above 0, not " + inchesPerSecond);
+            throw new IllegalArgumentException(
+                    "maxSpeed takes a speed in inches per second above 0, not " + inchesPerSecond);
         }
         return drive.foresight("maxSpeed").config.maxVelocityConstraint.at(inchesPerSecond);
     }
@@ -266,9 +268,9 @@ public final class DrivePath implements Command {
         return all;
     }
 
-    private enum Kind { LINE, CURVE, THROUGH }
+    private enum Kind {LINE, CURVE, THROUGH}
 
-    private enum HeadingRule { TURN, TANGENT, BACKWARDS, KEEP, FACING }
+    private enum HeadingRule {TURN, TANGENT, BACKWARDS, KEEP, FACING}
 
     private static final class Segment {
         final int number;
@@ -397,7 +399,8 @@ public final class DrivePath implements Command {
          */
         public Command turnTo(double headingDegrees) {
             if (speed != null) {
-                throw new IllegalStateException("maxSpeed limits driving along a path, not turning in place, so it can't go with turnTo.");
+                throw new IllegalStateException(
+                        "maxSpeed limits driving along a path, not turning in place, so it can't go with turnTo.");
             }
             double heading = toField.apply(new Pose(0, 0, headingDegrees)).heading();
             TurnInPlace turn = new TurnInPlace(drive.follower);
@@ -413,7 +416,8 @@ public final class DrivePath implements Command {
 
         private Start map(UnaryOperator<Pose> mapping, String written) {
             if (this.mapping != null) {
-                throw new IllegalStateException("This path is already " + this.mapping + ", so it can't also be " + written + ".");
+                throw new IllegalStateException(
+                        "This path is already " + this.mapping + ", so it can't also be " + written + ".");
             }
             this.mapping = written;
             this.toField = mapping;

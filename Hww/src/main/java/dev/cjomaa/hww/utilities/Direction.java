@@ -8,21 +8,19 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
  */
 public enum Direction {
 
-
     FORWARD(1), REVERSE(-1);
 
     private int signum;
 
-    Direction(int signum){
+    Direction(int signum) {
         this.signum = signum;
     }
 
-
-    public DcMotorSimple.Direction toMotorDirection(){
+    public DcMotorSimple.Direction toMotorDirection() {
         return this == FORWARD ? DcMotorSimple.Direction.FORWARD : DcMotorSimple.Direction.REVERSE;
     }
 
-    public int toSignum(){
+    public int toSignum() {
         return signum;
     }
 }

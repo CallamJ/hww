@@ -86,7 +86,8 @@ final class ConfiguredPorts {
                 }
             }
         } catch (Exception e) {
-            RobotLog.ww(TAG, e, "Could not read the active robot configuration; hub port lookups will treat every port as unconfigured");
+            RobotLog.ww(TAG, e,
+                    "Could not read the active robot configuration; hub port lookups will treat every port as unconfigured");
             names.clear();
             limelights.clear();
         }
@@ -107,13 +108,15 @@ final class ConfiguredPorts {
         return limelights.get(address);
     }
 
-    private static void addPorts(Map<String, List<String>> names, String hubName, Kind kind, List<DeviceConfiguration> devices) {
+    private static void addPorts(Map<String, List<String>> names, String hubName, Kind kind,
+                                 List<DeviceConfiguration> devices) {
         for (DeviceConfiguration device : devices) {
             add(names, hubName, kind, device.getPort(), device);
         }
     }
 
-    private static void add(Map<String, List<String>> names, String hubName, Kind kind, int port, DeviceConfiguration device) {
+    private static void add(Map<String, List<String>> names, String hubName, Kind kind, int port,
+                            DeviceConfiguration device) {
         if (!device.isEnabled()) {
             return;
         }

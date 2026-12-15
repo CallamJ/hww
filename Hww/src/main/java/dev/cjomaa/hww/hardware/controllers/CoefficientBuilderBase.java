@@ -23,15 +23,34 @@ public abstract class CoefficientBuilderBase<T extends CoefficientBuilderBase<T>
     protected abstract T self();
 
     /** Power per unit of error. */
-    public T kP(double kP) { return kP(() -> kP); }
-    /** Power per unit of error × seconds. */
-    public T kI(double kI) { return kI(() -> kI); }
-    /** Power per unit of error change per second. */
-    public T kD(double kD) { return kD(() -> kD); }
+    public T kP(double kP) {
+        return kP(() -> kP);
+    }
 
-    public T kP(DoubleSupplier kP) { this.kP = kP; return self(); }
-    public T kI(DoubleSupplier kI) { this.kI = kI; return self(); }
-    public T kD(DoubleSupplier kD) { this.kD = kD; return self(); }
+    /** Power per unit of error × seconds. */
+    public T kI(double kI) {
+        return kI(() -> kI);
+    }
+
+    /** Power per unit of error change per second. */
+    public T kD(double kD) {
+        return kD(() -> kD);
+    }
+
+    public T kP(DoubleSupplier kP) {
+        this.kP = kP;
+        return self();
+    }
+
+    public T kI(DoubleSupplier kI) {
+        this.kI = kI;
+        return self();
+    }
+
+    public T kD(DoubleSupplier kD) {
+        this.kD = kD;
+        return self();
+    }
 
     /**
      * Adds output from a model of the mechanism; see {@link Feedforward}. Calling it more than once

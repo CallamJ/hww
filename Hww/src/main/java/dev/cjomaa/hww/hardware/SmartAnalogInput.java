@@ -10,43 +10,43 @@ import dev.cjomaa.hww.hardware.filters.DataFilter;
  */
 public class SmartAnalogInput extends Device implements WrappedDevice<AnalogInput> {
 
-	private final AnalogInput base;
-	private final HardwareCache<Double> rawVoltageCache;
-	private final HardwareCache<Double> voltageCache;
-	private DataFilter filter = DataFilter.NONE;
+    private final AnalogInput base;
+    private final HardwareCache<Double> rawVoltageCache;
+    private final HardwareCache<Double> voltageCache;
+    private DataFilter filter = DataFilter.NONE;
 
-	SmartAnalogInput(AnalogInput base, String name){
-		super(name);
-		this.base = base;
-		this.rawVoltageCache = cache(base::getVoltage);
-		this.voltageCache = cache(() -> filter.compute(rawVoltageCache.read()));
-	}
+    SmartAnalogInput(AnalogInput base, String name) {
+        super(name);
+        this.base = base;
+        this.rawVoltageCache = cache(base::getVoltage);
+        this.voltageCache = cache(() -> filter.compute(rawVoltageCache.read()));
+    }
 
-	@Override
-	public AnalogInput getRaw() {
-		return base;
-	}
+    @Override
+    public AnalogInput getRaw() {
+        return base;
+    }
 
-	/**
-	 * Smooths {@link #getVoltage()}. The filter receives one sample per loop; pass {@code null} or
-	 * {@link DataFilter#NONE} to turn filtering off.
-	 */
-	public void setFilter(DataFilter filter){
-		this.filter = filter == null ? DataFilter.NONE : filter;
-		voltageCache.invalidateCache();
-	}
+    /**
+     * Smooths {@link #getVoltage()}. The filter receives one sample per loop; pass {@code null} or
+     * {@link DataFilter#NONE} to turn filtering off.
+     */
+    public void setFilter(DataFilter filter) {
+        this.filter = filter == null ? DataFilter.NONE : filter;
+        voltageCache.invalidateCache();
+    }
 
-	/** @return the voltage after the filter set with {@link #setFilter(DataFilter)}, if any. */
-	public double getVoltage(){
-		return voltageCache.read();
-	}
+    /** @return the voltage after the filter set with {@link #setFilter(DataFilter)}, if any. */
+    public double getVoltage() {
+        return voltageCache.read();
+    }
 
-	/** @return the voltage before filtering. */
-	public double getRawVoltage(){
-		return rawVoltageCache.read();
-	}
+    /** @return the voltage before filtering. */
+    public double getRawVoltage() {
+        return rawVoltageCache.read();
+    }
 
-	public double getMaxVoltage(){
-		return base.getMaxVoltage();
-	}
+    public double getMaxVoltage() {
+        return base.getMaxVoltage();
+    }
 }

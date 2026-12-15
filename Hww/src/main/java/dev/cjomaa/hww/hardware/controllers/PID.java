@@ -94,9 +94,14 @@ public class PID extends BasePIDController implements PositionControlAlgorithm {
         }
 
         /** Power to overcome friction, applied toward the target while outside the deadband. */
-        public Builder kS(double kS) { return kS(() -> kS); }
+        public Builder kS(double kS) {
+            return kS(() -> kS);
+        }
 
-        public Builder kS(DoubleSupplier kS) { this.kS = kS; return this; }
+        public Builder kS(DoubleSupplier kS) {
+            this.kS = kS;
+            return this;
+        }
 
         /**
          * Within this distance of the target, stop correcting: only the feedforward is applied.

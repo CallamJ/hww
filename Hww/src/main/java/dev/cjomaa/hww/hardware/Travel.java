@@ -15,7 +15,7 @@ import androidx.annotation.NonNull;
  * than a margin: 1/36 of the period (10 degrees) by default; change it with {@link #hysteresis}.
  */
 public final class Travel {
-    private enum Kind { FREE, CONTINUOUS, WRAPPED, CLAMPED }
+    private enum Kind {FREE, CONTINUOUS, WRAPPED, CLAMPED}
 
     private static final double DEFAULT_HYSTERESIS_FRACTION = 1.0 / 36;
 
@@ -211,10 +211,14 @@ public final class Travel {
     @Override
     public String toString() {
         switch (kind) {
-            case CONTINUOUS: return "continuous(" + period + ").hysteresis(" + hysteresis + ")";
-            case WRAPPED: return "wrapped(" + min + ", " + max + ", " + period + ").hysteresis(" + hysteresis + ")";
-            case CLAMPED: return "clamped(" + min + ", " + max + ")";
-            default: return "free";
+            case CONTINUOUS:
+                return "continuous(" + period + ").hysteresis(" + hysteresis + ")";
+            case WRAPPED:
+                return "wrapped(" + min + ", " + max + ", " + period + ").hysteresis(" + hysteresis + ")";
+            case CLAMPED:
+                return "clamped(" + min + ", " + max + ")";
+            default:
+                return "free";
         }
     }
 }

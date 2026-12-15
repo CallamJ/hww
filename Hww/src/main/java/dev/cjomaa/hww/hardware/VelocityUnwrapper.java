@@ -63,10 +63,14 @@ final class VelocityUnwrapper {
     private double estimate() {
         double a = estimates[0], b = estimates[1], c = estimates[2];
         switch (count) {
-            case 0: return 0;
-            case 1: return a;
-            case 2: return (a + b) / 2;
-            default: return Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+            case 0:
+                return 0;
+            case 1:
+                return a;
+            case 2:
+                return (a + b) / 2;
+            default:
+                return Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
         }
     }
 }

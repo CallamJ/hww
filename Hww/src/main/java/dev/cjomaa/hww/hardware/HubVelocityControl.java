@@ -179,26 +179,47 @@ public final class HubVelocityControl implements Updatable {
         }
 
         /** The hub's speed-loop gains, in the hub's units. */
-        public Builder kP(double kP) { return kP(() -> kP); }
+        public Builder kP(double kP) {
+            return kP(() -> kP);
+        }
 
-        public Builder kP(DoubleSupplier kP) { this.p = kP; return this; }
+        public Builder kP(DoubleSupplier kP) {
+            this.p = kP;
+            return this;
+        }
 
-        public Builder kI(double kI) { return kI(() -> kI); }
+        public Builder kI(double kI) {
+            return kI(() -> kI);
+        }
 
-        public Builder kI(DoubleSupplier kI) { this.i = kI; return this; }
+        public Builder kI(DoubleSupplier kI) {
+            this.i = kI;
+            return this;
+        }
 
-        public Builder kD(double kD) { return kD(() -> kD); }
+        public Builder kD(double kD) {
+            return kD(() -> kD);
+        }
 
-        public Builder kD(DoubleSupplier kD) { this.d = kD; return this; }
+        public Builder kD(DoubleSupplier kD) {
+            this.d = kD;
+            return this;
+        }
 
         /** Roughly 32,767 divided by the motor's top speed in ticks/s. */
-        public Builder kF(double kF) { return kF(() -> kF); }
+        public Builder kF(double kF) {
+            return kF(() -> kF);
+        }
 
-        public Builder kF(DoubleSupplier kF) { this.f = kF; return this; }
+        public Builder kF(DoubleSupplier kF) {
+            this.f = kF;
+            return this;
+        }
 
         public HubVelocityControl build() {
             if (Double.isNaN(tolerance)) {
-                throw new IllegalStateException("HubVelocityControl needs a tolerance, so isBusy() knows when it's up to speed");
+                throw new IllegalStateException(
+                        "HubVelocityControl needs a tolerance, so isBusy() knows when it's up to speed");
             }
             Hardware owner = Device.claimForControl(Collections.singletonList(motor));
             motor.useRawPower();

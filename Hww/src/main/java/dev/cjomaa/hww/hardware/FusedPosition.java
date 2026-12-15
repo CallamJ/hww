@@ -34,7 +34,8 @@ final class FusedPosition {
      * @param timeConstantSeconds how long the absolute sensor takes to correct about two thirds of a
      *                            gap; {@code Double.POSITIVE_INFINITY} for the starting position only.
      */
-    FusedPosition(DoubleSupplier relative, DoubleUnaryOperator absolute, double timeConstantSeconds, LongSupplier clock) {
+    FusedPosition(DoubleSupplier relative, DoubleUnaryOperator absolute, double timeConstantSeconds,
+                  LongSupplier clock) {
         if (!(timeConstantSeconds > 0)) {
             throw new IllegalArgumentException("timeConstantSeconds must be positive");
         }

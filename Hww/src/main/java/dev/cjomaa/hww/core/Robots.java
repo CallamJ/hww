@@ -19,7 +19,8 @@ final class Robots {
         Class<?> robotClass = robotClassOf(opModeClass, base);
         String name = robotClass.getSimpleName();
         if (Modifier.isAbstract(robotClass.getModifiers())) {
-            throw new IllegalStateException(opModeClass.getSimpleName() + " names " + name + " as its robot, but " + name + " is abstract");
+            throw new IllegalStateException(
+                    opModeClass.getSimpleName() + " names " + name + " as its robot, but " + name + " is abstract");
         }
         Constructor<?> constructor;
         try {

@@ -23,7 +23,7 @@ public class MultiAprilTagReader {
     private final List<AprilTagProcessor> processors;
     private final List<VisionPortal> portals;
 
-    public MultiAprilTagReader(List<SmartCamera> cameras){
+    public MultiAprilTagReader(List<SmartCamera> cameras) {
         processors = new ArrayList<>(cameras.size());
         portals = new ArrayList<>(cameras.size());
         int[] viewIds = VisionPortal.makeMultiPortalView(cameras.size(), VisionPortal.MultiPortalLayout.VERTICAL);
@@ -51,11 +51,11 @@ public class MultiAprilTagReader {
         }
     }
 
-    public MultiAprilTagReader(SmartCamera... cameras){
+    public MultiAprilTagReader(SmartCamera... cameras) {
         this(Arrays.asList(cameras));
     }
 
-    public List<Detection> getAllUniqueDetections(){
+    public List<Detection> getAllUniqueDetections() {
         List<Detection> out = new ArrayList<>();
         for (int i = 0; i < processors.size(); i++) {
             out.addAll(getDetections(i));
@@ -69,13 +69,13 @@ public class MultiAprilTagReader {
      * {@link Optional#empty()} if all detection lists are empty.
      * @see Detection#getRobotPose()
      */
-    public Optional<Pose> getFirstPose(){
-        try{
+    public Optional<Pose> getFirstPose() {
+        try {
             Detection detection = getAllUniqueDetections().get(0);
             Pose localization = detection.getRobotPose();
 
             return Optional.of(localization);
-        } catch(IndexOutOfBoundsException e) {
+        } catch (IndexOutOfBoundsException e) {
             return Optional.empty();
         }
     }
@@ -85,18 +85,18 @@ public class MultiAprilTagReader {
      * (zero-based), or {@link Optional#empty()} if the index is out of range or the list is empty.
      * @see Detection#getRobotPose()
      */
-    public Optional<Pose> getFirstPose(int cameraNum){
-        try{
+    public Optional<Pose> getFirstPose(int cameraNum) {
+        try {
             Detection detection = getDetections(cameraNum).get(0);
             Pose localization = detection.getRobotPose();
 
             return Optional.of(localization);
-        } catch(IndexOutOfBoundsException e) {
+        } catch (IndexOutOfBoundsException e) {
             return Optional.empty();
         }
     }
 
-    public List<Detection> getDetections(int cameraNum){
+    public List<Detection> getDetections(int cameraNum) {
         return processors.get(cameraNum).getDetections().stream().map(Detection::new).collect(Collectors.toList());
     }
 

@@ -48,7 +48,8 @@ public final class TeleOpDrive implements Command {
             left = forward * sin + left * cos;
             forward = robotForward;
         }
-        drive.follower.manual(forward, left, counterClockwise.getAsDouble());   // Pedro: forward, left, counter-clockwise
+        drive.follower.manual(forward, left,
+                counterClockwise.getAsDouble());   // Pedro: forward, left, counter-clockwise
     }
 
     @Override

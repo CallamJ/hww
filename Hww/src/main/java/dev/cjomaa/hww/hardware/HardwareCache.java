@@ -56,7 +56,7 @@ public class HardwareCache<T> implements Caching {
             updateCache();
         }
 
-        if(strategy == Strategy.INVALID_AFTER_FIRST_READ){
+        if (strategy == Strategy.INVALID_AFTER_FIRST_READ) {
             invalidateCache();
         }
 
@@ -95,7 +95,7 @@ public class HardwareCache<T> implements Caching {
      * Updates the cache, then returns the new value.
      * @return the newly cached value.
      */
-    public T updateAndGet(){
+    public T updateAndGet() {
         updateCache();
         return cachedValue;
     }

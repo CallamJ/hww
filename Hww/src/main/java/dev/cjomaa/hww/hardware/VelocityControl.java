@@ -52,7 +52,9 @@ public final class VelocityControl implements Updatable {
         this.referenceVolts = builder.referenceVolts;
         this.batteryVolts = builder.batteryVolts;
         this.tolerance = builder.tolerance;
-        this.ramp = builder.maxAcceleration > 0 ? new TimedSlewRateLimiter(builder.maxAcceleration, builder.clock) : null;
+        this.ramp = builder.maxAcceleration > 0
+                ? new TimedSlewRateLimiter(builder.maxAcceleration, builder.clock)
+                : null;
     }
 
     /** Sets the speed to hold, in mechanism units. */
@@ -239,7 +241,8 @@ public final class VelocityControl implements Updatable {
          */
         public Builder referenceVoltage(double referenceVolts) {
             if (!(referenceVolts >= 6 && referenceVolts <= 20)) {
-                throw new IllegalArgumentException("referenceVoltage is a battery voltage, e.g. 12.5, not " + referenceVolts);
+                throw new IllegalArgumentException(
+                        "referenceVoltage is a battery voltage, e.g. 12.5, not " + referenceVolts);
             }
             this.referenceVolts = referenceVolts;
             return this;
@@ -259,10 +262,12 @@ public final class VelocityControl implements Updatable {
 
         public VelocityControl build() {
             if (controller == null) {
-                throw new IllegalStateException("VelocityControl needs a controller, e.g. .controller(VelocityPID.builder()...build())");
+                throw new IllegalStateException(
+                        "VelocityControl needs a controller, e.g. .controller(VelocityPID.builder()...build())");
             }
             if (Double.isNaN(tolerance)) {
-                throw new IllegalStateException("VelocityControl needs a tolerance, so isBusy() knows when it's up to speed");
+                throw new IllegalStateException(
+                        "VelocityControl needs a tolerance, so isBusy() knows when it's up to speed");
             }
             batteryVolts = PositionControl.batterySource(referenceVolts, batteryVolts, devices);
             Hardware owner = Device.claimForControl(devices);

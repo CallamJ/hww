@@ -55,17 +55,28 @@ public final class GoBilda {
     @SuppressLint("SwitchIntDef") // the cases are the speeds themselves; there are no named constants
     public static double yellowJacketRatio(@YellowJacketRpm int rpm) {
         switch (rpm) {
-            case 6000: return 1;
-            case 1620: return SMALL_STAGE;
-            case 1150: return LARGE_STAGE;
-            case 435: return SMALL_STAGE * SMALL_STAGE;
-            case 312: return SMALL_STAGE * LARGE_STAGE;
-            case 223: return LARGE_STAGE * LARGE_STAGE;
-            case 117: return SMALL_STAGE * SMALL_STAGE * SMALL_STAGE;
-            case 84: return SMALL_STAGE * SMALL_STAGE * LARGE_STAGE;
-            case 60: return SMALL_STAGE * LARGE_STAGE * LARGE_STAGE;
-            case 43: return LARGE_STAGE * LARGE_STAGE * LARGE_STAGE;
-            case 30: return SMALL_STAGE * SMALL_STAGE * SMALL_STAGE * SMALL_STAGE;
+            case 6000:
+                return 1;
+            case 1620:
+                return SMALL_STAGE;
+            case 1150:
+                return LARGE_STAGE;
+            case 435:
+                return SMALL_STAGE * SMALL_STAGE;
+            case 312:
+                return SMALL_STAGE * LARGE_STAGE;
+            case 223:
+                return LARGE_STAGE * LARGE_STAGE;
+            case 117:
+                return SMALL_STAGE * SMALL_STAGE * SMALL_STAGE;
+            case 84:
+                return SMALL_STAGE * SMALL_STAGE * LARGE_STAGE;
+            case 60:
+                return SMALL_STAGE * LARGE_STAGE * LARGE_STAGE;
+            case 43:
+                return LARGE_STAGE * LARGE_STAGE * LARGE_STAGE;
+            case 30:
+                return SMALL_STAGE * SMALL_STAGE * SMALL_STAGE * SMALL_STAGE;
             default:
                 throw new IllegalArgumentException("No Yellow Jacket is rated " + rpm
                         + " RPM; use 6000, 1620, 1150, 435, 312, 223, 117, 84, 60, 43 or 30");

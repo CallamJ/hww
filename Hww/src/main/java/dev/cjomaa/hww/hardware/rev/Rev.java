@@ -65,11 +65,15 @@ public final class Rev {
     @SuppressLint("SwitchIntDef") // the cases are the ratios themselves; there are no named constants
     public static double ultraPlanetaryRatio(@UltraPlanetaryCartridge int nominal) {
         switch (nominal) {
-            case 3: return 84.0 / 29;
-            case 4: return 76.0 / 21;
-            case 5: return 68.0 / 13;
+            case 3:
+                return 84.0 / 29;
+            case 4:
+                return 76.0 / 21;
+            case 5:
+                return 68.0 / 13;
             default:
-                throw new IllegalArgumentException("UltraPlanetary cartridges are 3:1, 4:1 or 5:1, not " + nominal + ":1");
+                throw new IllegalArgumentException(
+                        "UltraPlanetary cartridges are 3:1, 4:1 or 5:1, not " + nominal + ":1");
         }
     }
 

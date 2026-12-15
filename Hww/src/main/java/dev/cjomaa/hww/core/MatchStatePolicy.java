@@ -42,21 +42,33 @@ public interface MatchStatePolicy {
         }
 
         /** The concrete class selected by the driver for autonomous. */
-        public Class<? extends OpMode> autoClass() { return autoClass; }
+        public Class<? extends OpMode> autoClass() {
+            return autoClass;
+        }
 
-        public Alliance alliance() { return alliance; }
+        public Alliance alliance() {
+            return alliance;
+        }
 
         /** Seconds since sampling. Keeping the sample never restarts this clock. */
-        public double ageSeconds() { return ageSeconds; }
+        public double ageSeconds() {
+            return ageSeconds;
+        }
 
         /** Seconds from scheduling the auto routine through the sampled loop. */
-        public double autoRunSeconds() { return autoRunSeconds; }
+        public double autoRunSeconds() {
+            return autoRunSeconds;
+        }
 
         /** Whether the routine finished normally by that loop. A cancellation doesn't count. */
-        public boolean routineCompleted() { return routineCompleted; }
+        public boolean routineCompleted() {
+            return routineCompleted;
+        }
 
         /** How many earlier user INITs kept the sample. Zero on the first decision. */
-        public int interveningOpModes() { return interveningOpModes; }
+        public int interveningOpModes() {
+            return interveningOpModes;
+        }
     }
 
     /** The opmode being initialized. No robot or hardware from either run is exposed. */
@@ -70,17 +82,23 @@ public interface MatchStatePolicy {
         }
 
         /** True for the named class and its subclasses. */
-        public boolean is(Class<? extends OpMode> opMode) { return opMode.isAssignableFrom(type); }
+        public boolean is(Class<? extends OpMode> opMode) {
+            return opMode.isAssignableFrom(type);
+        }
 
-        public Class<? extends OpMode> opModeClass() { return type; }
+        public Class<? extends OpMode> opModeClass() {
+            return type;
+        }
 
         /** True only for a teleop using the same configuration, robot class and alliance. */
-        public boolean canRestore() { return canRestore; }
+        public boolean canRestore() {
+            return canRestore;
+        }
     }
 
     /** Return one of these constants, optionally with a short reason for the hub log. */
     final class Decision {
-        enum Action { DEFAULT, KEEP, DISCARD, RESTORE }
+        enum Action {DEFAULT, KEEP, DISCARD, RESTORE}
 
         /** Restore if eligible, otherwise discard. */
         public static final Decision DEFAULT = new Decision(Action.DEFAULT, null);

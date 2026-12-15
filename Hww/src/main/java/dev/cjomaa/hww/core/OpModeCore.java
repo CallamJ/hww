@@ -26,274 +26,303 @@ import dev.cjomaa.hww.utilities.PersistentStorage;
  * {@link RobotAuto} instead.
  */
 public abstract class OpModeCore extends LinearOpMode {
-	static final long HOOK_LIMIT_MS = 1_000;
-	static final long INIT_LIMIT_MS = 10_000;
+    static final long HOOK_LIMIT_MS = 1_000;
+    static final long INIT_LIMIT_MS = 10_000;
 
-	private static OpModeCore instance;
-	protected Hardware hardware;
-	/** What the robot shows on the Driver Station and Panels; see {@link Display}. */
-	protected Display display;
+    private static OpModeCore instance;
+    protected Hardware hardware;
+    /** What the robot shows on the Driver Station and Panels; see {@link Display}. */
+    protected Display display;
 
-	/**
-	 * Not available in HWW opmodes: use {@link #display} ({@code display.show}, {@code display.put},
-	 * {@code display.log}). {@link Display} drives the SDK telemetry, so writing to it directly would
-	 * add a new line every loop.
-	 */
-	@Deprecated
-	protected final UseDisplayInstead telemetry = null;
+    /**
+     * Not available in HWW opmodes: use {@link #display} ({@code display.show}, {@code display.put},
+     * {@code display.log}). {@link Display} drives the SDK telemetry, so writing to it directly would
+     * add a new line every loop.
+     */
+    @Deprecated
+    protected final UseDisplayInstead telemetry = null;
 
-	/**
-	 * Not available in HWW opmodes: get devices from {@link #hardware}, which caches them and keeps
-	 * one object per device. Libraries that need the SDK map can use {@code hardware.getHardwareMap()}.
-	 */
-	@Deprecated
-	protected final UseHardwareInstead hardwareMap = null;
+    /**
+     * Not available in HWW opmodes: get devices from {@link #hardware}, which caches them and keeps
+     * one object per device. Libraries that need the SDK map can use {@code hardware.getHardwareMap()}.
+     */
+    @Deprecated
+    protected final UseHardwareInstead hardwareMap = null;
 
-	/**
-	 * Not available outside teleops: extend {@link TeleOpCore} (or {@link RobotTeleOp}), whose
-	 * {@code gamepad1} and {@code gamepad2} are {@link SmartGamepad}s with presses, releases and rumble.
-	 */
-	@Deprecated
-	protected final UseTeleOpCoreForGamepads gamepad1 = null;
+    /**
+     * Not available outside teleops: extend {@link TeleOpCore} (or {@link RobotTeleOp}), whose
+     * {@code gamepad1} and {@code gamepad2} are {@link SmartGamepad}s with presses, releases and rumble.
+     */
+    @Deprecated
+    protected final UseTeleOpCoreForGamepads gamepad1 = null;
 
-	/** See {@link #gamepad1}. */
-	@Deprecated
-	protected final UseTeleOpCoreForGamepads gamepad2 = null;
+    /** See {@link #gamepad1}. */
+    @Deprecated
+    protected final UseTeleOpCoreForGamepads gamepad2 = null;
 
-	/** Placeholder for the SDK's gamepads, so using them fails to compile with this name; teleops get {@link SmartGamepad}s. */
-	public static final class UseTeleOpCoreForGamepads {
-		private UseTeleOpCoreForGamepads(){}
-	}
+    /** Placeholder for the SDK's gamepads, so using them fails to compile with this name; teleops get {@link SmartGamepad}s. */
+    public static final class UseTeleOpCoreForGamepads {
+        private UseTeleOpCoreForGamepads() {
+        }
+    }
 
-	/** Placeholder for the SDK's {@code telemetry}, so using it fails to compile with this name; use {@code display}. */
-	public static final class UseDisplayInstead {
-		private UseDisplayInstead(){}
-	}
+    /** Placeholder for the SDK's {@code telemetry}, so using it fails to compile with this name; use {@code display}. */
+    public static final class UseDisplayInstead {
+        private UseDisplayInstead() {
+        }
+    }
 
-	/** Placeholder for the SDK's {@code hardwareMap}, so using it fails to compile with this name; use {@code hardware}. */
-	public static final class UseHardwareInstead {
-		private UseHardwareInstead(){}
-	}
-	private final Scheduler scheduler = new Scheduler(this::commandFinished);
-	private final HookWatchdog watchdog = new HookWatchdog();
-	HandoffDelivery.Offer incomingHandoff;
+    /** Placeholder for the SDK's {@code hardwareMap}, so using it fails to compile with this name; use {@code hardware}. */
+    public static final class UseHardwareInstead {
+        private UseHardwareInstead() {
+        }
+    }
 
-	/**
-	 * Returns the currently running {@link OpModeCore} instance.
-	 *
-	 * @return the active op mode instance.
-	 */
-	public static OpModeCore getInstance(){
-		return instance;
-	}
+    private final Scheduler scheduler = new Scheduler(this::commandFinished);
+    private final HookWatchdog watchdog = new HookWatchdog();
+    HandoffDelivery.Offer incomingHandoff;
 
-	/** Runs the whole opmode: init, the init loop, start, the loop, and cleanup. Not overridable. */
-	@Override
-	public final void runOpMode(){
-		instance = this;
-		watchdog.start();
-		try {
-			initialize();
-			while (opModeInInit()) {
-				initTick();
-			}
-			if (isStopRequested()) {
-				return;
-			}
-			watched("onRun", HOOK_LIMIT_MS, this::onRun);
-			robotStart();
-			while (opModeIsActive()) {
-				tick();
-			}
-		} finally {
-			try {
-				if (hardware != null) {
-					robotStop();
-				}
-			} finally {
-				if (hardware != null) {
-					hardware.close();
-				}
-				Display.clearCurrent(display);
-				watchdog.stop();
-			}
-		}
-		// Reached only after START and normal cleanup, never after an exception or STOP in INIT.
-		robotFinished();
-	}
+    /**
+     * Returns the currently running {@link OpModeCore} instance.
+     *
+     * @return the active op mode instance.
+     */
+    public static OpModeCore getInstance() {
+        return instance;
+    }
 
-	private void initialize(){
-		this.hardware = new Hardware(super.hardwareMap);
-		PersistentStorage.init(super.hardwareMap);
-		TelemetryManager panels = PanelsTelemetry.INSTANCE.getTelemetry();
-		this.display = new Display(super.telemetry, new Display.Panels() {
-			@Override public void addData(String key, Object value) { panels.addData(key, value); }
-			@Override public void addLine(String line) { panels.addLine(line); }
-			@Override public void update() { panels.update(); }
-		}, Display::writeToRobotLog);
-		Display.setCurrent(display);
-		frameworkInitialize();
-		robotInitialize();
-		// RobotTeleOp already considered its offer while choosing the start pose.
-		if (incomingHandoff != null) {
-			incomingHandoff.decide(this, null, null);
-			incomingHandoff = null;
-		}
-		watched("onInitialize", INIT_LIMIT_MS, this::onInitialize);
-	}
+    /** Runs the whole opmode: init, the init loop, start, the loop, and cleanup. Not overridable. */
+    @Override
+    public final void runOpMode() {
+        instance = this;
+        watchdog.start();
+        try {
+            initialize();
+            while (opModeInInit()) {
+                initTick();
+            }
+            if (isStopRequested()) {
+                return;
+            }
+            watched("onRun", HOOK_LIMIT_MS, this::onRun);
+            robotStart();
+            while (opModeIsActive()) {
+                tick();
+            }
+        } finally {
+            try {
+                if (hardware != null) {
+                    robotStop();
+                }
+            } finally {
+                if (hardware != null) {
+                    hardware.close();
+                }
+                Display.clearCurrent(display);
+                watchdog.stop();
+            }
+        }
+        // Reached only after START and normal cleanup, never after an exception or STOP in INIT.
+        robotFinished();
+    }
 
-	private void initTick(){
-		hardware.invalidateCaches();
-		frameworkInitTick();
-		robotTick(false);
-		watched("onInitLoop", HOOK_LIMIT_MS, this::onInitLoop);
-		watched("a command", HOOK_LIMIT_MS, scheduler::updateDuringInit);
-		hardware.updateControls();
-		display.update();
-	}
+    private void initialize() {
+        this.hardware = new Hardware(super.hardwareMap);
+        PersistentStorage.init(super.hardwareMap);
+        TelemetryManager panels = PanelsTelemetry.INSTANCE.getTelemetry();
+        this.display = new Display(super.telemetry, new Display.Panels() {
+            @Override
+            public void addData(String key, Object value) {
+                panels.addData(key, value);
+            }
 
-	/**
-	 * Runs one loop in this order: {@link #beforeTick()}, the framework step (fresh readings,
-	 * telemetry, gamepads in teleop), the robot's update, {@link #onTick()}, scheduled
-	 * {@link Command}s, then every {@code PositionControl}/{@code VelocityControl}, so targets set
-	 * anywhere in the loop, by code or commands, take effect in the same loop.
-	 */
-	public final void tick(){
-		watched("beforeTick", HOOK_LIMIT_MS, this::beforeTick);
-		frameworkTick();
-		robotTick(true);
-		watched("onTick", HOOK_LIMIT_MS, this::onTick);
-		watched("a command", HOOK_LIMIT_MS, scheduler::update);
-		hardware.updateControls();
-		robotAfterTick();
-	}
+            @Override
+            public void addLine(String line) {
+                panels.addLine(line);
+            }
 
-	/**
-	 * Not used in HWW opmodes: the framework runs init, the init loop and start for you. Put code for
-	 * start in {@link #onRun()}.
-	 *
-	 * @throws IllegalStateException always.
-	 */
-	@Deprecated
-	@Override
-	public final void waitForStart(){
-		throw new IllegalStateException("waitForStart() isn't used in HWW opmodes: the framework runs init and start itself. Put code for start in onRun().");
-	}
+            @Override
+            public void update() {
+                panels.update();
+            }
+        }, Display::writeToRobotLog);
+        Display.setCurrent(display);
+        frameworkInitialize();
+        robotInitialize();
+        // RobotTeleOp already considered its offer while choosing the start pose.
+        if (incomingHandoff != null) {
+            incomingHandoff.decide(this, null, null);
+            incomingHandoff = null;
+        }
+        watched("onInitialize", INIT_LIMIT_MS, this::onInitialize);
+    }
 
-	// ---------------------------------------------------------------------------------------------
-	// Hooks for your code. None need super.
-	// ---------------------------------------------------------------------------------------------
+    private void initTick() {
+        hardware.invalidateCaches();
+        frameworkInitTick();
+        robotTick(false);
+        watched("onInitLoop", HOOK_LIMIT_MS, this::onInitLoop);
+        watched("a command", HOOK_LIMIT_MS, scheduler::updateDuringInit);
+        hardware.updateControls();
+        display.update();
+    }
 
-	/** Once, when INIT is pressed, after {@link #hardware} and telemetry are ready. */
-	protected void onInitialize(){}
+    /**
+     * Runs one loop in this order: {@link #beforeTick()}, the framework step (fresh readings,
+     * telemetry, gamepads in teleop), the robot's update, {@link #onTick()}, scheduled
+     * {@link Command}s, then every {@code PositionControl}/{@code VelocityControl}, so targets set
+     * anywhere in the loop, by code or commands, take effect in the same loop.
+     */
+    public final void tick() {
+        watched("beforeTick", HOOK_LIMIT_MS, this::beforeTick);
+        frameworkTick();
+        robotTick(true);
+        watched("onTick", HOOK_LIMIT_MS, this::onTick);
+        watched("a command", HOOK_LIMIT_MS, scheduler::update);
+        hardware.updateControls();
+        robotAfterTick();
+    }
 
-	/** Every loop between INIT and START, with fresh readings. Commands scheduled here run this loop. */
-	protected void onInitLoop(){}
+    /**
+     * Not used in HWW opmodes: the framework runs init, the init loop and start for you. Put code for
+     * start in {@link #onRun()}.
+     *
+     * @throws IllegalStateException always.
+     */
+    @Deprecated
+    @Override
+    public final void waitForStart() {
+        throw new IllegalStateException(
+                "waitForStart() isn't used in HWW opmodes: the framework runs init and start itself. Put code for start in onRun().");
+    }
 
-	/** Once, when start is pressed. */
-	protected void onRun(){}
+    // ---------------------------------------------------------------------------------------------
+    // Hooks for your code. None need super.
+    // ---------------------------------------------------------------------------------------------
 
-	/** Every loop after start, before fresh readings are taken. */
-	protected void beforeTick(){}
+    /** Once, when INIT is pressed, after {@link #hardware} and telemetry are ready. */
+    protected void onInitialize() {
+    }
 
-	/** Every loop after start, with fresh readings. The usual place for per-loop code. */
-	protected void onTick(){}
+    /** Every loop between INIT and START, with fresh readings. Commands scheduled here run this loop. */
+    protected void onInitLoop() {
+    }
 
-	// ---------------------------------------------------------------------------------------------
-	// Framework steps. Package-private, so only the framework's own classes can hook in.
-	// ---------------------------------------------------------------------------------------------
+    /** Once, when start is pressed. */
+    protected void onRun() {
+    }
 
-	/** The SDK's gamepads, for the framework's own classes. */
-	com.qualcomm.robotcore.hardware.Gamepad sdkGamepad1(){
-		return super.gamepad1;
-	}
+    /** Every loop after start, before fresh readings are taken. */
+    protected void beforeTick() {
+    }
 
-	com.qualcomm.robotcore.hardware.Gamepad sdkGamepad2(){
-		return super.gamepad2;
-	}
+    /** Every loop after start, with fresh readings. The usual place for per-loop code. */
+    protected void onTick() {
+    }
 
-	/** Framework setup before {@link #onInitialize()}. */
-	void frameworkInitialize(){}
+    // ---------------------------------------------------------------------------------------------
+    // Framework steps. Package-private, so only the framework's own classes can hook in.
+    // ---------------------------------------------------------------------------------------------
 
-	/** Framework work each init loop, before {@link #onInitLoop()}. */
-	void frameworkInitTick(){}
+    /** The SDK's gamepads, for the framework's own classes. */
+    com.qualcomm.robotcore.hardware.Gamepad sdkGamepad1() {
+        return super.gamepad1;
+    }
 
-	/** Fresh readings and telemetry each loop after start. */
-	void frameworkTick(){
-		hardware.invalidateCaches();
-		display.update();
-	}
+    com.qualcomm.robotcore.hardware.Gamepad sdkGamepad2() {
+        return super.gamepad2;
+    }
 
-	/** Building the robot, before {@link #onInitialize()}. */
-	void robotInitialize(){}
+    /** Framework setup before {@link #onInitialize()}. */
+    void frameworkInitialize() {
+    }
 
-	/** Right after {@link #onRun()}. */
-	void robotStart(){}
+    /** Framework work each init loop, before {@link #onInitLoop()}. */
+    void frameworkInitTick() {
+    }
 
-	/** Updates framework-owned robot hardware each loop and runs the user robot update after START. */
-	void robotTick(boolean started){}
+    /** Fresh readings and telemetry each loop after start. */
+    void frameworkTick() {
+        hardware.invalidateCaches();
+        display.update();
+    }
 
-	/** After commands and controls, while this loop's readings are still available. */
-	void robotAfterTick(){}
+    /** Building the robot, before {@link #onInitialize()}. */
+    void robotInitialize() {
+    }
 
-	/** A scheduled command ended normally. */
-	void commandFinished(Command command){}
+    /** Right after {@link #onRun()}. */
+    void robotStart() {
+    }
 
-	/** After a started opmode ends normally. Hardware has already closed. */
-	void robotFinished(){}
+    /** Updates framework-owned robot hardware each loop and runs the user robot update after START. */
+    void robotTick(boolean started) {
+    }
 
-	/** When the opmode ends, however it ends, before hardware is closed. */
-	void robotStop(){
-		scheduler.cancelAll();
-	}
+    /** After commands and controls, while this loop's readings are still available. */
+    void robotAfterTick() {
+    }
 
-	/** Runs {@code code}, warning on the Driver Station if it hasn't returned after {@code limitMs}. */
-	final void watched(String hook, long limitMs, Runnable code){
-		watchdog.enter(hook, limitMs);
-		try {
-			code.run();
-		} finally {
-			watchdog.exit();
-		}
-	}
+    /** A scheduled command ended normally. */
+    void commandFinished(Command command) {
+    }
 
-	// ---------------------------------------------------------------------------------------------
-	// Commands. The scheduler belongs to this opmode run, so nothing carries over to the next one.
-	// Explicitly scheduled commands run during INIT too. Defaults begin at START.
-	// ---------------------------------------------------------------------------------------------
+    /** After a started opmode ends normally. Hardware has already closed. */
+    void robotFinished() {
+    }
 
-	/** Starts {@code command}; see {@link Scheduler#schedule}. */
-	protected final void schedule(Command command){
-		scheduler.schedule(command);
-	}
+    /** When the opmode ends, however it ends, before hardware is closed. */
+    void robotStop() {
+        scheduler.cancelAll();
+    }
 
-	/** Stops {@code command} if it's running or waiting. */
-	protected final void cancel(Command command){
-		scheduler.cancel(command);
-	}
+    /** Runs {@code code}, warning on the Driver Station if it hasn't returned after {@code limitMs}. */
+    final void watched(String hook, long limitMs, Runnable code) {
+        watchdog.enter(hook, limitMs);
+        try {
+            code.run();
+        } finally {
+            watchdog.exit();
+        }
+    }
 
-	/** Stops every running or waiting command; defaults come back once their requirements are free. */
-	protected final void cancelAll(){
-		scheduler.cancelAll();
-	}
+    // ---------------------------------------------------------------------------------------------
+    // Commands. The scheduler belongs to this opmode run, so nothing carries over to the next one.
+    // Explicitly scheduled commands run during INIT too. Defaults begin at START.
+    // ---------------------------------------------------------------------------------------------
 
-	/** @return whether {@code command} is running or waiting to run. */
-	protected final boolean isScheduled(Command command){
-		return scheduler.isScheduled(command);
-	}
+    /** Starts {@code command}; see {@link Scheduler#schedule}. */
+    protected final void schedule(Command command) {
+        scheduler.schedule(command);
+    }
 
-	/** After START, runs {@code command} whenever nothing else is using what it requires; see {@link Scheduler#setDefault}. */
-	protected final void setDefault(Command command){
-		scheduler.setDefault(command);
-	}
+    /** Stops {@code command} if it's running or waiting. */
+    protected final void cancel(Command command) {
+        scheduler.cancel(command);
+    }
 
-	/** Stops using {@code command} as a default. */
-	protected final void removeDefault(Command command){
-		scheduler.removeDefault(command);
-	}
+    /** Stops every running or waiting command; defaults come back once their requirements are free. */
+    protected final void cancelAll() {
+        scheduler.cancelAll();
+    }
 
-	/** @return this opmode's scheduler, for code outside the opmode that schedules commands. */
-	public final Scheduler getScheduler(){
-		return scheduler;
-	}
+    /** @return whether {@code command} is running or waiting to run. */
+    protected final boolean isScheduled(Command command) {
+        return scheduler.isScheduled(command);
+    }
+
+    /** After START, runs {@code command} whenever nothing else is using what it requires; see {@link Scheduler#setDefault}. */
+    protected final void setDefault(Command command) {
+        scheduler.setDefault(command);
+    }
+
+    /** Stops using {@code command} as a default. */
+    protected final void removeDefault(Command command) {
+        scheduler.removeDefault(command);
+    }
+
+    /** @return this opmode's scheduler, for code outside the opmode that schedules commands. */
+    public final Scheduler getScheduler() {
+        return scheduler;
+    }
 }

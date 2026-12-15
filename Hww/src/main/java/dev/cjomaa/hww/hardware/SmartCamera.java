@@ -41,7 +41,7 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
      * @param pose pose of the camera relative to the robot. The pitch is adjusted -90 degrees for the processor.
      * @param onClose registers cleanup to run when the opmode ends.
      */
-    SmartCamera(CameraName cameraName, String name, Pose pose, BiConsumer<String, Runnable> onClose){
+    SmartCamera(CameraName cameraName, String name, Pose pose, BiConsumer<String, Runnable> onClose) {
         super(name);
         this.cameraName = cameraName;
         this.pose = pose.plusPitch(-90);
@@ -53,15 +53,15 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
         return cameraName;
     }
 
-    public Position getPosition(){
+    public Position getPosition() {
         return pose.getPosition();
     }
 
-    public YawPitchRollAngles getAngles(){
+    public YawPitchRollAngles getAngles() {
         return pose.getAngles();
     }
 
-    public Pose getPose(){
+    public Pose getPose() {
         return pose;
     }
 
@@ -90,8 +90,9 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
         return colorSensor;
     }
 
-    public Size getResolution(){
-        org.firstinspires.ftc.robotcore.external.android.util.Size ftcSize = getRaw().getCameraCharacteristics().getDefaultSize(ImageFormat.YUY2);
+    public Size getResolution() {
+        org.firstinspires.ftc.robotcore.external.android.util.Size ftcSize = getRaw().getCameraCharacteristics()
+                .getDefaultSize(ImageFormat.YUY2);
         return new Size(ftcSize.getWidth(), ftcSize.getHeight());
     }
 
@@ -159,7 +160,8 @@ public class SmartCamera extends Device implements CameraName, WrappedDevice<Cam
      * @noinspection JavadocDeclaration
      */
     @Override
-    public void asyncRequestCameraPermission(Context context, Deadline deadline, Continuation<? extends Consumer<Boolean>> continuation) {
+    public void asyncRequestCameraPermission(Context context, Deadline deadline,
+                                             Continuation<? extends Consumer<Boolean>> continuation) {
         getRaw().asyncRequestCameraPermission(context, deadline, continuation);
     }
 

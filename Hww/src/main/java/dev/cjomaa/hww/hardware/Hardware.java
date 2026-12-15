@@ -115,7 +115,8 @@ public class Hardware {
             throw new DeviceNotFoundException("No Expansion Hub found. Connected hubs: " + hubs);
         }
         if (expansionHubs.size() > 1) {
-            throw new IllegalStateException("More than one Expansion Hub is connected " + expansionHubs + "; use hubs() to pick one.");
+            throw new IllegalStateException(
+                    "More than one Expansion Hub is connected " + expansionHubs + "; use hubs() to pick one.");
         }
         return expansionHubs.get(0);
     }
@@ -190,7 +191,8 @@ public class Hardware {
     }
 
     public SmartCamera camera(String name, Pose pose) {
-        return obtain(SmartCamera.class, name, () -> new SmartCamera(lookup(CameraName.class, name), name, pose, this::onClose));
+        return obtain(SmartCamera.class, name,
+                () -> new SmartCamera(lookup(CameraName.class, name), name, pose, this::onClose));
     }
 
     public SmartLimelight3A limelight(String name) {
@@ -218,7 +220,8 @@ public class Hardware {
         }
         List<String> addresses = findLimelightAddresses();
         if (addresses.size() > 1) {
-            throw new IllegalStateException("More than one Limelight is connected " + addresses + "; use limelightAt(address) to pick one.");
+            throw new IllegalStateException(
+                    "More than one Limelight is connected " + addresses + "; use limelightAt(address) to pick one.");
         }
         if (addresses.size() == 1) {
             usbLimelight = limelightAt(addresses.get(0));
@@ -262,7 +265,9 @@ public class Hardware {
         if (addresses.size() != 1) {
             if (addresses.size() > 1 && !warnedAboutSeveralLimelights) {
                 warnedAboutSeveralLimelights = true;
-                RobotLog.ww(TAG, "More than one Limelight appeared %s; hardware.limelight() can't pick one, use limelightAt(address)", addresses);
+                RobotLog.ww(TAG,
+                        "More than one Limelight appeared %s; hardware.limelight() can't pick one, use limelightAt(address)",
+                        addresses);
             }
             return null;
         }
@@ -278,7 +283,8 @@ public class Hardware {
     }
 
     private static Limelight3A newLimelight(InetAddress ip, String label) {
-        return new Limelight3A(EthernetOverUsbSerialNumber.fromIpAddress(ip.getHostAddress(), "unconfigured"), label, ip);
+        return new Limelight3A(
+                EthernetOverUsbSerialNumber.fromIpAddress(ip.getHostAddress(), "unconfigured"), label, ip);
     }
 
     /** The SDK never closes a Limelight it didn't create from the configuration, so stop its polling thread here. */

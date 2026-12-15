@@ -41,7 +41,8 @@ public final class Display {
     static final int DEFAULT_DECIMALS = 1;
     private static final String LOG_TAG = "HWW";
     private static final BooleanSupplier ALWAYS = () -> true;
-    private static final Display DETACHED = new Display(null, null, (level, message) -> { });
+    private static final Display DETACHED = new Display(null, null, (level, message) -> {
+    });
     private static volatile Display current;
 
     /** Where entries are mirrored for debugging: Panels, in an opmode. */
@@ -58,7 +59,7 @@ public final class Display {
         void write(Level level, String message);
     }
 
-    public enum Level { DEBUG, INFO, WARN, ERROR }
+    public enum Level {DEBUG, INFO, WARN, ERROR}
 
     private final Object lock = new Object();
     private final Telemetry driverStation;
@@ -105,10 +106,18 @@ public final class Display {
 
     static void writeToRobotLog(Level level, String message) {
         switch (level) {
-            case DEBUG: RobotLog.dd(LOG_TAG, message); break;
-            case INFO: RobotLog.ii(LOG_TAG, message); break;
-            case WARN: RobotLog.ww(LOG_TAG, message); break;
-            default: RobotLog.ee(LOG_TAG, message); break;
+            case DEBUG:
+                RobotLog.dd(LOG_TAG, message);
+                break;
+            case INFO:
+                RobotLog.ii(LOG_TAG, message);
+                break;
+            case WARN:
+                RobotLog.ww(LOG_TAG, message);
+                break;
+            default:
+                RobotLog.ee(LOG_TAG, message);
+                break;
         }
     }
 
@@ -314,15 +323,37 @@ public final class Display {
         private Log() {
         }
 
-        public void debug(String message) { add(Level.DEBUG, message); }
-        public void info(String message) { add(Level.INFO, message); }
-        public void warn(String message) { add(Level.WARN, message); }
-        public void error(String message) { add(Level.ERROR, message); }
+        public void debug(String message) {
+            add(Level.DEBUG, message);
+        }
 
-        public void debug(String format, Object... args) { add(Level.DEBUG, String.format(Locale.US, format, args)); }
-        public void info(String format, Object... args) { add(Level.INFO, String.format(Locale.US, format, args)); }
-        public void warn(String format, Object... args) { add(Level.WARN, String.format(Locale.US, format, args)); }
-        public void error(String format, Object... args) { add(Level.ERROR, String.format(Locale.US, format, args)); }
+        public void info(String message) {
+            add(Level.INFO, message);
+        }
+
+        public void warn(String message) {
+            add(Level.WARN, message);
+        }
+
+        public void error(String message) {
+            add(Level.ERROR, message);
+        }
+
+        public void debug(String format, Object... args) {
+            add(Level.DEBUG, String.format(Locale.US, format, args));
+        }
+
+        public void info(String format, Object... args) {
+            add(Level.INFO, String.format(Locale.US, format, args));
+        }
+
+        public void warn(String format, Object... args) {
+            add(Level.WARN, String.format(Locale.US, format, args));
+        }
+
+        public void error(String format, Object... args) {
+            add(Level.ERROR, String.format(Locale.US, format, args));
+        }
 
         private void add(Level level, String message) {
             logWriter.write(level, message);
@@ -390,9 +421,11 @@ public final class Display {
         if (!isTrue(entry.visible)) {
             return;
         }
-        String key = (title != null ? title + "/" : "") + entry.key + (entry.unit != null ? " (" + entry.unit + ")" : "");
+        String key = (title != null ? title + "/" : "") + entry.key
+                + (entry.unit != null ? " (" + entry.unit + ")" : "");
         Object value = read(entry);
-        panels.addData(key, value instanceof Number ? value : format(value, entry.decimals));   // numbers stay numbers for graphs
+        panels.addData(key,
+                value instanceof Number ? value : format(value, entry.decimals));   // numbers stay numbers for graphs
     }
 
     /** The whole Driver Station screen, as HTML. */

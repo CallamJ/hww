@@ -58,12 +58,12 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
     private SmartEncoder separateEncoder;
     private HubPositionControl hubPositionControl;
 
-    SmartMotor(DcMotorEx motor, String name){
+    SmartMotor(DcMotorEx motor, String name) {
         this(motor, name, null);
     }
 
     /** @param loop counts loops (cache refreshes); null for its {@link Hardware}'s. */
-    SmartMotor(DcMotorEx motor, String name, LongSupplier loop){
+    SmartMotor(DcMotorEx motor, String name, LongSupplier loop) {
         super(name);
         this.motor = motor;
         this.loop = loop != null ? loop : this::ownerLoop;
@@ -201,7 +201,8 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      * See {@link PositionControl}.
      */
     public PositionControl.Builder positionControl() {
-        return new PositionControl.Builder(Collections.singletonList(this), this::setPower, this::getPosition, this::useRawPower);
+        return new PositionControl.Builder(Collections.singletonList(this), this::setPower, this::getPosition,
+                this::useRawPower);
     }
 
     /**
@@ -209,7 +210,8 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      * should already be in mechanism units (or set {@code unitsPerTick} to scale it).
      */
     public PositionControl.Builder positionControl(DoubleSupplier position) {
-        return new PositionControl.Builder(Collections.singletonList(this), this::setPower, position, this::useRawPower);
+        return new PositionControl.Builder(Collections.singletonList(this), this::setPower, position,
+                this::useRawPower);
     }
 
     /**
@@ -217,7 +219,8 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      * ticks per second. See {@link VelocityControl}.
      */
     public VelocityControl.Builder velocityControl() {
-        return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, this::getVelocity, this::useRawPower);
+        return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, this::getVelocity,
+                this::useRawPower);
     }
 
     /**
@@ -225,7 +228,8 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      * an encoder that counts against the motor, with {@code getEncoder().setDirection(REVERSE)}.
      */
     public VelocityControl.Builder velocityControl(DoubleSupplier velocity) {
-        return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, velocity, this::useRawPower);
+        return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, velocity,
+                this::useRawPower);
     }
 
     /**
@@ -251,7 +255,7 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      * affect the motor's own readings. For an encoder that only borrows this port, use
      * {@link Hardware#encoder(String)} instead.
      */
-    public SmartEncoder getEncoder(){
+    public SmartEncoder getEncoder() {
         return encoder;
     }
 

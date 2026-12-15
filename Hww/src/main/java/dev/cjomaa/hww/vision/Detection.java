@@ -23,27 +23,27 @@ public class Detection {
      *
      * @return the robot's field pose in inches and degrees. Requires an SDK detection with a robot pose.
      */
-    public Pose getRobotPose(){
+    public Pose getRobotPose() {
         // Turned 180 degrees from the AprilTag library's robotPose. This used to happen inside
         // Pose.from(Pose3D), which now converts faithfully. It may have been compensating for the
         // old bug that zeroed SmartCamera's pitch; re-check it on the robot before trusting webcam poses.
         return Pose.from(tagDetection.robotPose).plusYaw(180);
     }
 
-    public String getName(){
+    public String getName() {
         return tagDetection.metadata.name;
     }
 
-    public int getId(){
+    public int getId() {
         return tagDetection.metadata.id;
     }
 
     @Override
     public boolean equals(@Nullable Object obj) {
-        if(this == obj)
+        if (this == obj)
             return true;
 
-        if(obj instanceof Detection){
+        if (obj instanceof Detection) {
             return ((Detection) obj).getId() == getId();
         }
 

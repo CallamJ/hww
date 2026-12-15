@@ -61,7 +61,8 @@ final class HubGains {
     private double read(DoubleSupplier gain, String name) {
         double value = gain.getAsDouble();
         if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException(motorName + ": hub " + name + " is " + value + "; gains must be numbers");
+            throw new IllegalArgumentException(
+                    motorName + ": hub " + name + " is " + value + "; gains must be numbers");
         }
         return value;
     }

@@ -21,7 +21,8 @@ final class HandoffDelivery implements OpModeManagerNotifier.Notifications {
 
     static void send(RobotAuto<?> auto, MatchStateConfig.Snapshot snapshot) {
         LISTENER.pending = null; // A newer auto supersedes any sample kept through it.
-        OpModeManagerImpl manager = OpModeManagerImpl.getOpModeManagerOfActivity(AppUtil.getInstance().getRootActivity());
+        OpModeManagerImpl manager = OpModeManagerImpl.getOpModeManagerOfActivity(
+                AppUtil.getInstance().getRootActivity());
         if (manager == null || manager.registerListener(LISTENER) != auto) {
             auto.display.log.debug("Handoff skipped. Couldn't watch the next opmode INIT.");
             return;
@@ -48,8 +49,13 @@ final class HandoffDelivery implements OpModeManagerNotifier.Notifications {
         }
     }
 
-    @Override public void onOpModePreStart(OpMode opMode) { }
-    @Override public void onOpModePostStop(OpMode opMode) { }
+    @Override
+    public void onOpModePreStart(OpMode opMode) {
+    }
+
+    @Override
+    public void onOpModePostStop(OpMode opMode) {
+    }
 
     /** Belongs to just this INIT. Only an explicit KEEP can put its sample back. */
     static final class Offer {

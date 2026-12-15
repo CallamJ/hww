@@ -331,7 +331,9 @@ public final class LimelightResult {
                 if (stddevsMetersDegrees == null || i >= stddevsMetersDegrees.length) {
                     stddevs[i] = Double.NaN;
                 } else {
-                    stddevs[i] = i < 3 ? DistanceUnit.INCH.fromMeters(stddevsMetersDegrees[i]) : stddevsMetersDegrees[i];
+                    stddevs[i] = i < 3
+                            ? DistanceUnit.INCH.fromMeters(stddevsMetersDegrees[i])
+                            : stddevsMetersDegrees[i];
                 }
             }
             this.tagCount = tagCount;

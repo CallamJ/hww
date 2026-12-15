@@ -13,7 +13,7 @@ public class SmartServo extends Device implements Servo, WrappedDevice<Servo> {
 
     private final HardwareCache<Double> positionCache;
 
-    SmartServo(Servo baseServo, String configName){
+    SmartServo(Servo baseServo, String configName) {
         super(configName);
         this.baseServo = baseServo;
         this.positionCache = cache(baseServo::getPosition);

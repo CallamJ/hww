@@ -112,66 +112,67 @@ public class SmartGamepad {
         return live;
     }
 
-    public boolean aPressed(){
+    public boolean aPressed() {
         return a && !baseLast.a;
     }
 
-    public boolean bPressed(){
+    public boolean bPressed() {
         return b && !baseLast.b;
     }
 
-    public boolean xPressed(){
+    public boolean xPressed() {
         return x && !baseLast.x;
     }
 
-    public boolean yPressed(){
+    public boolean yPressed() {
         return y && !baseLast.y;
     }
 
-    public boolean leftBumperPressed(){
+    public boolean leftBumperPressed() {
         return leftBumper && !baseLast.left_bumper;
     }
 
-    public boolean rightBumperPressed(){
+    public boolean rightBumperPressed() {
         return rightBumper && !baseLast.right_bumper;
     }
 
-    public boolean dpadLeftPressed(){
+    public boolean dpadLeftPressed() {
         return dpadLeft && !baseLast.dpad_left;
     }
 
-    public boolean dpadRightPressed(){
+    public boolean dpadRightPressed() {
         return dpadRight && !baseLast.dpad_right;
     }
 
-    public boolean dpadUpPressed(){
+    public boolean dpadUpPressed() {
         return dpadUp && !baseLast.dpad_up;
     }
 
-    public boolean dpadDownPressed(){
+    public boolean dpadDownPressed() {
         return dpadDown && !baseLast.dpad_down;
     }
 
-    public boolean leftStickButtonPressed(){
+    public boolean leftStickButtonPressed() {
         return leftStickButton && !baseLast.left_stick_button;
     }
 
-    public boolean rightStickButtonPressed(){
+    public boolean rightStickButtonPressed() {
         return rightStickButton && !baseLast.right_stick_button;
     }
 
-    public boolean startPressed(){
+    public boolean startPressed() {
         return start && !baseLast.start;
     }
+
     public boolean sharePressed() {
         return share && !baseLast.share;
     }
 
-    public boolean optionPressed(){
+    public boolean optionPressed() {
         return options && !baseLast.options;
     }
 
-    public boolean guidePressed(){
+    public boolean guidePressed() {
         return guide && !baseLast.guide;
     }
 
@@ -179,79 +180,79 @@ public class SmartGamepad {
         return back && !baseLast.back;
     }
 
-    public boolean crossPressed(){
+    public boolean crossPressed() {
         return cross && !baseLast.cross;
     }
 
-    public boolean trianglePressed(){
+    public boolean trianglePressed() {
         return triangle && !baseLast.triangle;
     }
 
-    public boolean circlePressed(){
+    public boolean circlePressed() {
         return circle && !baseLast.circle;
     }
 
-    public boolean squarePressed(){
+    public boolean squarePressed() {
         return square && !baseLast.square;
     }
 
-    public boolean aReleased(){
+    public boolean aReleased() {
         return !a && baseLast.a;
     }
 
-    public boolean bReleased(){
+    public boolean bReleased() {
         return !b && baseLast.b;
     }
 
-    public boolean xReleased(){
+    public boolean xReleased() {
         return !x && baseLast.x;
     }
 
-    public boolean yReleased(){
+    public boolean yReleased() {
         return !y && baseLast.y;
     }
 
-    public boolean leftBumperReleased(){
+    public boolean leftBumperReleased() {
         return !leftBumper && baseLast.left_bumper;
     }
 
-    public boolean rightBumperReleased(){
+    public boolean rightBumperReleased() {
         return !rightBumper && baseLast.right_bumper;
     }
 
-    public boolean dpadLeftReleased(){
+    public boolean dpadLeftReleased() {
         return !dpadLeft && baseLast.dpad_left;
     }
 
-    public boolean dpadRightReleased(){
+    public boolean dpadRightReleased() {
         return !dpadRight && baseLast.dpad_right;
     }
 
-    public boolean dpadUpReleased(){
+    public boolean dpadUpReleased() {
         return !dpadUp && baseLast.dpad_up;
     }
 
-    public boolean dpadDownReleased(){
+    public boolean dpadDownReleased() {
         return !dpadDown && baseLast.dpad_down;
     }
 
-    public boolean leftStickButtonReleased(){
+    public boolean leftStickButtonReleased() {
         return !leftStickButton && baseLast.left_stick_button;
     }
 
-    public boolean rightStickButtonReleased(){
+    public boolean rightStickButtonReleased() {
         return !rightStickButton && baseLast.right_stick_button;
     }
 
-    public boolean startReleased(){
+    public boolean startReleased() {
         return !start && baseLast.start;
     }
 
-    public boolean optionReleased(){
+    public boolean optionReleased() {
         return !options && baseLast.options;
     }
 
-    public boolean guideReleased(){
+    public boolean guideReleased() {
         return !guide && baseLast.guide;
     }
 
@@ -259,35 +260,35 @@ public class SmartGamepad {
         return !back && baseLast.back;
     }
 
-    public boolean crossReleased(){
+    public boolean crossReleased() {
         return !cross && baseLast.cross;
     }
 
-    public boolean triangleReleased(){
+    public boolean triangleReleased() {
         return !triangle && baseLast.triangle;
     }
 
-    public boolean circleReleased(){
+    public boolean circleReleased() {
         return !circle && baseLast.circle;
     }
 
-    public boolean squareReleased(){
+    public boolean squareReleased() {
         return !square && baseLast.square;
     }
 
-    public boolean leftTriggerAtRest(){
+    public boolean leftTriggerAtRest() {
         return leftTrigger == 0;
     }
 
-    public boolean rightTriggerAtRest(){
+    public boolean rightTriggerAtRest() {
         return rightTrigger == 0;
     }
 
-    public boolean leftStickAtRest(){
+    public boolean leftStickAtRest() {
         return leftStickX == 0 && leftStickY == 0;
     }
 
-    public boolean rightStickAtRest(){
+    public boolean rightStickAtRest() {
         return rightStickX == 0 && rightStickY == 0;
     }
 

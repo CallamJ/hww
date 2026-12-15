@@ -10,7 +10,7 @@ public class SmartTouchSensor extends Device implements TouchSensor, WrappedDevi
     private final HardwareCache<Boolean> pressingCache;
     private final HardwareCache<Double> valueCache;
 
-    SmartTouchSensor(TouchSensor touchSensor, String configName){
+    SmartTouchSensor(TouchSensor touchSensor, String configName) {
         super(configName);
         this.touchSensor = touchSensor;
         pressingCache = cache(touchSensor::isPressed);

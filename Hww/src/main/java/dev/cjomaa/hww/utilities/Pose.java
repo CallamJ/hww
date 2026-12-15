@@ -60,7 +60,8 @@ public class Pose {
     private final double yaw, pitch, roll;
     private final long acquisitionTime;
 
-    private Pose(double x, double y, double z, double yaw, double pitch, double roll, AngleUnit angleUnit, DistanceUnit distanceUnit, long acquisitionTime) {
+    private Pose(double x, double y, double z, double yaw, double pitch, double roll,
+                 AngleUnit angleUnit, DistanceUnit distanceUnit, long acquisitionTime) {
         this.x = DistanceUnit.INCH.fromUnit(distanceUnit, x);
         this.y = DistanceUnit.INCH.fromUnit(distanceUnit, y);
         this.z = DistanceUnit.INCH.fromUnit(distanceUnit, z);
@@ -114,7 +115,8 @@ public class Pose {
         );
     }
 
-    public Pose(double xInches, double yInches, double zInches, double yawDegrees, double pitchDegrees, double rollDegrees) {
+    public Pose(double xInches, double yInches, double zInches,
+                double yawDegrees, double pitchDegrees, double rollDegrees) {
         this(
                 xInches,
                 yInches,
@@ -206,7 +208,6 @@ public class Pose {
     public double roll() {
         return roll;
     }
-
 
     /**
      * @param unit the distance unit to return the coordinate in
@@ -382,8 +383,8 @@ public class Pose {
         double cr = Math.cos(Math.toRadians(roll)), sr = Math.sin(Math.toRadians(roll));
         return new double[][]{
                 {cy * cr - sy * sp * sr, -sy * cp, cy * sr + sy * sp * cr},
-                {sy * cr + cy * sp * sr,  cy * cp, sy * sr - cy * sp * cr},
-                {-cp * sr,                sp,      cp * cr}
+                {sy * cr + cy * sp * sr, cy * cp, sy * sr - cy * sp * cr},
+                {-cp * sr, sp, cp * cr}
         };
     }
 
@@ -453,7 +454,8 @@ public class Pose {
 
     /** This pose with a new x, y and heading, keeping z, pitch, roll and the acquisition time. */
     Pose mapped(double xInches, double yInches, double headingDegrees) {
-        return new Pose(xInches, yInches, z, headingDegrees, pitch, roll, AngleUnit.DEGREES, DistanceUnit.INCH, acquisitionTime);
+        return new Pose(xInches, yInches, z, headingDegrees, pitch, roll,
+                AngleUnit.DEGREES, DistanceUnit.INCH, acquisitionTime);
     }
 
     /**
@@ -511,7 +513,8 @@ public class Pose {
      * @return A {@link Pose3D} representation of this Pose.
      */
     public Pose3D toPose3D() {
-        return new Pose3D(new Position(DistanceUnit.INCH, x, y, z, acquisitionTime), new YawPitchRollAngles(AngleUnit.DEGREES, yaw, pitch, roll, acquisitionTime));
+        return new Pose3D(new Position(DistanceUnit.INCH, x, y, z, acquisitionTime),
+                new YawPitchRollAngles(AngleUnit.DEGREES, yaw, pitch, roll, acquisitionTime));
     }
 
     /**

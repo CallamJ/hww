@@ -49,6 +49,7 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
         private NoGamepadsInAuto() {
         }
     }
+
     private Alliance alliance;
     private Command routine;
     private MatchStateConfig<R> stateConfig;
@@ -87,7 +88,8 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     @Override
     final void robotInitialize() {
         alliance = Objects.requireNonNull(alliance(), getClass().getSimpleName() + ".alliance() returned null");
-        robot = Robots.create(getClass(), RobotAuto.class, new RobotContext(hardware, hardware.getHardwareMap(), display, alliance));
+        robot = Robots.create(getClass(), RobotAuto.class,
+                new RobotContext(hardware, hardware.getHardwareMap(), display, alliance));
         Pose start = startPose();
         if (start != null) {
             robot.setPose(start);

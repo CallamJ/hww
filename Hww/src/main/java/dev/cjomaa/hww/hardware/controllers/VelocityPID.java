@@ -87,14 +87,24 @@ public class VelocityPID extends BasePIDController implements VelocityControlAlg
         }
 
         /** Power per unit of target speed, e.g. per tick per second. */
-        public Builder kV(double kV) { return kV(() -> kV); }
+        public Builder kV(double kV) {
+            return kV(() -> kV);
+        }
 
-        public Builder kV(DoubleSupplier kV) { this.kV = kV; return this; }
+        public Builder kV(DoubleSupplier kV) {
+            this.kV = kV;
+            return this;
+        }
 
         /** Power to overcome friction, applied in the direction of the target speed. */
-        public Builder kS(double kS) { return kS(() -> kS); }
+        public Builder kS(double kS) {
+            return kS(() -> kS);
+        }
 
-        public Builder kS(DoubleSupplier kS) { this.kS = kS; return this; }
+        public Builder kS(DoubleSupplier kS) {
+            this.kS = kS;
+            return this;
+        }
 
         public VelocityPID build() {
             return new VelocityPID(kP, kI, kD, Feedforward.velocity(kV, kS).plus(feedforward), integralLimit,

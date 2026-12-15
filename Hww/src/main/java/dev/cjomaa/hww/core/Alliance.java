@@ -33,6 +33,6 @@ public enum Alliance {
         throw new IllegalStateException(red
                 ? name + " implements both RedAlliance and BlueAlliance; give it one."
                 : name + " doesn't say which alliance it plays for. Add implements RedAlliance or implements "
-                + "BlueAlliance to it, or override alliance().");
+                        + "BlueAlliance to it, or override alliance().");
     }
 }

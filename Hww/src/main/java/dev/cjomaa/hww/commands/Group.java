@@ -22,7 +22,8 @@ abstract class Group implements Command {
             Map<Command, Boolean> seen = new IdentityHashMap<>();
             for (Command part : parts) {
                 if (seen.put(part, true) != null) {
-                    throw new IllegalArgumentException(kind + " contains the same command twice; they would run at once, so make two");
+                    throw new IllegalArgumentException(
+                            kind + " contains the same command twice; they would run at once, so make two");
                 }
             }
         }

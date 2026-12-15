@@ -21,11 +21,38 @@ final class Decorated implements Command {
         this.busyBehavior = busyBehavior;
     }
 
-    @Override public void start() { inner.start(); }
-    @Override public void update() { inner.update(); }
-    @Override public boolean isDone() { return inner.isDone(); }
-    @Override public void end(boolean interrupted) { inner.end(interrupted); }
-    @Override public Set<Object> requirements() { return requirements; }
-    @Override public boolean isInterruptible() { return interruptible; }
-    @Override public IfBusy busyBehavior() { return busyBehavior; }
+    @Override
+    public void start() {
+        inner.start();
+    }
+
+    @Override
+    public void update() {
+        inner.update();
+    }
+
+    @Override
+    public boolean isDone() {
+        return inner.isDone();
+    }
+
+    @Override
+    public void end(boolean interrupted) {
+        inner.end(interrupted);
+    }
+
+    @Override
+    public Set<Object> requirements() {
+        return requirements;
+    }
+
+    @Override
+    public boolean isInterruptible() {
+        return interruptible;
+    }
+
+    @Override
+    public IfBusy busyBehavior() {
+        return busyBehavior;
+    }
 }

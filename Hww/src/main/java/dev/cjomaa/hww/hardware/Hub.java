@@ -56,7 +56,8 @@ public final class Hub {
     private final String name;
     private final boolean controlHub;
 
-    Hub(Hardware hardware, HardwareMap hardwareMap, ConfiguredPorts configuredPorts, LynxModule module, boolean controlHub) {
+    Hub(Hardware hardware, HardwareMap hardwareMap, ConfiguredPorts configuredPorts, LynxModule module,
+        boolean controlHub) {
         this.hardware = hardware;
         this.hardwareMap = hardwareMap;
         this.configuredPorts = configuredPorts;
@@ -118,7 +119,8 @@ public final class Hub {
             return hardware.servo(configured);
         }
         return hardware.obtain(SmartServo.class, new Port(Kind.SERVO, port), () -> new SmartServo(
-                new ServoImplEx(controller(ServoControllerEx.class), port, ServoConfigurationType.getStandardServoType()),
+                new ServoImplEx(controller(ServoControllerEx.class), port,
+                        ServoConfigurationType.getStandardServoType()),
                 label(Kind.SERVO, port)));
     }
 
@@ -196,14 +198,15 @@ public final class Hub {
     }
 
     private SmartColorSensor colorSensor(int bus, Class<? extends NormalizedColorSensor> requiredType,
-                                            Class<? extends NormalizedColorSensor> typeToCreate) {
+                                         Class<? extends NormalizedColorSensor> typeToCreate) {
         String configured = configuredColorSensor(bus);
         if (configured != null) {
             SmartColorSensor sensor = hardware.colorSensor(configured);
             if (!requiredType.isInstance(sensor.getRaw())) {
                 throw new IllegalArgumentException(String.format(
                         "%s I2C bus %d has \"%s\" configured as a %s, not a %s.",
-                        name, bus, configured, sensor.getRaw().getClass().getSimpleName(), requiredType.getSimpleName()));
+                        name, bus, configured, sensor.getRaw().getClass().getSimpleName(),
+                        requiredType.getSimpleName()));
             }
             return sensor;
         }
@@ -270,7 +273,8 @@ public final class Hub {
 
         String label = label(Kind.I2C, bus);
         List<HardwareDevice> instances = ((I2cDeviceConfigurationType) configType).createInstances(() -> {
-            I2cDeviceSynchSimple client = LynxFirmwareVersionManager.createLynxI2cDeviceSynch(hardwareMap.appContext, module, bus);
+            I2cDeviceSynchSimple client = LynxFirmwareVersionManager.createLynxI2cDeviceSynch(hardwareMap.appContext,
+                    module, bus);
             client.setUserConfiguredName(label);
             return client;
         });
