@@ -70,4 +70,4 @@ Returns a read-only view of the accumulated requirements.
 
 ## Related pages
 
-[Writing your own](../commands.md#writing-your-own) · [Class index](README.md) · [Method index](methods.md)
+[Writing your own](../guides/custom-command.md) · [Class index](README.md) · [Method index](methods.md)

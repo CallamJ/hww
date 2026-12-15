@@ -32,4 +32,4 @@ Returns the current [Caching.Strategy](caching-strategy.md).
 
 ## Related pages
 
-[Readings are taken once per loop](../hardware.md#readings-are-taken-once-per-loop) · [Class index](README.md) · [Method index](methods.md)
+[Readings are taken once per loop](../concepts/readings.md) · [Class index](README.md) · [Method index](methods.md)

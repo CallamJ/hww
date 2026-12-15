@@ -6,12 +6,12 @@ import java.util.Objects;
 
 /**
  * Decides what to do with a valid, unexpired auto sample at each user INIT.
- * A policy belongs to the sending {@link MatchHandoff}. It can run even for opmodes outside
+ * A policy belongs to the sending {@link MatchStateConfig}. It can run even for opmodes outside
  * HWW, on the SDK event loop. Use only the supplied information and return immediately.
  * <pre>{@code
- * import static org.firstinspires.ftc.teamcode.core.HandoffPolicy.Decision.*;
+ * import static org.firstinspires.ftc.teamcode.core.MatchStatePolicy.Decision.*;
  *
- * // In MatchHandoff.builder(...):
+ * // In MatchStateConfig.builder(...):
  * .policy((snapshot, next) -> {
  *     if (snapshot.autoRunSeconds() < 5) return DISCARD.because("short test run");
  *     if (next.is(DiagnosticTeleOp.class)) return KEEP;
@@ -20,7 +20,7 @@ import java.util.Objects;
  * }</pre>
  */
 @FunctionalInterface
-public interface HandoffPolicy {
+public interface MatchStatePolicy {
     Decision decide(Snapshot snapshot, NextOpMode next);
 
     /** Facts about the last completed auto loop and the time since then, as of this INIT. */
@@ -32,7 +32,7 @@ public interface HandoffPolicy {
         private final boolean routineCompleted;
         private final int interveningOpModes;
 
-        Snapshot(MatchHandoff.Snapshot sample, double ageSeconds) {
+        Snapshot(MatchStateConfig.Snapshot sample, double ageSeconds) {
             this.autoClass = sample.source;
             this.alliance = sample.alliance;
             this.ageSeconds = ageSeconds;
@@ -74,11 +74,11 @@ public interface HandoffPolicy {
 
         public Class<? extends OpMode> opModeClass() { return type; }
 
-        /** True only for a teleop using the same handoff, robot class and alliance. */
+        /** True only for a teleop using the same configuration, robot class and alliance. */
         public boolean canRestore() { return canRestore; }
     }
 
-    /** Return one of these constants, optionally with a short reason for the drivers. */
+    /** Return one of these constants, optionally with a short reason for the hub log. */
     final class Decision {
         enum Action { DEFAULT, KEEP, DISCARD, RESTORE }
 

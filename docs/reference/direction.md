@@ -20,4 +20,4 @@ Returns 1 for forward and −1 for reverse.
 
 ## Related pages
 
-[Motors](../hardware.md#motors) · [Class index](README.md) · [Method index](methods.md)
+[Motors](../guides/motors.md#motors) · [Class index](README.md) · [Method index](methods.md)

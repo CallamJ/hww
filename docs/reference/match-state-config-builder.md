@@ -1,8 +1,8 @@
-# Builder for MatchHandoff
+# Builder for MatchStateConfig
 
-`org.firstinspires.ftc.teamcode.core.MatchHandoff.Builder`
+`org.firstinspires.ftc.teamcode.core.MatchStateConfig.Builder`
 
-Configures the values, maximum age and policy of a [MatchHandoff](match-handoff.md). Register each value with a unique, nonblank name.
+Configures the values, maximum age and policy of a [MatchStateConfig](match-state-config.md). Register each value with a unique, nonblank name.
 
 ## Methods
 
@@ -32,16 +32,16 @@ Sets the age limit from sampling to INIT. The default is 30 seconds. A nonfinite
 
 ### policy
 
-`Builder<R> policy(HandoffPolicy policy)`
+`Builder<R> policy(MatchStatePolicy policy)`
 
-Assigns a [HandoffPolicy](handoff-policy.md) to the sending configuration. It can keep a valid snapshot through an intervening opmode.
+Assigns a [MatchStatePolicy](match-state-policy.md) to the sending configuration. It can keep a valid snapshot through an intervening opmode.
 
 ### build
 
-`MatchHandoff<R> build()`
+`MatchStateConfig<R> build()`
 
 Returns the shared handoff configuration. Throws `IllegalStateException` if no values were registered.
 
 ## Related pages
 
-[What the settings do](../between-opmodes.md#what-the-settings-do) · [Class index](README.md) · [Method index](methods.md)
+[Transfer custom values](../guides/match-values.md) · [Class index](README.md) · [Method index](methods.md)

@@ -38,4 +38,4 @@ Formats hue with one decimal and the other two channels with two decimals.
 
 ## Related pages
 
-[Sensors](../hardware.md#sensors) · [Class index](README.md) · [Method index](methods.md)
+[Sensors](../guides/sensors.md) · [Class index](README.md) · [Method index](methods.md)

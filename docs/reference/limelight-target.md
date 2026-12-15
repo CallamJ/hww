@@ -56,4 +56,4 @@ Returns a list of [PixelPoint](pixel-point.md) corners.
 
 ## Related pages
 
-[Targets](../vision.md#targets) · [Class index](README.md) · [Method index](methods.md)
+[Targets](../guides/limelight-targets.md#targets) · [Class index](README.md) · [Method index](methods.md)

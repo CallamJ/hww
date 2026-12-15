@@ -82,4 +82,4 @@ Returns the nearest preset by servo position.
 
 ## Related pages
 
-[Vendor parts](../hardware.md#vendor-parts) · [Class index](README.md) · [Method index](methods.md)
+[Vendor parts](../guides/sensors.md#vendor-parts) · [Class index](README.md) · [Method index](methods.md)

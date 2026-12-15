@@ -2,11 +2,39 @@
 
 A REV hub can maintain position or velocity on a single motor between opmode updates. Targets and tolerance use the configured mechanism units. Gains use the hub's native units.
 
-## Configure hub position and velocity control
+## Position
+
+Declare `lift` as a `HubPositionControl` field. In `onInitialize()`, build the control at a known zero. Use `lift.setTarget(12)` to select 12 inches.
+
+```java
+lift = hardware.motor("lift").hubPositionControl()
+        .unitsPerTick(GoBilda.yellowJacket(312)
+                .spool(38, DistanceUnit.MM).inchesPerTick())
+        .tolerance(0.25)
+        .maxPower(0.8)
+        .build();
+lift.resetPosition(0);
+```
+
+## Velocity
+
+Declare `intake` as a `HubVelocityControl` field and use a separate motor. Call `schedule(intake.spinUpTo(100))` to select 100 RPM.
+
+```java
+intake = hardware.motor("intake").hubVelocityControl()
+        .unitsPerTick(Rev.coreHex().rpmPerTick())
+        .tolerance(10)
+        .build();
+```
+
+## Run both controls
 
 Configure two motors named `lift` and `intake` and connect both encoders. The lift uses a 312 RPM Yellow Jacket with a 38 mm spool. The intake uses a REV Core Hex. Adjust the gearing, power, heights and speed for your hardware.
 
 Create `HubControlTeleOp.java` in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`.
+
+<details markdown="1">
+<summary>Full file · HubControlTeleOp.java</summary>
 
 ```java
 package org.firstinspires.ftc.teamcode.core.implementations;
@@ -49,6 +77,8 @@ public class HubControlTeleOp extends TeleOpCore {
     }
 }
 ```
+
+</details>
 
 Start with the lift lowered. Select **Hub Control** and press **INIT** to set zero. After **START**, D-pad up and down on gamepad 1 select 12 inches and zero. A starts the intake at 100 RPM and B stops it. Setting a target during INIT can move a mechanism before START.
 

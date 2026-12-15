@@ -96,7 +96,7 @@ Pose mirroredX = FieldSymmetry.MIRROR_X.apply(red);     // (24, 24), heading 135
 Pose mirroredY = FieldSymmetry.MIRROR_Y.apply(red);     // (-24, -24), heading -45
 ```
 
-Return the symmetry from `fieldSymmetry()` in the [robot class](robot.md#writing-poses-once). `robot.fromRed(pose)` maps a single pose. `robot.drive.fromRed()` maps [path inputs](driving.md#both-alliances).
+Return the symmetry from `fieldSymmetry()` in the [robot class](guides/alliances.md#writing-poses-once). `robot.fromRed(pose)` maps a single pose. `robot.drive.fromRed()` maps [path inputs](guides/path-segments.md#both-alliances).
 
 ## On the display
 

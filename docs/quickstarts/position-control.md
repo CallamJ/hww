@@ -1,14 +1,92 @@
 # Use position control
 
-Build a [PositionControl](../reference/position-control.md) once at INIT. Call `setTarget` on a button press to move to a preset. HWW reads the encoder and adjusts motor power every loop to hold that position.
+With [PositionControl](../reference/position-control.md), you can request the same position from different starting points. You set a target in units such as inches or degrees. Each loop, HWW compares the measured position with the target and adjusts motor power, so your code doesn’t have to choose a direction or time the move.
 
-## Set up the motor
+Call `positionControl()` on your motor. If several motors drive the same mechanism together, you can call it on a [motor group](../guides/multiple-motors.md) instead.
 
-Configure one motor named `lift` and connect its encoder. This example measures a lift in inches using a 312 RPM goBILDA Yellow Jacket and a spool 1.5 inches in diameter. It assumes 30 inches of travel. Adjust the gearing, limits, presets and gain for your mechanism. Positive power must move the mechanism toward increasing positions.
+```java
+PositionControl.Builder builder = hardware.motor("lift").positionControl();
+```
 
-## Create PositionTeleOp.java
+This gives you a [builder](../reference/position-control-builder.md) for that motor. The example uses a motor named `lift` and its encoder. You can keep the following calls together wherever you set up the motor, such as a mechanism constructor or your teleop’s `onInitialize()`.
 
-Save the file in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`.
+## Choosing position units
+
+By default, positions are in encoder ticks. To work in inches or degrees, `unitsPerTick` specifies how far the mechanism moves per tick.
+
+For example, a 1.5-inch spool moves about 4.71 inches of cable per turn. HWW’s [gearing helpers](../concepts/units.md) divide that distance by the encoder ticks per turn of the output shaft. Here’s the conversion for a 312 RPM Yellow Jacket driving that spool.
+
+```java
+builder.unitsPerTick(GoBilda.yellowJacket(312)
+        .spool(1.5, DistanceUnit.INCH).inchesPerTick());
+```
+
+## Choosing a controller
+
+Next, `controller()` sets how the control calculates motor power from the target and measured position. A controller is required. A simple option is a [proportional controller](../concepts/controllers.md#position-pid), where the correction gets smaller as the mechanism approaches the target.
+
+```java
+builder.controller(PID.builder().kP(0.12).build());
+```
+
+This `build()` creates the PID controller. With the example gain, a 2-inch error produces `0.12 × 2 = 0.24` power. The gain depends on your mechanism.
+
+## Arrival tolerance and travel limits
+
+The other required setting is `tolerance`. It determines how close to the target counts as arrived. For this lift, `isBusy()` becomes false within a quarter inch of the target. The control continues correcting any remaining error.
+
+```java
+builder.tolerance(0.25);
+```
+
+If your mechanism has a limited range, you can also restrict the targets it accepts. This lift has 30 inches of travel.
+
+```java
+builder.travel(Travel.clamped(0, 30));
+```
+
+For a rotating mechanism, [angle wrapping](../concepts/travel.md) lets the control choose between equivalent angles. To limit speed and acceleration during a move, you can add a [motion profile](../concepts/motion-profiles.md).
+
+## Building the control
+
+Finally, `builder.build()` returns the `PositionControl`. HWW now updates it each loop. A motor can have only one control, so build it once and reuse it for each target.
+
+```java
+lift = builder.build();
+```
+
+Here `lift` is a `PositionControl` field in the teleop. If the mechanism starts at a known position, you can use `resetPosition` to assign that position to the current encoder reading. **This example assumes the lift is fully lowered at INIT.**
+
+```java
+lift.resetPosition(0);
+```
+
+## Changing the target
+
+[setTarget](../reference/position-control.md#settarget) stores a position and returns immediately. HWW keeps adjusting the motor after the button is released, so the teleop only needs to set the target once per press.
+
+For example, you can map two heights to the D-pad in `onTick()`.
+
+```java
+@Override
+protected void onTick() {
+    if (gamepad1.dpadUpPressed()) lift.setTarget(28);
+    if (gamepad1.dpadDownPressed()) lift.setTarget(0);
+}
+```
+
+## Position and target readings
+
+Positive power must increase the measured position. For the motor named `lift` in this example, positive power raises the lift. You can compare the position and target by registering these readings at the end of `onInitialize()`.
+
+```java
+display.show("Position", lift::getPosition, "in");
+display.show("Target", lift::getTarget, "in");
+display.show("Busy", lift::isBusy);
+```
+
+<details markdown="1">
+<summary>Full file · PositionTeleOp.java</summary>
 
 ```java
 package org.firstinspires.ftc.teamcode.core.implementations;
@@ -27,13 +105,13 @@ public class PositionTeleOp extends TeleOpCore {
 
     @Override
     protected void onInitialize() {
-        lift = hardware.motor("lift").positionControl()
-                .unitsPerTick(GoBilda.yellowJacket(312)
-                        .spool(1.5, DistanceUnit.INCH).inchesPerTick())
-                .controller(PID.builder().kP(0.12).build())
-                .travel(Travel.clamped(0, 30))
-                .tolerance(0.25)
-                .build();
+        PositionControl.Builder builder = hardware.motor("lift").positionControl();
+        builder.unitsPerTick(GoBilda.yellowJacket(312)
+                .spool(1.5, DistanceUnit.INCH).inchesPerTick());
+        builder.controller(PID.builder().kP(0.12).build());
+        builder.tolerance(0.25);
+        builder.travel(Travel.clamped(0, 30));
+        lift = builder.build();
         lift.resetPosition(0);
 
         display.show("Position", lift::getPosition, "in");
@@ -49,17 +127,10 @@ public class PositionTeleOp extends TeleOpCore {
 }
 ```
 
-## Select a target
+</details>
 
-1. Start with the lift fully lowered. Select **Position Control** and press **INIT**. [resetPosition(0)](../reference/position-control.md#resetposition) defines the current position as zero for this run. The Driver Station shows a dash for **Target** until the first request.
-2. Press **START**, then D-pad up on gamepad 1. [setTarget(28)](../reference/position-control.md#settarget) selects 28 inches and returns immediately. Release the button. The target stays at 28.
-3. Watch **Busy**. It becomes false when the measured position is within 0.25 inches of the target. The control continues to hold the target.
-4. Press D-pad down to return to zero. A new target takes effect even if the previous move is still in progress.
+With the lift fully lowered at **INIT**, **Position** reads zero and **Target** shows a dash until the first request.
 
-## Adapt the control
+After **START**, tapping D-pad up on gamepad 1 changes **Target** to 28. **Position** increases as the lift rises. **Busy** becomes false within 0.25 inches of the target. D-pad down returns the lift to zero.
 
-- For a rotary mechanism, use [degreesPerTick()](../concepts/units.md) and specify the limits, presets and tolerance in degrees. Retune the gain for the new units.
-- `Travel.clamped(0, 30)` limits the target. Leave room for the mechanism to decelerate.
-- If the starting position varies, [home with a limit switch](../guides/homing.md) or set up an [absolute sensor](../concepts/absolute-sensors.md) to establish a known position.
-- To move with a stick and hold the position on release, use [manual power and holding](../controls.md#manual-power-and-holding).
-- To wait for arrival in a [command sequence](../guides/compose-commands.md), use [moveTo](../reference/position-control.md#moveto). Calling `setTarget` directly leaves any scheduled command running.
+If the starting height varies, a [homing switch](../guides/homing.md) or an [absolute sensor](../concepts/absolute-sensors.md) can provide a known reference.

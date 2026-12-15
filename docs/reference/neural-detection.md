@@ -38,4 +38,4 @@ Formats a summary of the prediction.
 
 ## Related pages
 
-[Targets](../vision.md#targets) · [Class index](README.md) · [Method index](methods.md)
+[Targets](../guides/limelight-targets.md#targets) · [Class index](README.md) · [Method index](methods.md)

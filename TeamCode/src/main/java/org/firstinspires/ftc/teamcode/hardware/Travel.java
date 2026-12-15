@@ -111,10 +111,27 @@ public final class Travel {
             case WRAPPED:
                 return chooseWithinRange(requested, current, previous);
             case CLAMPED:
-                return Math.max(min, Math.min(max, requested));
+                return limitPosition(requested);
             default:
                 return requested;
         }
+    }
+
+    /** Holding after a manual move must never pick an equivalent angle a whole turn away. */
+    double limitPosition(double position) {
+        return kind == Kind.CLAMPED || kind == Kind.WRAPPED
+                ? Math.max(min, Math.min(max, position)) : position;
+    }
+
+    /** Positive power increases position. At either end, only allow power back into the range. */
+    double manualPower(double power, double position) {
+        if (kind != Kind.CLAMPED && kind != Kind.WRAPPED) {
+            return power;
+        }
+        if (!Double.isFinite(position) || (position <= min && power < 0) || (position >= max && power > 0)) {
+            return 0;
+        }
+        return power;
     }
 
     /**

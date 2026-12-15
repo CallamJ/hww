@@ -2,7 +2,7 @@
 
 Team 18650's hardware wrapper and opmode framework for the FTC SDK.
 
-- [Quickstarts](#quickstarts)<br>Choose a task and get the complete Java files.
+- [Quickstarts](#quickstarts)<br>Learn a feature with a runnable example.
 - [API index](reference/README.md)<br>Look up a class or method by name.
 - [Troubleshooting](troubleshooting.md)<br>Find an error message or symptom.
 
@@ -10,60 +10,56 @@ Team 18650's hardware wrapper and opmode framework for the FTC SDK.
 
 ## Quickstarts
 
-Each quickstart stands on its own. It lists the required hardware, includes every Java file and explains how to run the opmode.
+Each quickstart explains one feature through a standalone example. Expand **Full file** to see how the snippets fit together.
 
-| Task | HWW classes |
+| Task | What you’ll learn |
 | --- | --- |
-| [Write your first teleop](getting-started.md) | `TeleOpCore`, `SmartMotor`, `SmartServo` |
-| [Use position control](quickstarts/position-control.md) | `PositionControl`, `PID`, `Travel` |
-| [Use velocity control](quickstarts/velocity-control.md) | `VelocityControl`, `VelocityPID`, `Gearing` |
-| [Share a robot between opmodes](quickstarts/robot.md) | `Robot`, `RobotTeleOp`, `RobotAuto` |
-| [Set up field-centric driving](quickstarts/driving.md) | `PedroRobot`, `PedroDrive`, `TeleOpDrive` |
-| [Follow an autonomous path](quickstarts/autonomous.md) | `RobotAuto`, `DrivePath`, `Pose` |
+| [Write your first teleop](getting-started.md) | How to register a teleop and use hooks at INIT and after START |
+| [Use position control](quickstarts/position-control.md) | How encoder readings, targets and tolerance affect motion |
+| [Use velocity control](quickstarts/velocity-control.md) | How to read the target, ramped setpoint and measured speed |
+| [Share a robot between opmodes](quickstarts/robot.md) | How to reuse a command and interrupt a sequence |
+| [Set up field-centric driving](quickstarts/driving.md) | How stick inputs and heading determine drive direction |
+| [Follow an autonomous path](quickstarts/autonomous.md) | How starting poses, alliance mapping and path commands work together |
 
 ## Find a task
 
-| Goal | Guide |
-| --- | --- |
-| Fork HWW or update a team project | [Your team's repository](team-repo.md) |
-| Install the app or change gains from a browser | [Build and deploy](tools.md) · [Live tuning](tools.md#live-tuning) |
-| Read a button once per press | [Gamepads](guides/gamepads.md) |
-| Configure a motor by name or port | [Device lookup](hardware.md#two-ways-to-get-a-device) · [SmartMotor](reference/smart-motor.md) |
-| Set a position target | [Position control](controls.md#position-control) · [Builder](reference/position-control-builder.md) · [setTarget](reference/position-control.md#settarget) |
-| Establish zero with a limit switch | [Homing](guides/homing.md) |
-| Override a default command while a button is held | [Manual override](guides/manual-override.md) |
-| Ramp to a target speed | [Velocity control](quickstarts/velocity-control.md) · [spinUpTo](reference/velocity-control.md#spinupto) |
-| Control several motors on a shared shaft | [Motor groups](guides/multiple-motors.md) |
-| Use the hub's built-in PID loops | [Hub controls](guides/hub-controls.md) |
-| Calibrate at power-on | [Absolute sensors](concepts/absolute-sensors.md) |
-| Run actions in sequence or in parallel | [Combine commands](guides/compose-commands.md) |
-| Tune the drivebase | [Pedro Pathing tuning guide](https://pedropathing.com/docs/pathing/tuning) · [Where to save the results in HWW](tools.md#tuning-the-drive) |
-| Drive with the sticks or follow a path | [Driver control](guides/driver-control.md) · [Paths](driving.md#paths) |
-| Display a reading or log an event | [Display](display.md) |
-| Detect AprilTags | [Limelight](vision.md#limelight) · [Webcam](guides/webcam.md) |
-| Save settings across app restarts | [Persistent storage](guides/persistent-storage.md) |
-| Transfer pose or mechanism position to teleop | [MatchHandoff](between-opmodes.md#passing-values-from-autonomous-to-teleop) |
+### Setup and opmodes
 
-## Understand the framework
+- [Team repository](team-repo.md) · [Build and deploy](tools.md) · [Live tuning](tools.md#live-tuning)
+- [Opmode hooks](opmodes.md) · [Update order](concepts/loop-order.md) · [Robot class](robot.md) · [Alliance selection](guides/alliances.md)
+- [Gamepads](guides/gamepads.md) · [Display and logging](display.md) · [Limelight](vision.md) · [AprilTags](guides/limelight-targets.md) · [Webcam](guides/webcam.md)
 
-| Question | Explanation |
-| --- | --- |
-| What runs at INIT, START and STOP? | [Opmode lifecycle](opmodes.md#what-runs-when) · [Update order](opmodes.md#when-does-update-run) |
-| Where should a mechanism be defined? | [The robot class](robot.md) |
-| Which readings are cached? | [Hardware](hardware.md#readings-are-taken-once-per-loop) |
-| Which encoder reset lasts into teleop? | [Encoder zeros](concepts/encoder-zeros.md) |
-| How do encoder ticks become inches or degrees? | [Gearing and units](concepts/units.md) |
-| How do gains, gravity compensation and filters work? | [Controllers](concepts/controllers.md) |
-| What limits the planned speed and acceleration? | [Motion profiles](concepts/motion-profiles.md) |
-| Which command controls a shared mechanism? | [Requirements](commands.md#requirements-who-gets-the-mechanism) · [Defaults](commands.md#default-commands) |
-| How do poses change between alliances? | [Field coordinates and symmetry](poses.md#mapping-between-alliances) |
+### Hardware and controls
 
-## Conventions
+- [Look up devices](hardware.md) · [Motors and encoders](guides/motors.md) · [Servos](guides/servos.md) · [Sensors](guides/sensors.md) · [Cached readings](concepts/readings.md)
+- [Position targets](controls.md) · [Manual power and holding](guides/manual-power.md) · [Travel limits](concepts/travel.md) · [Multiple motors](guides/multiple-motors.md) · [Hub controls](guides/hub-controls.md)
+- [Encoder zeros](concepts/encoder-zeros.md) · [Homing](guides/homing.md) · [Absolute sensors](concepts/absolute-sensors.md) · [Gearing and units](concepts/units.md)
+- [Controllers and filters](concepts/controllers.md) · [Motion profiles](concepts/motion-profiles.md) · [Battery compensation](concepts/readings.md#battery-compensation)
+
+### Commands
+
+- [Schedule a command](commands.md) · [Bind buttons](guides/command-buttons.md) · [Build a command](guides/custom-command.md) · [Combine commands](guides/compose-commands.md)
+- [Resolve conflicts](guides/command-conflicts.md) · [Override a default](guides/manual-override.md) · [Track a field point](guides/camera-tracking.md)
+
+### Driving and paths
+
+- [Pedro setup](guides/pedro-setup.md) · [Pedro Pathing tuning guide](https://pedropathing.com/docs/pathing/tuning) · [Save tuning results](tools.md#tuning-the-drive)
+- [Driver control](guides/driver-control.md) · [Field coordinates](poses.md) · [Follow a path](driving.md) · [Curves, heading and speed](guides/path-segments.md) · [Actions along a path](guides/path-actions.md)
+
+### Between opmodes
+
+- [Transfer a pose](between-opmodes.md) · [Transfer other values](guides/match-values.md) · [Keep or discard a snapshot](guides/match-policy.md)
+- [What persists](concepts/state-lifetime.md) · [Save settings across restarts](guides/persistent-storage.md)
+
+<details markdown="1">
+<summary>Units and coordinate conventions</summary>
 
 - Field distances are in inches and angles in degrees unless a method specifies a unit.
 - Heading zero points along the field's positive x-axis. Positive rotation is counter-clockwise when viewed from above.
 - On the robot, positive x points forward and positive y points left. [Webcam mounting poses](guides/webcam.md) use the SDK's axes.
 - Mechanism controls use the configured units. A lift can operate in inches and an arm in degrees.
 - Reversing a motor reverses its output and encoder direction together.
+
+</details>
 
 The docs in a [team repository](team-repo.md) match its version of HWW. In Android Studio, use **Quick Documentation** on a Java name for its Javadoc.

@@ -14,4 +14,4 @@ Returns the underlying SDK device. Reads through it bypass HWW's wrapper cache.
 
 ## Related pages
 
-[Anything else](../hardware.md#anything-else) · [Class index](README.md) · [Method index](methods.md)
+[Anything else](../hardware.md#sdk-devices) · [Class index](README.md) · [Method index](methods.md)

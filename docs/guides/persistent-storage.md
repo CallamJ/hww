@@ -1,6 +1,6 @@
 # Save persistent settings
 
-[PersistentStorage](../reference/persistent-storage.md) stores settings in the Robot Controller app's shared preferences. Every opmode uses the same keys. Settings survive app restarts and power cycles. For measured state that expires after autonomous, use [MatchHandoff](../between-opmodes.md).
+[PersistentStorage](../reference/persistent-storage.md) stores settings in the Robot Controller app's shared preferences. Every opmode uses the same keys. Settings survive app restarts and power cycles. For measured state that expires after autonomous, use [MatchStateConfig](../between-opmodes.md).
 
 ## Read and write a setting
 

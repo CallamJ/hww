@@ -8,4 +8,4 @@ The default `alliance()` rejects a class implementing both alliance markers or n
 
 ## Related pages
 
-[Alliances](../robot.md#alliances) · [Class index](README.md) · [Method index](methods.md)
+[Alliances](../guides/alliances.md) · [Class index](README.md) · [Method index](methods.md)

@@ -13,33 +13,33 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
- * What one autonomous passes to a following teleop. Declare this once in your robot.
+ * Defines which measurements HWW samples in auto and restores in teleop. Declare once in the robot class.
  * <pre>{@code
- * public static final MatchHandoff<Chip> MATCH = MatchHandoff.builder(Chip.class)
+ * public static final MatchStateConfig<Chip> MATCH = MatchStateConfig.builder(Chip.class)
  *         .pose()
  *         .position("Lift (in)", r -> r.lift)
  *         .value("Count", r -> r.count, (r, n) -> r.count = n)
  *         .maxAgeSeconds(30)
  *         .build();
  * }</pre>
- * Return the same object from {@link RobotAuto#handoff()} and {@link RobotTeleOp#handoff()}.
+ * Return the same object from {@link RobotAuto#matchStateConfig()} and {@link RobotTeleOp#matchStateConfig()}.
  * The auto samples at the end of each active loop. By default only the next user INIT can
- * use the last sample after STOP. A {@link HandoffPolicy} can keep it for a later INIT.
+ * use the last sample after STOP. A {@link MatchStatePolicy} can keep it for a later INIT.
  * Teleop restores it before {@code onInitialize()}. Nothing is written to disk.
  * <p>
  * The configuration can be shared across runs. Always use the robot passed to each function.
  * Never capture a particular robot, opmode or device in a lambda.
  */
-public final class MatchHandoff<R extends Robot> {
+public final class MatchStateConfig<R extends Robot> {
     private final Class<R> robotType;
     private final List<Field<R, ?>> fields;
     private final double maxAgeSeconds;
-    private final HandoffPolicy policy;
+    private final MatchStatePolicy policy;
     private final boolean includesPose;
     // Match by identity without keeping the auto or its callbacks in the pending sample.
     private final Object key = new Object();
 
-    private MatchHandoff(Builder<R> builder) {
+    private MatchStateConfig(Builder<R> builder) {
         robotType = builder.robotType;
         fields = new ArrayList<>(builder.fields);
         maxAgeSeconds = builder.maxAgeSeconds;
@@ -47,7 +47,7 @@ public final class MatchHandoff<R extends Robot> {
         includesPose = builder.includesPose;
     }
 
-    /** Starts a handoff for this robot class. No values are included by default. */
+    /** Starts a configuration for this robot class. No values are included by default. */
     public static <R extends Robot> Builder<R> builder(Class<R> robotType) {
         return new Builder<>(robotType);
     }
@@ -56,7 +56,7 @@ public final class MatchHandoff<R extends Robot> {
         private final Class<R> robotType;
         private final List<Field<R, ?>> fields = new ArrayList<>();
         private double maxAgeSeconds = 30;
-        private HandoffPolicy policy;
+        private MatchStatePolicy policy;
         private boolean includesPose;
 
         private Builder(Class<R> robotType) {
@@ -90,7 +90,7 @@ public final class MatchHandoff<R extends Robot> {
          * Read a value from the auto robot and apply it once to the teleop robot. Use a primitive
          * or its boxed type, String, enum constant or HWW Pose. A missing, non-finite or unsupported
          * value makes the entire sample unusable. Keep reads quick and setters free of motion.
-         * The name is shown at INIT and must be unique within the handoff.
+         * The name identifies the value in errors and must be unique within the config.
          */
         public <T> Builder<R> value(String name, Function<R, T> getter, BiConsumer<R, T> setter) {
             if (name == null || name.trim().isEmpty()) {
@@ -117,19 +117,19 @@ public final class MatchHandoff<R extends Robot> {
 
         /**
          * Decide at each user INIT whether to keep, discard or restore a fresh sample.
-         * The default gives just the next opmode a chance. See {@link HandoffPolicy}.
+         * The default gives just the next opmode a chance. See {@link MatchStatePolicy}.
          */
-        public Builder<R> policy(HandoffPolicy policy) {
+        public Builder<R> policy(MatchStatePolicy policy) {
             this.policy = Objects.requireNonNull(policy, "policy");
             return this;
         }
 
         /** Build once and share the result between the two opmodes. */
-        public MatchHandoff<R> build() {
+        public MatchStateConfig<R> build() {
             if (fields.isEmpty()) {
-                throw new IllegalStateException("MatchHandoff needs a pose, position or value");
+                throw new IllegalStateException("MatchStateConfig needs a pose, position or value");
             }
-            return new MatchHandoff<>(this);
+            return new MatchStateConfig<>(this);
         }
     }
 
@@ -144,7 +144,7 @@ public final class MatchHandoff<R extends Robot> {
             this.setter = setter;
         }
 
-        @SuppressWarnings("unchecked") // Same handoff instance, same index, written only by this getter.
+        @SuppressWarnings("unchecked") // Same configuration, same index, written only by this getter.
         void restore(R robot, Object value) {
             try {
                 setter.accept(robot, (T) value);
@@ -160,7 +160,7 @@ public final class MatchHandoff<R extends Robot> {
     static final class Snapshot {
         final Object key;
         final Class<? extends OpMode> source;
-        final HandoffPolicy policy;
+        final MatchStatePolicy policy;
         final double maxAgeSeconds;
         final Class<?> robotType;
         final Alliance alliance;
@@ -171,14 +171,14 @@ public final class MatchHandoff<R extends Robot> {
         int interveningOpModes;
         String problem = "no completed auto loop";
 
-        Snapshot(MatchHandoff<?> handoff, Class<? extends OpMode> source, Robot robot) {
-            this.key = handoff.key;
+        Snapshot(MatchStateConfig<?> config, Class<? extends OpMode> source, Robot robot) {
+            this.key = config.key;
             this.source = source;
-            this.policy = handoff.policy;
-            this.maxAgeSeconds = handoff.maxAgeSeconds;
+            this.policy = config.policy;
+            this.maxAgeSeconds = config.maxAgeSeconds;
             this.robotType = robot.getClass();
             this.alliance = robot.getAlliance();
-            this.values = new Object[handoff.fields.size()];
+            this.values = new Object[config.fields.size()];
         }
 
         String invalidReason(double age) {
@@ -246,12 +246,6 @@ public final class MatchHandoff<R extends Robot> {
     void restore(R robot, Snapshot snapshot) {
         for (int i = 0; i < fields.size(); i++) {
             fields.get(i).restore(robot, snapshot.values[i]);
-        }
-    }
-
-    void showValues(Snapshot snapshot, Display.Section restored) {
-        for (int i = 0; i < fields.size(); i++) {
-            restored.put(fields.get(i).name, snapshot.values[i]);
         }
     }
 }

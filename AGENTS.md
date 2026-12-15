@@ -24,20 +24,20 @@ Use the [local documentation](docs/README.md) for this checkout. The [class inde
 | Working on | Read |
 | --- | --- |
 | Standalone quickstarts for teleop, mechanism control, shared robots and autonomous | `docs/getting-started.md`, `docs/quickstarts/` |
-| Opmode hooks, loop order, gamepads | `docs/opmodes.md`, `docs/guides/gamepads.md` |
-| The robot class, alliances, an autonomous routine | `docs/robot.md` |
-| Getting a motor, servo or sensor | `docs/hardware.md`, `docs/reference/smart-motor.md` |
+| Opmode hooks, loop order, gamepads | `docs/opmodes.md`, `docs/concepts/loop-order.md`, `docs/guides/gamepads.md` |
+| The robot class, alliances, an autonomous routine | `docs/robot.md`, `docs/guides/alliances.md` |
+| Getting a motor, servo or sensor | `docs/hardware.md`, `docs/guides/motors.md`, `docs/guides/servos.md`, `docs/guides/sensors.md` |
 | Encoder resets and homing | `docs/concepts/encoder-zeros.md`, `docs/guides/homing.md` |
-| Position targets, manual power and builder settings | `docs/quickstarts/position-control.md`, `docs/reference/position-control.md`, `docs/reference/position-control-builder.md` |
+| Position targets, manual power and builder settings | `docs/quickstarts/position-control.md`, `docs/guides/manual-power.md`, `docs/reference/position-control.md`, `docs/reference/position-control-builder.md` |
 | Overriding a default command with manual control | `docs/guides/manual-override.md` |
 | Units, sensors, control algorithms and profiles | `docs/controls.md`, `docs/concepts/units.md`, `docs/concepts/absolute-sensors.md`, `docs/concepts/controllers.md`, `docs/concepts/motion-profiles.md` |
 | Velocity, motor groups and hub loops | `docs/quickstarts/velocity-control.md`, `docs/guides/multiple-motors.md`, `docs/guides/hub-controls.md` |
-| Sequences, button actions, defaults and conflicts | `docs/commands.md`, `docs/guides/compose-commands.md` |
-| Paths, turns, driver control | `docs/driving.md`, `docs/guides/driver-control.md` |
+| Sequences, button actions, defaults and conflicts | `docs/commands.md`, `docs/guides/command-buttons.md`, `docs/guides/command-conflicts.md`, `docs/guides/compose-commands.md` |
+| Paths, turns, driver control | `docs/driving.md`, `docs/guides/path-segments.md`, `docs/guides/driver-control.md` |
 | Positions, headings, red and blue | `docs/poses.md` |
 | Telemetry and logging | `docs/display.md` |
 | A Limelight or a webcam | `docs/vision.md`, `docs/guides/webcam.md` |
-| Auto to teleop and persistent settings | `docs/between-opmodes.md`, `docs/guides/persistent-storage.md` |
+| Auto to teleop and persistent settings | `docs/between-opmodes.md`, `docs/guides/match-values.md`, `docs/guides/match-policy.md`, `docs/guides/persistent-storage.md` |
 | Installing, hot reload, live tuning | `docs/tools.md` |
 | An error message, or something behaving oddly | `docs/troubleshooting.md` |
 
@@ -58,7 +58,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 - One class holds every mechanism, with a constructor that takes a `RobotContext`. Extend `PedroRobot` if the robot drives with Pedro, otherwise `Robot`.
 - A mechanism works in its own units. Logic that needs the field, such as aiming at a goal, goes in the robot class as a method that returns a command.
 - A new robot is built for every opmode run. Don't keep robot state in `static` fields.
-- For an auto-to-teleop handoff, see [Between opmodes](docs/between-opmodes.md#passing-values-from-autonomous-to-teleop). Share one `static final MatchHandoff<Chip>` configuration. Return that same object from `handoff()` in both opmodes. Keep practice opmodes opted out. Use `pose()`, `position(...)` for a relative control or `value(...)` for simple data. Getters run each active auto loop and setters run during teleop INIT. Never carry hardware, targets or motor powers across runs.
+- For an auto-to-teleop handoff, see [Between opmodes](docs/between-opmodes.md#share-the-configuration). Share one `static final MatchStateConfig<Chip>` configuration. Return that same object from `matchStateConfig()` in both opmodes. Keep practice opmodes opted out. Use `pose()`, `position(...)` for a relative control or `value(...)` for simple data. Getters run each active auto loop and setters run during teleop INIT. Never carry hardware, targets or motor powers across runs.
 
 **Hardware and controls**
 
@@ -96,7 +96,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 
 - `targetSdk` is pinned to 28. The FTC SDK requires it.
 - The source level is Java 8: no `var`, records, switch expressions or text blocks. Lambdas and method references are fine.
-- Handoffs are off by default. The next user INIT consumes a fresh sample unless the sender's [policy](docs/between-opmodes.md#keeping-or-discarding-a-snapshot) returns `KEEP`. The age limit, robot, alliance and configuration checks always apply. Policies run even for non-HWW opmodes, so stick to the supplied metadata and return immediately. A restored pose replaces teleop's `startPose()`. Check `restoredFromAuto()` in teleop's `onInitialize()`. Keep the team's fallback for standalone teleop.
+- Handoffs are off by default. The next user INIT consumes a fresh sample unless the sender's [policy](docs/guides/match-policy.md) returns `KEEP`. The age limit, robot, alliance and configuration checks always apply. Policies run even for non-HWW opmodes, so stick to the supplied metadata and return immediately. A restored pose replaces teleop's `startPose()`. Check `restoredFromAuto()` in teleop's `onInitialize()`. Keep the team's fallback for standalone teleop.
 - The SDK members that HWW hides are hidden so that mistakes fail at compile time.
 
 ## Checking your work

@@ -38,4 +38,4 @@ Returns the underlying SDK analog input.
 
 ## Related pages
 
-[Sensors](../hardware.md#sensors) · [Class index](README.md) · [Method index](methods.md)
+[Sensors](../guides/sensors.md) · [Class index](README.md) · [Method index](methods.md)

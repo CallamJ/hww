@@ -143,3 +143,206 @@ body[data-md-color-scheme="slate"][data-md-color-primary] {
   min-width: 0;
   width: 2.5rem;
 }
+
+/* Give the task, the next action and the optional material distinct weights. */
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 1.96rem);
+  font-weight: 750;
+  letter-spacing: -.04em;
+  line-height: 1.16;
+  margin-bottom: .6em;
+  text-wrap: balance;
+}
+
+.md-typeset h1 + p {
+  font-size: .87rem;
+  line-height: 1.55;
+  margin-top: 0;
+  text-wrap: pretty;
+}
+
+.md-typeset h2 {
+  margin: 1.7em 0 .6em;
+  padding-top: .8em;
+  border-top: 1px solid var(--md-typeset-table-color);
+  font-size: 1.48em;
+  line-height: 1.28;
+  letter-spacing: -.025em;
+}
+
+.md-typeset h3 {
+  margin: 1.5em 0 .45em;
+  font-size: 1.16em;
+  line-height: 1.35;
+}
+
+.md-typeset :is(h2, h3) + :is(p, ul, ol) {
+  margin-top: .5em;
+}
+
+/* Keep the package path secondary and separate method signatures from prose. */
+article.md-typeset:has(#related-pages) h1 + p:has(> code:only-child) {
+  color: var(--md-default-fg-color--light);
+  font-size: .73rem;
+  margin: -.4rem 0 1rem;
+}
+
+article.md-typeset:has(#related-pages) h1 + p > code:only-child {
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+article.md-typeset:has(#related-pages) h3 + p:has(> code:only-child) {
+  margin: .32em 0;
+}
+
+.md-typeset h3:has(+ p > code:only-child) {
+  font-family: var(--md-code-font-family);
+  font-size: 1.1em;
+  letter-spacing: -.025em;
+}
+
+.md-typeset ol > li::marker {
+  color: var(--md-primary-fg-color);
+  font-weight: 750;
+}
+
+[dir] .md-typeset blockquote {
+  margin: 1.15em 0;
+  padding: .72em 1em;
+  border-inline-start: .2rem solid #e3cb12;
+  border-radius: 0 .3rem .3rem 0;
+  background: color-mix(in srgb, var(--md-accent-fg-color--transparent) 60%, transparent);
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset blockquote p {
+  margin: 0;
+}
+
+article.md-typeset details {
+  background: transparent;
+  font: inherit;
+  margin: .65rem 0;
+  padding: 0 .8rem;
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: .42rem;
+  box-shadow: none;
+  overflow: visible;
+}
+
+[dir] .md-typeset details > summary {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 -.8rem;
+  padding: .62rem .8rem;
+  font-size: .74rem;
+  font-weight: 650;
+  cursor: pointer;
+  border-radius: .4rem;
+  background: var(--md-code-bg-color);
+  overflow-wrap: anywhere;
+}
+
+.md-typeset details > summary::before {
+  position: static;
+  display: block;
+  flex: none;
+  margin: 0 .12rem;
+  height: .35rem;
+  width: .35rem;
+  content: "";
+  background: none;
+  mask: none;
+  border: solid var(--md-primary-fg-color);
+  border-width: 0 .1rem .1rem 0;
+  transform: rotate(-45deg);
+}
+
+.md-typeset details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.md-typeset details > summary::after,
+.md-typeset details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.md-typeset details > summary:is(:hover, :focus-visible),
+.md-typeset details[open] > summary {
+  background: var(--md-accent-fg-color--transparent);
+}
+
+.md-typeset details > summary:focus-visible {
+  outline: 2px solid var(--md-primary-fg-color);
+}
+
+.md-typeset details > .highlight:only-of-type {
+  margin: .55rem 0;
+}
+
+.md-typeset :is(h1, h2, h3, summary, p, td) code {
+  overflow-wrap: anywhere;
+}
+
+.md-typeset .highlight pre > code {
+  line-height: 1.65;
+}
+
+.md-typeset .md-code__button {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset details:not([open]) > summary {
+  margin-bottom: 0;
+  border-radius: .4rem;
+}
+
+.md-typeset :is(h1, h2, h3) {
+  overflow-wrap: anywhere;
+}
+
+.md-nav--secondary .md-nav .md-nav__link {
+  font-size: .66rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-nav--secondary .md-nav .md-nav__link:is(.md-nav__link--active, :hover) {
+  color: var(--md-primary-fg-color);
+}
+
+@media (max-width: 45em) {
+  .md-typeset h1 + p {
+    font-size: .81rem;
+  }
+
+  .md-typeset .highlight pre > code {
+    font-size: .6rem;
+  }
+
+  /* Keep the copy button clear of long lines on narrow screens. */
+  .md-typeset pre:has(.md-code__nav) > code {
+    padding-top: 2rem;
+  }
+
+  .md-typeset pre .md-code__nav {
+    top: .08rem;
+    right: .24rem;
+  }
+
+  .md-typeset .md-code__button[data-md-type="copy"] {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    padding-inline: .4rem;
+  }
+
+  .md-typeset .md-code__button[data-md-type="copy"]::before {
+    content: attr(title);
+    font: 600 .58rem var(--md-text-font-family);
+  }
+}

@@ -100,4 +100,4 @@ Closes the underlying device. Device lifecycle is managed by the SDK and HWW.
 
 ## Related pages
 
-[Servos](../hardware.md#servos) · [Class index](README.md) · [Method index](methods.md)
+[Servos](../guides/servos.md) · [Class index](README.md) · [Method index](methods.md)

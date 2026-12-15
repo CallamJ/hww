@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerImpl;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeManagerNotifier;
 import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
-import org.firstinspires.ftc.teamcode.core.HandoffPolicy.Decision;
+import org.firstinspires.ftc.teamcode.core.MatchStatePolicy.Decision;
 
 import java.util.Locale;
 
@@ -14,16 +14,16 @@ import java.util.Locale;
 final class HandoffDelivery implements OpModeManagerNotifier.Notifications {
     // The SDK holds listeners weakly. Keep this one alive, without holding a manager or an opmode.
     private static final HandoffDelivery LISTENER = new HandoffDelivery();
-    private volatile MatchHandoff.Snapshot pending;
+    private volatile MatchStateConfig.Snapshot pending;
 
     private HandoffDelivery() {
     }
 
-    static void send(RobotAuto<?> auto, MatchHandoff.Snapshot snapshot) {
+    static void send(RobotAuto<?> auto, MatchStateConfig.Snapshot snapshot) {
         LISTENER.pending = null; // A newer auto supersedes any sample kept through it.
         OpModeManagerImpl manager = OpModeManagerImpl.getOpModeManagerOfActivity(AppUtil.getInstance().getRootActivity());
         if (manager == null || manager.registerListener(LISTENER) != auto) {
-            auto.display.log.warn("Handoff skipped. Couldn't watch the next opmode INIT.");
+            auto.display.log.debug("Handoff skipped. Couldn't watch the next opmode INIT.");
             return;
         }
         // The SDK waits for runOpMode() to return before it initializes another opmode.
@@ -34,7 +34,7 @@ final class HandoffDelivery implements OpModeManagerNotifier.Notifications {
     public void onOpModePreInit(OpMode opMode) {
         // The SDK runs its own idle opmode between STOP and the driver's next INIT.
         if (opMode instanceof OpModeManagerImpl.DefaultOpMode) return;
-        MatchHandoff.Snapshot snapshot = pending;
+        MatchStateConfig.Snapshot snapshot = pending;
         pending = null;
         if (snapshot == null) return;
         // Without a policy, other opmodes simply consume the sample as before.
@@ -53,16 +53,16 @@ final class HandoffDelivery implements OpModeManagerNotifier.Notifications {
 
     /** Belongs to just this INIT. Only an explicit KEEP can put its sample back. */
     static final class Offer {
-        final MatchHandoff.Snapshot snapshot;
+        final MatchStateConfig.Snapshot snapshot;
         private final double age;
         private String reason = "";
 
-        Offer(MatchHandoff.Snapshot snapshot, long initNanos) {
+        Offer(MatchStateConfig.Snapshot snapshot, long initNanos) {
             this.snapshot = snapshot;
             this.age = (initNanos - snapshot.sampledNanos) / 1e9;
         }
 
-        boolean decide(OpMode next, Robot robot, MatchHandoff<?> target) {
+        boolean decide(OpMode next, Robot robot, MatchStateConfig<?> target) {
             String invalid = snapshot.invalidReason(age);
             if (invalid != null) {
                 report(next, "skipped, " + invalid);
@@ -77,8 +77,8 @@ final class HandoffDelivery implements OpModeManagerNotifier.Notifications {
             Decision decision = Decision.DEFAULT;
             if (snapshot.policy != null) {
                 try {
-                    decision = snapshot.policy.decide(new HandoffPolicy.Snapshot(snapshot, age),
-                            new HandoffPolicy.NextOpMode(next.getClass(), mismatch == null));
+                    decision = snapshot.policy.decide(new MatchStatePolicy.Snapshot(snapshot, age),
+                            new MatchStatePolicy.NextOpMode(next.getClass(), mismatch == null));
                     if (decision == null) throw new IllegalStateException("policy returned null");
                 } catch (OpModeManagerImpl.ForceStopException e) {
                     throw e;
@@ -114,7 +114,6 @@ final class HandoffDelivery implements OpModeManagerNotifier.Notifications {
             if (next instanceof OpModeCore) {
                 OpModeCore op = (OpModeCore) next;
                 String key = op instanceof RobotAuto<?> ? "Previous handoff" : "Handoff";
-                op.display.put(key, status).whenever(() -> !op.isStarted());
                 op.display.log.debug(key + " " + status);
             } else {
                 RobotLog.dd("HWW", "Handoff " + status + " at " + next.getClass().getSimpleName());

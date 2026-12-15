@@ -24,17 +24,17 @@ Returns the alliance selected for this run.
 
 Returns the initial field pose, or `null` to retain the localizer's position. A restored pose takes precedence and skips this method.
 
-### handoff
+### matchStateConfig
 
-`protected MatchHandoff<R> handoff()`
+`protected MatchStateConfig<R> matchStateConfig()`
 
-Returns the shared [MatchHandoff](match-handoff.md) used by the sending autonomous. The default `null` opts out. An eligible snapshot is restored once at INIT.
+Returns the shared [MatchStateConfig](match-state-config.md) used by the sending autonomous. The default `null` opts out. An eligible snapshot is restored once at INIT.
 
 ### restoredFromAuto
 
 `protected boolean restoredFromAuto()`
 
-Returns whether HWW applied a handoff in this run. Check from `onInitialize()` onward. A handoff can succeed without including a pose.
+Returns whether HWW applied a handoff in this run. You can [display the result](../between-opmodes.md#verify-the-restore-at-init) from `onInitialize()` onward. A handoff can succeed without including a pose.
 
 ## Related pages
 

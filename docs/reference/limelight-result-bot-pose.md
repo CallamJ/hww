@@ -80,4 +80,4 @@ Formats pose, tag count and average distance.
 
 ## Related pages
 
-[The robot's position from AprilTags](../vision.md#the-robots-position-from-apriltags) · [Class index](README.md) · [Method index](methods.md)
+[The robot's position from AprilTags](../guides/limelight-targets.md#the-robots-position-from-apriltags) · [Class index](README.md) · [Method index](methods.md)

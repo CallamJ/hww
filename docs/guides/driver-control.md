@@ -32,7 +32,7 @@ Each input ranges from −1 to 1. The SDK reports upward and leftward stick defl
 
 ## Heading and alliance
 
-Override `redDriverHeading()` and `fieldSymmetry()` in the [robot class](../robot.md#writing-poses-once). HWW calculates the blue driver heading from these values. Field-centric control rotates translation by driver heading minus robot heading.
+Override `redDriverHeading()` and `fieldSymmetry()` in the [robot class](alliances.md#writing-poses-once). HWW calculates the blue driver heading from these values. Field-centric control rotates translation by driver heading minus robot heading.
 
 Use a [restored pose](../between-opmodes.md), a known teleop `startPose()`, or a driver reset. For the reset above, face the robot directly away from the drivers and press Options during INIT. [resetHeading](../reference/pedro-drive.md#resetheading) preserves x and y.
 

@@ -19,7 +19,8 @@ import java.util.function.DoubleSupplier;
  * }</pre>
  * Call {@code lift.setTarget(12)} to set the goal and continue immediately. In a command
  * sequence, use {@code lift.moveTo(12)} to wait until the lift is within 0.25 inches of the target.
- * The hub continues holding the target after the command finishes.
+ * The hub continues holding the target after the command finishes. For manual operation use
+ * {@link #setManualPower}, then {@link #holdCurrentPosition} when the driver lets go.
  * <p>
  * Building this control claims the motor. The first target starts the hub loop, which continues
  * between opmode updates. {@link #isBusy()} checks the current reading against the target using
@@ -37,6 +38,7 @@ public final class HubPositionControl implements Updatable {
     private double offset;
     private boolean enabled = true;
     private boolean hasTarget;
+    private double manualPower = Double.NaN;
     private double target;
     private boolean running;
     private int sentTarget;
@@ -52,28 +54,64 @@ public final class HubPositionControl implements Updatable {
                 builder.velocityP, builder.velocityI, builder.velocityD, builder.velocityF);
     }
 
-    /** Sets the position to move to and hold, in mechanism units. */
+    /** Sets the position to move to and hold, in mechanism units. Ends manual operation. */
     public void setTarget(double target) {
         if (!Double.isFinite(target)) {
             throw new IllegalArgumentException(motor.getName() + ": target must be a number, not " + target);
         }
+        manualPower = Double.NaN;
         this.target = target;
         this.hasTarget = true;
     }
 
-    /** @return the position being held; NaN before the first target. */
+    /** @return the position being held, or NaN without a target (including manual). */
     public double getTarget() {
         return hasTarget ? target : Double.NaN;
     }
 
     /**
-     * @return a command that sets the target to {@code target} and finishes once there (no longer
-     * {@link #isBusy()}). It requires this control. Cancelling it leaves the target set.
+     * @return a command that sets the target and waits for arrival. It requires this control.
+     * Cancelling it leaves the target set. Direct manual power pauses the wait until there's
+     * a new target or hold. Schedule {@link #manualPower} to interrupt the move instead.
      */
     public Command moveTo(double target) {
         return Command.build()
                 .onStart(() -> setTarget(target))
-                .doneWhen(() -> !isBusy())
+                .doneWhen(() -> !isManual() && !isBusy())
+                .requires(this);
+    }
+
+    /**
+     * Replaces the target with direct power in RUN_WITHOUT_ENCODER, limited by {@link #getMaxPower}.
+     * Applied at the end of the loop until the next target, hold or disable. Ignored while disabled.
+     * To interrupt a scheduled move, schedule {@link #manualPower} instead.
+     *
+     * @throws IllegalArgumentException if the power is NaN or infinite
+     */
+    public void setManualPower(double power) {
+        if (enabled) {
+            manualPower = PositionControl.checkedManualPower(power);
+            hasTarget = false;
+        }
+    }
+
+    /** @return whether direct power is selected, including a request for zero power. */
+    public boolean isManual() {
+        return !Double.isNaN(manualPower);
+    }
+
+    /** Holds this loop's measured position without changing zero. Call once when the driver lets go. */
+    public void holdCurrentPosition() {
+        setTarget(getPosition());
+    }
+
+    /** Requires this control, reads power every loop and holds the position when the command ends. */
+    public Command manualPower(DoubleSupplier power) {
+        return Command.build()
+                .onUpdate(() -> setManualPower(power.getAsDouble()))
+                .onEnd(interrupted -> {
+                    if (isManual()) holdCurrentPosition();
+                })
                 .requires(this);
     }
 
@@ -82,17 +120,17 @@ public final class HubPositionControl implements Updatable {
         return motor.getPosition() * unitsPerTick + offset;
     }
 
-    /** @return the target minus the position; NaN before the first target. */
+    /** @return the target minus the position, or NaN without a target. */
     public double getError() {
         return hasTarget ? target - getPosition() : Double.NaN;
     }
 
-    /** @return true until within the tolerance of the target. False when disabled or before the first target. */
+    /** @return true until within tolerance of the target. False when disabled, manual or without a target. */
     public boolean isBusy() {
         return enabled && hasTarget && Math.abs(target - getPosition()) > tolerance;
     }
 
-    /** Caps the power the hub uses to get there, from 0 (exclusive) to 1. */
+    /** Caps both manual and position power, from 0 (exclusive) to 1. */
     public void setMaxPower(double maxPower) {
         this.maxPower = Builder.checkMaxPower(maxPower);
     }
@@ -103,22 +141,20 @@ public final class HubPositionControl implements Updatable {
 
     /**
      * Declares the current position to be {@code position}, e.g. 0 at a known starting point. If a
-     * target was set, the mechanism holds here instead of jumping to the old target.
+     * target or manual power was set, the mechanism holds here.
      */
     public void resetPosition(double position) {
         offset += position - getPosition();
-        if (hasTarget) {
-            target = position;
+        if (hasTarget || isManual()) {
+            setTarget(position);
         }
     }
 
-    /** Stops driving the mechanism and sets its power to 0, letting it coast or brake per the motor's setting. */
+    /** Cuts power immediately. Keeps a position target for {@link #enable()}, but drops manual power. */
     public void disable() {
         enabled = false;
-        running = false;
-        sentPower = Double.NaN;
-        raw.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        raw.setPower(0);
+        manualPower = Double.NaN;
+        useRawPower(0);
     }
 
     /** Resumes holding the target. */
@@ -133,8 +169,15 @@ public final class HubPositionControl implements Updatable {
     /** {@link Hardware} calls this once per loop; call it yourself only if the control wasn't built from Hardware. */
     @Override
     public void update() {
+        if (isManual()) {
+            useRawPower(Math.max(-maxPower, Math.min(maxPower, manualPower)));
+            return;
+        }
         if (!enabled || !hasTarget) {
             return;
+        }
+        if (!running && !Double.isNaN(sentPower)) {
+            sendPower(0);   // don't carry signed manual power into RUN_TO_POSITION
         }
         gains.send(raw);
         int sdkTarget = motor.toSdkTarget(targetTicks());
@@ -147,15 +190,29 @@ public final class HubPositionControl implements Updatable {
             raw.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             running = true;
         }
-        if (maxPower != sentPower) {
-            raw.setPower(maxPower);
-            sentPower = maxPower;
+        sendPower(maxPower);
+    }
+
+    private void useRawPower(double power) {
+        if (running) {
+            // The SDK re-applies the last power when it changes modes.
+            sendPower(0);
+            motor.useRawPower();
+            running = false;
+        }
+        sendPower(power);
+    }
+
+    private void sendPower(double power) {
+        if (power != sentPower) {
+            raw.setPower(power);
+            sentPower = power;
         }
     }
 
     /** After the hub's count is reset, sends the target in the new count straight away. */
     void resendTarget() {
-        if (running) {
+        if (running && hasTarget) {
             sentTarget = motor.toSdkTarget(targetTicks());
             raw.setTargetPosition(sentTarget);
         }

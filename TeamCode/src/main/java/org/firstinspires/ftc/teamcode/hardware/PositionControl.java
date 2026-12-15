@@ -27,7 +27,8 @@ import java.util.function.LongSupplier;
  * Building it takes over the motor: it switches the motor to plain power ({@code RUN_WITHOUT_ENCODER})
  * and sets its power every loop. Direction comes from the motor ({@code motor.setDirection(...)}),
  * which flips both the power and the encoder. The control starts moving toward its first
- * {@link #setTarget} at the end of the loop, including during INIT.
+ * {@link #setTarget} at the end of the loop, including during INIT. For manual operation use
+ * {@link #setManualPower}, then {@link #holdCurrentPosition} when the driver lets go.
  * <p>
  * With {@link Builder#profile(double, double)}, the target moves smoothly toward the goal at
  * limited speed and acceleration, and the controller follows it; {@link Builder#kV} and
@@ -63,6 +64,7 @@ public final class PositionControl implements Updatable {
     private final FusedPosition fused;
     private boolean enabled = true;
     private boolean hasTarget;
+    private double manualPower = Double.NaN;
     private double requested = Double.NaN;
     private double target;
     private TrapezoidProfile profile;
@@ -97,13 +99,17 @@ public final class PositionControl implements Updatable {
     /**
      * Sets where to go, in mechanism units. The {@link Travel} decides the actual position (e.g. the
      * short way round, or the equivalent angle inside the limits). Setting the same target again,
-     * e.g. every loop, changes nothing.
+     * e.g. every loop, changes nothing. After manual power, even the old target starts a fresh move.
      */
     public void setTarget(double target) {
         if (hasTarget && target == requested) {
             return;
         }
         double position = getPosition();
+        if (isManual()) {
+            manualPower = Double.NaN;
+            controller.reset();
+        }
         this.requested = target;
         this.target = travel.chooseTarget(target, position, hasTarget ? this.target : Double.NaN);
         this.hasTarget = true;
@@ -113,21 +119,85 @@ public final class PositionControl implements Updatable {
         }
     }
 
-    /** @return the position being driven to, after {@link Travel}; NaN before the first target. */
+    /** @return the position being driven to, after {@link Travel}, or NaN without a target (including manual). */
     public double getTarget() {
         return hasTarget ? target : Double.NaN;
     }
 
     /**
-     * @return a command that sets the target to {@code target} and finishes once the mechanism has
-     * arrived (no longer {@link #isBusy()}). It requires this control, so it interrupts any other
-     * command moving it. Cancelling it doesn't stop the mechanism: the control keeps its target.
-     * A new command each call.
+     * @return a command that sets the target and waits for arrival. It requires this control.
+     * Cancelling it leaves the target set. Direct manual power pauses the wait until there's
+     * a new target or hold. Schedule {@link #manualPower} to interrupt the move instead.
      */
     public Command moveTo(double target) {
         return Command.build()
                 .onStart(() -> setTarget(target))
-                .doneWhen(() -> !isBusy())
+                .doneWhen(() -> !isManual() && !isBusy())
+                .requires(this);
+    }
+
+    /**
+     * Replaces the target with direct power until the next target, hold or disable. Applied at
+     * the end of each loop, limited to ±1, without PID, feedforward, profiling or voltage scaling.
+     * At a clamped or wrapped limit, power can only move back in. Ignored while disabled.
+     * To interrupt a scheduled move, schedule {@link #manualPower} instead.
+     *
+     * @throws IllegalArgumentException if the power is NaN or infinite
+     */
+    public void setManualPower(double power) {
+        if (enabled) {
+            manualPower = checkedManualPower(power);
+            hasTarget = false;
+            profile = null;
+        }
+    }
+
+    static double checkedManualPower(double power) {
+        if (!Double.isFinite(power)) {
+            throw new IllegalArgumentException("Manual power must be finite, got " + power);
+        }
+        return Math.max(-1, Math.min(1, power));
+    }
+
+    /** @return whether direct power is selected, including a request for zero power. */
+    public boolean isManual() {
+        return !Double.isNaN(manualPower);
+    }
+
+    /**
+     * Holds this loop's measured position (limited to the travel range) without changing zero.
+     * Drops any profile and starts the controller fresh. Call once when the driver lets go.
+     *
+     * @throws IllegalStateException if the reading is NaN or infinite, after cutting power
+     */
+    public void holdCurrentPosition() {
+        double position = getPosition();
+        if (!Double.isFinite(position)) {
+            disable();
+            throw new IllegalStateException("Can't hold position without a finite position reading");
+        }
+        holdAt(travel.limitPosition(position));
+    }
+
+    private void holdAt(double position) {
+        manualPower = Double.NaN;
+        controller.reset();
+        profile = null;
+        requested = Double.NaN;
+        target = position;
+        hasTarget = true;
+    }
+
+    /**
+     * Requires this control, reads power every loop and holds the position when the command ends.
+     * Runs until interrupted, e.g. {@code arm.manualPower(() -> -gamepad2.leftStickY).until(...)}.
+     */
+    public Command manualPower(DoubleSupplier power) {
+        return Command.build()
+                .onUpdate(() -> setManualPower(power.getAsDouble()))
+                .onEnd(interrupted -> {
+                    if (isManual()) holdCurrentPosition();
+                })
                 .requires(this);
     }
 
@@ -145,14 +215,14 @@ public final class PositionControl implements Updatable {
         return fused != null ? fused.getDisagreement() : Double.NaN;
     }
 
-    /** @return target minus position, the short way round for continuous travel; 0 before the first target. */
+    /** @return target minus position, the short way round for continuous travel, or 0 without a target. */
     public double getError() {
         return hasTarget ? travel.error(target, getPosition()) : 0;
     }
 
     /**
      * @return true while the mechanism is still moving to its target: the profile hasn't finished,
-     * or it's further than the tolerance away. False when disabled or before the first target.
+     * or it's further than the tolerance away. False when disabled, manual or without a target.
      */
     public boolean isBusy() {
         if (!enabled || !hasTarget) {
@@ -183,7 +253,7 @@ public final class PositionControl implements Updatable {
 
     /**
      * Declares the current position to be {@code position}, e.g. 0 at a known starting point. If a
-     * target was set, the mechanism holds here instead of jumping to the old target. Not available
+     * target or manual power was set, the mechanism holds here. Not available
      * with {@link Builder#absolute}, where the absolute sensor decides where zero is.
      */
     public void resetPosition(double position) {
@@ -191,17 +261,17 @@ public final class PositionControl implements Updatable {
             throw new IllegalStateException("This control takes its position from its absolute sensor; calibrate that sensor's offset instead");
         }
         offset += position - getPosition();
-        controller.reset();
-        if (hasTarget) {
-            target = position;
-            requested = Double.NaN;
-            profile = null;
+        if (hasTarget || isManual()) {
+            holdAt(position);
+        } else {
+            controller.reset();
         }
     }
 
-    /** Stops driving the mechanism and sets its power to 0; the target is kept for {@link #enable()}. */
+    /** Cuts power immediately. Keeps a position target for {@link #enable()}, but drops manual power. */
     public void disable() {
         enabled = false;
+        manualPower = Double.NaN;
         profile = null;
         power = 0;
         output.accept(0);
@@ -226,6 +296,11 @@ public final class PositionControl implements Updatable {
     /** {@link Hardware} calls this once per loop; call it yourself only if the control wasn't built from Hardware. */
     @Override
     public void update() {
+        if (isManual()) {
+            power = travel.manualPower(manualPower, getPosition());
+            output.accept(power);
+            return;
+        }
         if (!enabled || !hasTarget) {
             return;
         }

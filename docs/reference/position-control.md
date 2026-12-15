@@ -25,7 +25,7 @@ A new control is enabled and idle. Setting a target, applying manual power or se
 
 `void setTarget(double target)`
 
-Selects a target in mechanism units and returns immediately. [Travel](../controls.md#limits-and-wrapping) resolves limits and equivalent angles. The next control update applies power. The control continues to hold the target after arrival.
+Selects a target in mechanism units and returns immediately. [Travel](../concepts/travel.md) resolves limits and equivalent angles. The next control update applies power. The control continues to hold the target after arrival.
 
 Repeating the same request leaves an active move unchanged. A new target ends manual control, even if it matches the preset used before manual control. While disabled, the control stores the target for [enable](#enable).
 
@@ -63,7 +63,7 @@ Disabled controls ignore the request. An enabled control throws `IllegalArgument
 
 Returns a command that requires this control and reads the supplier on every command update. It runs until interrupted. If the control is still in manual mode when the command ends, it holds the measured position.
 
-See [Interrupt a move with the gamepad](../commands.md#taking-over-a-position-control) and [Override a default command](../guides/manual-override.md).
+See [Interrupt a move with the gamepad](../guides/manual-power.md#taking-over-a-position-control) and [Override a default command](../guides/manual-override.md).
 
 ### isManual
 
@@ -163,4 +163,4 @@ Returns whether the control can apply power. An enabled control can be idle.
 
 `void update()`
 
-Runs one control step. HWW calls this automatically for devices obtained through `Hardware`. Do not call it again from an opmode hook. See [Opmode loop order](../opmodes.md#what-runs-when).
+Runs one control step. HWW calls this automatically for devices obtained through `Hardware`. Do not call it again from an opmode hook. See [Opmode loop order](../concepts/loop-order.md).

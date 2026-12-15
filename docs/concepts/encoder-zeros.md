@@ -22,13 +22,13 @@ Use a motor reset before assigning a target. For a running mechanism, calibrate 
 
 ## Encoder views on the same port
 
-[Motor and independent encoders](../hardware.md#encoders) read the same physical port with different reference points.
+[Motor and independent encoders](../guides/motors.md#encoders) read the same physical port with different reference points.
 
 - `motor.getEncoder()` follows the motor's direction and zero. A motor reset clears this view's extra offset.
 - `hardware.encoder(name)` and `hub.encoder(port)` provide an independent encoder. Motor direction changes and motor resets preserve its reading. Use this for a dead wheel that shares a drive motor port.
 
 ## Position after autonomous
 
-Software offsets expire when the opmode ends. For a lift that starts autonomous at a known height, [set the hub zero once](../between-opmodes.md#encoder-zeros). To transfer a measured position with an explicit restore policy, use [MatchHandoff](../between-opmodes.md#passing-values-from-autonomous-to-teleop).
+Software offsets expire when the opmode ends. For a lift that starts autonomous at a known height, [set the hub zero once](state-lifetime.md#encoder-zeros). To transfer a measured position with an explicit restore policy, use [MatchStateConfig](../between-opmodes.md#share-the-configuration).
 
 An [absolute sensor](../reference/position-control-builder.md#absolute) establishes position on the first reading of each opmode. Calibrate its offset at the sensor. A control configured with `absolute(...)` rejects `resetPosition(...)`.

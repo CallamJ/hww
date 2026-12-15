@@ -48,4 +48,4 @@ Returns a description of the travel rule.
 
 ## Related pages
 
-[Limits and wrapping](../controls.md#limits-and-wrapping) · [Class index](README.md) · [Method index](methods.md)
+[Limits and wrapping](../concepts/travel.md) · [Class index](README.md) · [Method index](methods.md)

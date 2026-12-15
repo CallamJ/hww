@@ -14,4 +14,4 @@ Constructs a runtime exception containing the supplied diagnostic message.
 
 ## Related pages
 
-[INIT errors](../troubleshooting.md#init-errors) · [Class index](README.md) · [Method index](methods.md)
+[INIT errors](../troubleshooting/init.md) · [Class index](README.md) · [Method index](methods.md)

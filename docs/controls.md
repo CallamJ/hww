@@ -45,50 +45,6 @@ display.put("Arm", arm.getPosition(), "deg");
 
 For a [command sequence](guides/compose-commands.md), use [moveTo](reference/position-control.md#moveto) to set the target and wait for completion. Disabling completes a move. Cancellation leaves the target active.
 
-## Manual power and holding
-
-`PositionControl` and `HubPositionControl` support manual power. The following alternative `onTick()` body uses stick input above a 0.1 deadband, selects a 90° preset on A and holds the measured position on stick release.
-
-```java
-double power = -gamepad2.leftStickY;
-if (Math.abs(power) > 0.1) {
-    arm.setManualPower(power);
-} else if (gamepad2.aPressed()) {
-    arm.setTarget(90);
-} else if (arm.isManual()) {
-    arm.holdCurrentPosition();
-}
-```
-
-- [setManualPower](reference/position-control.md#setmanualpower) clears the target. Manual output persists even at zero power. PID, feedforward, motion profiling and voltage compensation are bypassed. Power is limited to ±1 or the hub control's `maxPower`.
-- Call [holdCurrentPosition](reference/position-control.md#holdcurrentposition) once on release. Repeated calls move the hold target with the mechanism. A preset ends manual mode.
-- With `Travel.clamped` or `Travel.wrapped`, manual output toward a limit is blocked at that limit. Momentum can carry the mechanism past the limit. A hold then targets the nearest endpoint.
-- In manual mode, `getTarget()` returns `NaN`. Disabling immediately clears manual power. Disabled controls ignore manual requests.
-
-When commands also use the mechanism, [schedule manual power](commands.md#taking-over-a-position-control) to interrupt the running move.
-
-## Limits and wrapping
-
-```java
-PositionControl turret = motor.positionControl()
-        .unitsPerTick(Rev.throughBore().degreesPerTick())
-        .controller(PID.builder().kP(0.01).build())
-        .travel(Travel.wrapped(-270, 270))   // 350° resolves to −10° within these limits
-        .tolerance(1)
-        .build();
-```
-
-| [Travel](reference/travel.md) | Target selection |
-| --- | --- |
-| `free()` | Accept the requested position. This is the default. |
-| `clamped(min, max)` | Clip to the endpoints of a linear range. |
-| `continuous()` | Choose a nearby equivalent angle for unrestricted rotation. |
-| `wrapped(min, max)` | Choose a reachable equivalent angle or the nearest limit by angular distance. |
-
-The default period is 360°. Specify a full turn in other units, for example `Travel.continuous(2 * Math.PI)` for radians. For new targets, the two rotating rules retain their previous route unless an alternative is shorter by more than the [hysteresis margin](reference/travel.md#hysteresis). The default is 1/36 turn, or 10°. This prevents direction changes caused by sensor noise near a tie.
-
-Limits constrain targets and outward manual power. A moving mechanism can overshoot. Choose limits with room to decelerate.
-
 ## Rules for every control
 
 - Build one control per device. Building another control for a claimed device throws, even while the original control is disabled.
@@ -97,13 +53,14 @@ Limits constrain targets and outward manual power. A moving mechanism can oversh
 - A target set in a hook or command applies later in that loop. This includes INIT.
 - `disable()` cuts power while retaining an existing automatic target. `enable()` resumes control. Disabling drops manual power.
 
-## Battery compensation
+## Adjust the control
 
-`referenceVoltage(volts)` on software controls multiplies the combined controller, feedforward and profile output by the reference voltage divided by the measured battery voltage. HWW then clips power to ±1. Manual power and output without a valid battery reading bypass scaling.
+- [Switch between manual power and holding](guides/manual-power.md)
+- [Set position limits and angle wrapping](concepts/travel.md)
+- [Compensate for battery voltage](concepts/readings.md#battery-compensation)
 
-Before tuning, choose a fixed reference between 6 and 20 V. For existing gains, use the voltage at which they were tuned. A discharged battery still limits the maximum available output.
-
-## Configuration guides
+<details markdown="1">
+<summary>More configuration guides</summary>
 
 | Task | Guide |
 | --- | --- |
@@ -114,3 +71,5 @@ Before tuning, choose a fixed reference between 6 and 20 V. For existing gains, 
 | Measure position at power-on | [Absolute sensors](concepts/absolute-sensors.md) |
 | Drive a shared shaft | [Multiple motors](guides/multiple-motors.md) |
 | Run a loop on the REV hub | [Hub controls](guides/hub-controls.md) |
+
+</details>

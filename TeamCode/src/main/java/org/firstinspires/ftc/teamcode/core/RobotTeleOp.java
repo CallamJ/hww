@@ -23,8 +23,8 @@ import java.util.Objects;
  *     @TeleOp(name = "Blue TeleOp") public static class Blue extends MainTeleOp implements BlueAlliance {}
  * }
  * }</pre>
- * The robot is built before {@link #onInitialize()}. An optional {@link #handoff()} restores
- * measurements then. A restored field pose takes the place of {@link #startPose()}.
+ * HWW builds the robot and restores any measurements selected by {@link #matchStateConfig()}
+ * before {@link #onInitialize()}. A restored pose takes the place of {@link #startPose()}.
  */
 public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
     /** The robot, built before {@link #onInitialize()}. */
@@ -46,14 +46,14 @@ public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
     }
 
     /**
-     * Return the same {@link MatchHandoff} as the auto to restore its values before
+     * Return the same {@link MatchStateConfig} as the auto to restore its values before
      * {@link #onInitialize()}. Called once at INIT. Null (the default) starts fresh.
      */
-    protected MatchHandoff<R> handoff() {
+    protected MatchStateConfig<R> matchStateConfig() {
         return null;
     }
 
-    /** Whether this run restored the previous auto's handoff. Available in onInitialize(). */
+    /** Whether this run restored the previous auto's snapshot. Available in onInitialize(). */
     protected final boolean restoredFromAuto() {
         return restored;
     }
@@ -69,21 +69,20 @@ public abstract class RobotTeleOp<R extends Robot> extends TeleOpCore {
         robot = Robots.create(getClass(), RobotTeleOp.class, new RobotContext(hardware, hardware.getHardwareMap(), display, alliance));
         HandoffDelivery.Offer offer = incomingHandoff;
         incomingHandoff = null;
-        MatchHandoff<R> handoff = handoff();
+        MatchStateConfig<R> stateConfig = matchStateConfig();
         display.show("Alliance", this::getAlliance);
-        boolean restore = offer != null && offer.decide(this, robot, handoff);
-        if (!restore || !handoff.includesPose()) {
+        boolean restore = offer != null && offer.decide(this, robot, stateConfig);
+        if (!restore || !stateConfig.includesPose()) {
             Pose start = startPose();
             if (start != null) {
                 robot.setPose(start);
             }
         }
         if (restore) {
-            handoff.restore(robot, offer.snapshot);
+            stateConfig.restore(robot, offer.snapshot);
             restored = true;
             offer.reportRestored(this);
-            handoff.showValues(offer.snapshot, display.section("Restored at INIT").whenever(() -> !isStarted()));
-        } else if (offer == null && handoff != null) {
+        } else if (offer == null && stateConfig != null) {
             HandoffDelivery.Offer.report(this, "skipped, no handoff from the previous opmode");
         }
     }

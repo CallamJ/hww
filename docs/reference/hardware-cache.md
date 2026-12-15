@@ -56,4 +56,4 @@ Forces one refresh and returns the stored result.
 
 ## Related pages
 
-[Readings are taken once per loop](../hardware.md#readings-are-taken-once-per-loop) · [Class index](README.md) · [Method index](methods.md)
+[Readings are taken once per loop](../concepts/readings.md) · [Class index](README.md) · [Method index](methods.md)

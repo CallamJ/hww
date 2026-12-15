@@ -11,8 +11,8 @@ Select a type to open its method description. Shared methods appear under the ba
 | `absolute` | [PositionControl.Builder](position-control-builder.md#absolute) |
 | `add` | [RollingAverage](rolling-average.md#add) · [RollingPercentileWindow](rolling-percentile-window.md#add) |
 | `addOffset` | [SmartEncoder](smart-encoder.md#addoffset) |
-| `ageSeconds` | [HandoffPolicy.Snapshot](handoff-policy-snapshot.md#ageseconds) |
-| `alliance` | [HandoffPolicy.Snapshot](handoff-policy-snapshot.md#alliance) · [RobotAuto](robot-auto.md#alliance) · [RobotTeleOp](robot-tele-op.md#alliance) |
+| `ageSeconds` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#ageseconds) |
+| `alliance` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#alliance) · [RobotAuto](robot-auto.md#alliance) · [RobotTeleOp](robot-tele-op.md#alliance) |
 | `analog` | [Hardware](hardware.md#analog) · [Hub](hub.md#analog) |
 | `analogEncoder` | [Melonbotics](melonbotics.md#analogencoder) |
 | `angleTo` | [Pose](pose.md#angleto) |
@@ -22,8 +22,8 @@ Select a type to open its method description. Shared methods appear under the ba
 | `arm` | [Feedforward](feedforward.md#arm) |
 | `asColorSensor` | [SmartCamera](smart-camera.md#ascolorsensor) |
 | `asyncRequestCameraPermission` | [SmartCamera](smart-camera.md#asyncrequestcamerapermission) |
-| `autoClass` | [HandoffPolicy.Snapshot](handoff-policy-snapshot.md#autoclass) |
-| `autoRunSeconds` | [HandoffPolicy.Snapshot](handoff-policy-snapshot.md#autorunseconds) |
+| `autoClass` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#autoclass) |
+| `autoRunSeconds` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#autorunseconds) |
 | `averaged` | [MotorGroup](motor-group.md#averaged) |
 | `await` | [Notifier](notifier.md#await) |
 
@@ -35,12 +35,12 @@ Select a type to open its method description. Shared methods appear under the ba
 | `backReleased` | [SmartGamepad](smart-gamepad.md#all-buttons) |
 | `backwards` | [DrivePath](drive-path.md#backwards) |
 | `bearingTo` | [Pose](pose.md#bearingto) |
-| `because` | [HandoffPolicy.Decision](handoff-policy-decision.md#because) |
+| `because` | [MatchStatePolicy.Decision](match-state-policy-decision.md#because) |
 | `beforeTick` | [OpModeCore](op-mode-core.md#beforetick) |
 | `bPressed` | [SmartGamepad](smart-gamepad.md#all-buttons) |
 | `bReleased` | [SmartGamepad](smart-gamepad.md#all-buttons) |
-| `build` | [Command](command.md#build) · [HubPositionControl.Builder](hub-position-control-builder.md#build) · [HubVelocityControl.Builder](hub-velocity-control-builder.md#build) · [MatchHandoff.Builder](match-handoff-builder.md#build) · [PID.Builder](pid-builder.md#build) · [PositionControl.Builder](position-control-builder.md#build) · [VelocityControl.Builder](velocity-control-builder.md#build) · [VelocityPID.Builder](velocity-pid-builder.md#build) |
-| `builder` | [MatchHandoff](match-handoff.md#builder) · [PID](pid.md#builder) · [VelocityPID](velocity-pid.md#builder) |
+| `build` | [Command](command.md#build) · [HubPositionControl.Builder](hub-position-control-builder.md#build) · [HubVelocityControl.Builder](hub-velocity-control-builder.md#build) · [MatchStateConfig.Builder](match-state-config-builder.md#build) · [PID.Builder](pid-builder.md#build) · [PositionControl.Builder](position-control-builder.md#build) · [VelocityControl.Builder](velocity-control-builder.md#build) · [VelocityPID.Builder](velocity-pid-builder.md#build) |
+| `builder` | [MatchStateConfig](match-state-config.md#builder) · [PID](pid.md#builder) · [VelocityPID](velocity-pid.md#builder) |
 | `busyBehavior` | [Command](command.md#busybehavior) |
 
 ## C
@@ -53,7 +53,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `camera` | [Hardware](hardware.md#camera) |
 | `cancel` | [OpModeCore](op-mode-core.md#cancel) · [Scheduler](scheduler.md#cancel) |
 | `cancelAll` | [OpModeCore](op-mode-core.md#cancelall) · [Scheduler](scheduler.md#cancelall) |
-| `canRestore` | [HandoffPolicy.NextOpMode](handoff-policy-next-op-mode.md#canrestore) |
+| `canRestore` | [MatchStatePolicy.NextOpMode](match-state-policy-next-op-mode.md#canrestore) |
 | `captureSnapshot` | [SmartLimelight3A](smart-limelight3-a.md#capturesnapshot) |
 | `circlePressed` | [SmartGamepad](smart-gamepad.md#all-buttons) |
 | `circleReleased` | [SmartGamepad](smart-gamepad.md#all-buttons) |
@@ -84,7 +84,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `deadband` | [PID.Builder](pid-builder.md#deadband) |
 | `deadline` | [Commands](commands.md#deadline) |
 | `debug` | [Display.Log](display-log.md#debug) · [Display.Section](display-section.md#debug) · [Display](display.md#debug) |
-| `decide` | [HandoffPolicy](handoff-policy.md#decide) |
+| `decide` | [MatchStatePolicy](match-state-policy.md#decide) |
 | `decimals` | [Display.Entry](display-entry.md#decimals) |
 | `defer` | [Commands](commands.md#defer) |
 | `degreesPerTick` | [Gearing](gearing.md#degreespertick) |
@@ -297,7 +297,6 @@ Select a type to open its method description. Shared methods appear under the ba
 
 | Method | Reference pages |
 | --- | --- |
-| `handoff` | [RobotAuto](robot-auto.md#handoff) · [RobotTeleOp](robot-tele-op.md#handoff) |
 | `hardware` | [Robot](robot.md#hardware) · [RobotContext](robot-context.md#hardware) |
 | `hardwareMap` | [Robot](robot.md#hardwaremap) · [RobotContext](robot-context.md#hardwaremap) |
 | `hasDetections` | [AprilTagReader](april-tag-reader.md#hasdetections) |
@@ -326,11 +325,11 @@ Select a type to open its method description. Shared methods appear under the ba
 | `instant` | [Commands](commands.md#instant) |
 | `integralLimit` | [CoefficientBuilderBase](coefficient-builder-base.md#integrallimit) |
 | `interruptWaitingThreads` | [Notifier](notifier.md#interruptwaitingthreads) |
-| `interveningOpModes` | [HandoffPolicy.Snapshot](handoff-policy-snapshot.md#interveningopmodes) |
+| `interveningOpModes` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#interveningopmodes) |
 | `invalidateCache` | [Caching](caching.md#invalidatecache) · [HardwareCache](hardware-cache.md#invalidatecache) |
 | `invalidateCaches` | [Hardware](hardware.md#invalidatecaches) |
 | `iResult` | [BasePIDController](base-pid-controller.md#iresult) |
-| `is` | [HandoffPolicy.NextOpMode](handoff-policy-next-op-mode.md#is) |
+| `is` | [MatchStatePolicy.NextOpMode](match-state-policy-next-op-mode.md#is) |
 | `isAveraged` | [MotorGroup](motor-group.md#isaveraged) |
 | `isBrakeEnabled` | [SmartMotor](smart-motor.md#isbrakeenabled) |
 | `isBusy` | [HubPositionControl](hub-position-control.md#isbusy) · [HubVelocityControl](hub-velocity-control.md#isbusy) · [PositionControl](position-control.md#isbusy) · [VelocityControl](velocity-control.md#isbusy) |
@@ -390,8 +389,9 @@ Select a type to open its method description. Shared methods appear under the ba
 | Method | Reference pages |
 | --- | --- |
 | `manualPower` | [HubPositionControl](hub-position-control.md#manualpower) · [PositionControl](position-control.md#manualpower) |
+| `matchStateConfig` | [RobotAuto](robot-auto.md#matchstateconfig) · [RobotTeleOp](robot-tele-op.md#matchstateconfig) |
 | `maxAcceleration` | [VelocityControl.Builder](velocity-control-builder.md#maxacceleration) |
-| `maxAgeSeconds` | [MatchHandoff.Builder](match-handoff-builder.md#maxageseconds) |
+| `maxAgeSeconds` | [MatchStateConfig.Builder](match-state-config-builder.md#maxageseconds) |
 | `maxPower` | [HubPositionControl.Builder](hub-position-control-builder.md#maxpower) |
 | `maxSpeed` | [DrivePath.Start](drive-path-start.md#maxspeed) · [DrivePath](drive-path.md#maxspeed) · [PedroDrive](pedro-drive.md#maxspeed) |
 | `mecanumTuner` | [Tuning](tuning.md#mecanumtuner) |
@@ -419,7 +419,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `onStart` | [CommandBuilder](command-builder.md#onstart) |
 | `onTick` | [OpModeCore](op-mode-core.md#ontick) |
 | `onUpdate` | [CommandBuilder](command-builder.md#onupdate) |
-| `opModeClass` | [HandoffPolicy.NextOpMode](handoff-policy-next-op-mode.md#opmodeclass) |
+| `opModeClass` | [MatchStatePolicy.NextOpMode](match-state-policy-next-op-mode.md#opmodeclass) |
 | `opposite` | [Alliance](alliance.md#opposite) |
 | `optionPressed` | [SmartGamepad](smart-gamepad.md#all-buttons) |
 | `optionReleased` | [SmartGamepad](smart-gamepad.md#all-buttons) |
@@ -440,9 +440,9 @@ Select a type to open its method description. Shared methods appear under the ba
 | `plusY` | [Pose](pose.md#plusy) |
 | `plusYaw` | [Pose](pose.md#plusyaw) |
 | `plusZ` | [Pose](pose.md#plusz) |
-| `policy` | [MatchHandoff.Builder](match-handoff-builder.md#policy) |
-| `pose` | [MatchHandoff.Builder](match-handoff-builder.md#pose) |
-| `position` | [MatchHandoff.Builder](match-handoff-builder.md#position) |
+| `policy` | [MatchStateConfig.Builder](match-state-config-builder.md#policy) |
+| `pose` | [MatchStateConfig.Builder](match-state-config-builder.md#pose) |
+| `position` | [MatchStateConfig.Builder](match-state-config-builder.md#position) |
 | `positionControl` | [CRServoGroup](cr-servo-group.md#positioncontrol) · [MotorGroup](motor-group.md#positioncontrol) · [SmartCRServo](smart-cr-servo.md#positioncontrol) · [SmartMotor](smart-motor.md#positioncontrol) |
 | `positionKP` | [HubPositionControl.Builder](hub-position-control-builder.md#positionkp) |
 | `potentiometer` | [Rev](rev.md#potentiometer) |
@@ -490,7 +490,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `robotCentric` | [PedroDrive](pedro-drive.md#robotcentric) |
 | `roll` | [Pose](pose.md#roll) |
 | `routine` | [RobotAuto](robot-auto.md#routine) |
-| `routineCompleted` | [HandoffPolicy.Snapshot](handoff-policy-snapshot.md#routinecompleted) |
+| `routineCompleted` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#routinecompleted) |
 | `rpmPerTick` | [Gearing](gearing.md#rpmpertick) |
 | `rumble` | [SmartGamepad](smart-gamepad.md#rumble) |
 | `rumbleBlips` | [SmartGamepad](smart-gamepad.md#rumbleblips) |
@@ -626,7 +626,7 @@ Select a type to open its method description. Shared methods appear under the ba
 
 | Method | Reference pages |
 | --- | --- |
-| `value` | [MatchHandoff.Builder](match-handoff-builder.md#value) |
+| `value` | [MatchStateConfig.Builder](match-state-config-builder.md#value) |
 | `velocity` | [Feedforward](feedforward.md#velocity) |
 | `velocityControl` | [CRServoGroup](cr-servo-group.md#velocitycontrol) · [MotorGroup](motor-group.md#velocitycontrol) · [SmartCRServo](smart-cr-servo.md#velocitycontrol) · [SmartMotor](smart-motor.md#velocitycontrol) |
 | `velocityKD` | [HubPositionControl.Builder](hub-position-control-builder.md#velocitykd) |

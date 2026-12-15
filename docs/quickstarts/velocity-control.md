@@ -1,14 +1,102 @@
 # Use velocity control
 
-Use a [VelocityControl](../reference/velocity-control.md) to maintain motor speed in RPM. This teleop ramps to a preset speed on A and slows to a stop on B.
+The same motor power can produce different speeds as the load changes. With [VelocityControl](../reference/velocity-control.md), you set the speed you want in units such as RPM. Each loop, HWW compares the measured speed with the commanded speed and adjusts motor power to correct the difference.
 
-## Set up the motor
+Call `velocityControl()` on your motor. If several motors drive the same mechanism together, you can call it on a [motor group](../guides/multiple-motors.md) instead.
 
-Configure one motor named `shooter` and connect its encoder. This example uses a direct-drive flywheel with 28 encoder ticks per revolution. Adjust the [gearing](../concepts/units.md), gains, ramp rate and target speed for your hardware.
+```java
+VelocityControl.Builder builder = hardware.motor("shooter").velocityControl();
+```
 
-## Create VelocityTeleOp.java
+This gives you a [builder](../reference/velocity-control-builder.md) for that motor. The example uses a flywheel driven by a motor named `shooter`. You can keep the following calls together wherever you set up the motor, such as a mechanism constructor or your teleop’s `onInitialize()`.
 
-Save the file in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`.
+## Choosing speed units
+
+By default, the motor’s encoder reports speed in ticks per second. To work in RPM, `unitsPerTick` needs the conversion from ticks per second to revolutions per minute.
+
+If the encoder and output shaft turn at different speeds, [include the gear ratio](../concepts/units.md#add-the-reduction) in the conversion.
+
+For example, a direct-drive flywheel with 28 ticks per revolution turns at 60 RPM when the encoder reads 28 ticks per second.
+
+```java
+builder.unitsPerTick(Gearing.encoder(28).rpmPerTick());
+```
+
+## Choosing a controller
+
+Next, `controller()` sets how the control calculates motor power. A controller is required. For a flywheel, [VelocityPID](../concepts/controllers.md#velocity-pid) can estimate the power needed to maintain a speed and correct for changes in load.
+
+```java
+builder.controller(VelocityPID.builder()
+        .kP(0.0005).kV(0.00016).kS(0.03).build());
+```
+
+This `build()` creates the PID controller. The example uses three gains that need tuning for your mechanism.
+
+- **`kV`** estimates the power needed to maintain the requested speed.
+- **`kS`** adds power to overcome friction.
+- **`kP`** corrects the difference between the commanded and measured speeds.
+
+## Speed tolerance
+
+The other required setting is `tolerance`. It determines how close to the target counts as up to speed. For this flywheel, `isBusy()` becomes false within 100 RPM of the target.
+
+```java
+builder.tolerance(100);
+```
+
+## Optional acceleration and voltage settings
+
+You can limit how quickly the commanded speed changes with `maxAcceleration`. The **target** is the speed you request. The **setpoint** is the speed the controller tries to maintain on the current loop. At 3000 RPM per second, the setpoint takes one second to reach 3000 RPM from rest.
+
+```java
+builder.maxAcceleration(3000);
+```
+
+For [battery compensation](../concepts/readings.md#battery-compensation), `referenceVoltage` scales motor power as the battery voltage changes. This example uses 12.5 V as its tuning reference.
+
+```java
+builder.referenceVoltage(12.5);
+```
+
+## Building the control
+
+Finally, `builder.build()` returns the `VelocityControl`. HWW now updates it each loop. A motor can have only one control, so build it once and reuse it for each target.
+
+```java
+flywheel = builder.build();
+```
+
+Here `flywheel` is a `VelocityControl` field in the teleop.
+
+## Changing the speed
+
+[spinUpTo](../reference/velocity-control.md#spinupto) creates a command that sets the target and finishes when the measured speed is within the configured tolerance. The control maintains that target after the command finishes. Scheduling `spinDown()` sets the target back to zero.
+
+For example, you can schedule these commands from `onTick()` to start and stop a flywheel with A and B.
+
+```java
+@Override
+protected void onTick() {
+    if (gamepad2.aPressed()) schedule(flywheel.spinUpTo(3000));
+    if (gamepad2.bPressed()) schedule(flywheel.spinDown());
+}
+```
+
+Both commands [require the flywheel](../guides/command-conflicts.md). If the driver presses B while the wheel is still accelerating, the scheduler interrupts `spinUpTo` and starts `spinDown`.
+
+## Speed readings
+
+The **measured speed** can lag behind the setpoint during acceleration. You can compare all three speeds by registering these readings at the end of `onInitialize()`.
+
+```java
+display.show("Target", flywheel::getTarget, "RPM");
+display.show("Setpoint", flywheel::getCommandedVelocity, "RPM");
+display.show("Measured", flywheel::getVelocity, "RPM");
+```
+
+<details markdown="1">
+<summary>Full file · VelocityTeleOp.java</summary>
 
 ```java
 package org.firstinspires.ftc.teamcode.core.implementations;
@@ -25,13 +113,14 @@ public class VelocityTeleOp extends TeleOpCore {
 
     @Override
     protected void onInitialize() {
-        flywheel = hardware.motor("shooter").velocityControl()
-                .unitsPerTick(Gearing.encoder(28).rpmPerTick())
-                .controller(VelocityPID.builder().kP(0.0005).kV(0.00016).kS(0.03).build())
-                .maxAcceleration(3000)
-                .referenceVoltage(12.5)
-                .tolerance(100)
-                .build();
+        VelocityControl.Builder builder = hardware.motor("shooter").velocityControl();
+        builder.unitsPerTick(Gearing.encoder(28).rpmPerTick());
+        builder.controller(VelocityPID.builder()
+                .kP(0.0005).kV(0.00016).kS(0.03).build());
+        builder.tolerance(100);
+        builder.maxAcceleration(3000);
+        builder.referenceVoltage(12.5);
+        flywheel = builder.build();
 
         display.show("Target", flywheel::getTarget, "RPM");
         display.show("Setpoint", flywheel::getCommandedVelocity, "RPM");
@@ -46,24 +135,14 @@ public class VelocityTeleOp extends TeleOpCore {
 }
 ```
 
-## Start and stop
+</details>
 
-1. Select **Velocity Control** and press **INIT**. The display shows the encoder speed. The Driver Station shows a dash for **Target** and **Setpoint** until the first request.
-2. Press **START**, then A on gamepad 2. **Target** changes to 3000 RPM. **Setpoint** ramps toward that speed. Compare **Measured** with **Setpoint** to check how closely the motor follows the ramp.
-3. Press B to ramp back to zero. This also works while the motor is accelerating.
+The **Velocity Control** example uses a motor named `shooter` with a connected encoder. Starting from rest, a press of A on gamepad 2 after **START** produces these readings.
 
-[spinUpTo](../reference/velocity-control.md#spinupto) and [spinDown](../reference/velocity-control.md#spindown) return commands that require the control. Cancellation leaves the selected speed in effect. `stop()` sets the target to zero under control. `disable()` cuts power immediately and retains the previous target for `enable()`.
+| Reading | Expected result |
+| --- | --- |
+| **Target** | Changes to 3000 RPM immediately. |
+| **Setpoint** | Reaches about 1500 RPM after half a second and 3000 RPM after one second. |
+| **Measured** | Shows the encoder speed. It can lag behind the setpoint. |
 
-For direct control without commands, call `flywheel.setTarget(3000)` to start and `flywheel.stop()` to slow down. A direct target change leaves any scheduled command running.
-
-## Adjust the speed control
-
-- `rpmPerTick()` converts ticks per second to RPM.
-- At 3000 RPM the sample gains contribute `0.00016 × 3000 + 0.03 = 0.51` power before feedback and voltage compensation. Tune these gains on your own mechanism.
-- `maxAcceleration(3000)` limits setpoint changes to 3000 RPM per second.
-- `referenceVoltage(12.5)` scales output for the voltage used during tuning.
-- `tolerance(100)` defines arrival within 100 RPM of the final requested speed.
-
-Hubs report speed in increments of 20 ticks/s. With a 28-tick encoder that corresponds to about 43 RPM. A narrow tolerance can fall between two possible readings and prevent completion.
-
-For the hub's built-in velocity loop, see [Hub controls](../guides/hub-controls.md).
+Pressing B sets **Target** to zero while **Setpoint** decreases gradually.

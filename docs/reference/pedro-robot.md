@@ -22,7 +22,7 @@ Returns the follower pose in inches and degrees. The field frame is unchanged.
 
 `void setPose(Pose pose)`
 
-Applies an HWW [Pose](pose.md) to the follower with the heading converted to radians.
+Applies a HWW [Pose](pose.md) to the follower with the heading converted to radians.
 
 ## Related pages
 

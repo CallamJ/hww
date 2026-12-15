@@ -30,11 +30,11 @@ Required override. Returns the initial field pose at INIT, before `onInitialize(
 
 Required override. Returns the [Command](command.md) scheduled once at START after `onRun()`. The active loop continues after normal completion.
 
-### handoff
+### matchStateConfig
 
-`protected MatchHandoff<R> handoff()`
+`protected MatchStateConfig<R> matchStateConfig()`
 
-Returns the shared [MatchHandoff](match-handoff.md) to sample after controls in each active loop. The default is `null`. STOP before the first complete active loop produces no usable sample.
+Returns the shared [MatchStateConfig](match-state-config.md) to sample after controls in each active loop. The default is `null`. STOP before the first complete active loop produces no usable sample.
 
 ## Related pages
 

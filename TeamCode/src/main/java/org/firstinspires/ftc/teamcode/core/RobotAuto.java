@@ -51,8 +51,8 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     }
     private Alliance alliance;
     private Command routine;
-    private MatchHandoff<R> handoff;
-    private MatchHandoff.Snapshot latest, sampling;
+    private MatchStateConfig<R> stateConfig;
+    private MatchStateConfig.Snapshot latest, sampling;
     private boolean routineCompleted;
     private long startNanos;
     private double endedAfterSeconds = Double.NaN;
@@ -73,9 +73,9 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
 
     /**
      * Return a shared configuration such as {@code Chip.MATCH} to pass measurements to the next
-     * teleop. Called once at INIT. The default is no handoff. See {@link MatchHandoff}.
+     * teleop. Called once at INIT. The default is null, which disables sampling.
      */
-    protected MatchHandoff<R> handoff() {
+    protected MatchStateConfig<R> matchStateConfig() {
         return null;
     }
 
@@ -94,14 +94,10 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
         }
         display.show("Alliance", this::getAlliance);
         display.show("Auto", this::status);
-        handoff = handoff();
-        if (handoff != null) {
-            latest = new MatchHandoff.Snapshot(handoff, getClass(), robot);
-            sampling = new MatchHandoff.Snapshot(handoff, getClass(), robot);
-            display.show("Handoff", () -> {
-                if (routine == null) return "enabled";
-                return latest.problem == null ? "ready" : latest.problem;
-            });
+        stateConfig = matchStateConfig();
+        if (stateConfig != null) {
+            latest = new MatchStateConfig.Snapshot(stateConfig, getClass(), robot);
+            sampling = new MatchStateConfig.Snapshot(stateConfig, getClass(), robot);
         }
     }
 
@@ -130,7 +126,7 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     @Override
     final void robotAfterTick() {
         // A hook can call tick() before START. STOP may also interrupt a loop partway through.
-        if (handoff != null && routine != null && !isStopRequested()) {
+        if (stateConfig != null && routine != null && !isStopRequested()) {
             watched("handoff", HOOK_LIMIT_MS, this::sampleHandoff);
         }
     }
@@ -139,14 +135,14 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
         long now = SystemClock.elapsedRealtimeNanos();
         sampling.autoRunSeconds = (now - startNanos) / 1e9;
         sampling.routineCompleted = routineCompleted;
-        handoff.sample(robot, sampling, now);
+        stateConfig.sample(robot, sampling, now);
         // If STOP arrived inside a getter, keep the preceding completed loop intact.
         if (isStopRequested()) return;
-        MatchHandoff.Snapshot previous = latest;
+        MatchStateConfig.Snapshot previous = latest;
         latest = sampling;
         sampling = previous;
         if (latest.problem != null && !latest.problem.equals(previous.problem)) {
-            display.log.warn("Handoff sample skipped. " + latest.problem);
+            display.log.debug("Handoff sample skipped. " + latest.problem);
         }
     }
 

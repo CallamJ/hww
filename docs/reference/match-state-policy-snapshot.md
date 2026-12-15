@@ -1,6 +1,6 @@
-# Snapshot for HandoffPolicy
+# Snapshot for MatchStatePolicy
 
-`org.firstinspires.ftc.teamcode.core.HandoffPolicy.Snapshot`
+`org.firstinspires.ftc.teamcode.core.MatchStatePolicy.Snapshot`
 
 Describes the last completed autonomous sample at the time of this INIT. The policy has no access to the previous robot's devices.
 
@@ -44,4 +44,4 @@ Returns how many previous user INITs kept this sample. The first decision sees z
 
 ## Related pages
 
-[Keeping or discarding a snapshot](../between-opmodes.md#keeping-or-discarding-a-snapshot) · [Class index](README.md) · [Method index](methods.md)
+[Keeping or discarding a snapshot](../guides/match-policy.md) · [Class index](README.md) · [Method index](methods.md)

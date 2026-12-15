@@ -102,4 +102,4 @@ Closes the underlying device. Device lifecycle is managed by the SDK and HWW.
 
 ## Related pages
 
-[Sensors](../hardware.md#sensors) · [Class index](README.md) · [Method index](methods.md)
+[Sensors](../guides/sensors.md) · [Class index](README.md) · [Method index](methods.md)

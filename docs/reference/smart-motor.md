@@ -74,7 +74,7 @@ Returns the signed encoder speed in ticks per second. HWW corrects the hub's 16-
 
 Returns the same encoder view on each call. It follows the motor's direction and zero. The view has its own direction and offset, which do not affect `motor.getPosition()` or `motor.getVelocity()`.
 
-For an independent encoder on the same port, use [hardware.encoder(name) or hub.encoder(port)](../hardware.md#encoders).
+For an independent encoder on the same port, use [hardware.encoder(name) or hub.encoder(port)](../guides/motors.md#encoders).
 
 ## Encoder resets
 

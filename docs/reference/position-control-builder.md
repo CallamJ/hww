@@ -47,7 +47,7 @@ Throws `IllegalArgumentException` for zero or `NaN`.
 
 `Builder travel(Travel travel)`
 
-Selects how the control resolves targets. The default is `Travel.free()`. Use `clamped` for linear limits, `continuous` for unrestricted rotation, or `wrapped` for rotation with limits. [Limits and wrapping](../controls.md#limits-and-wrapping) explains equivalent angles and hysteresis.
+Selects how the control resolves targets. The default is `Travel.free()`. Use `clamped` for linear limits, `continuous` for unrestricted rotation, or `wrapped` for rotation with limits. [Limits and wrapping](../concepts/travel.md) explains equivalent angles and hysteresis.
 
 ## Motion profiles
 
@@ -109,7 +109,7 @@ Sets the reference for the first wrapping encoder reading, in mechanism units. T
 
 Scales the combined controller and profile output by the reference voltage divided by the measured battery voltage, then limits power to ±1. Scaling is off by default. It is skipped during manual control and while the battery reading is unavailable.
 
-Use the voltage at which the gains were tuned. Throws `IllegalArgumentException` outside 6–20 V or for `NaN`. See [Battery compensation](../controls.md#battery-compensation).
+Use the voltage at which the gains were tuned. Throws `IllegalArgumentException` outside 6–20 V or for `NaN`. See [Battery compensation](../concepts/readings.md#battery-compensation).
 
 ## Construction
 

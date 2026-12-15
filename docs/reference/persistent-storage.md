@@ -2,7 +2,7 @@
 
 `org.firstinspires.ftc.teamcode.utilities.PersistentStorage`
 
-Named settings in the Robot Controller app's shared preferences. Use a stable key and type for each setting. For a single autonomous-to-teleop transition use [MatchHandoff](match-handoff.md).
+Named settings in the Robot Controller app's shared preferences. Use a stable key and type for each setting. For a single autonomous-to-teleop transition use [MatchStateConfig](match-state-config.md).
 
 ## Initialization
 
