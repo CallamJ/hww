@@ -13,9 +13,10 @@
   <a href="https://callamj.github.io/hww/"><b>Documentation</b></a> &nbsp;·&nbsp;
   <a href="https://callamj.github.io/hww/#quickstarts">Quickstarts</a> &nbsp;·&nbsp;
   <a href="https://callamj.github.io/hww/reference/">API reference</a>
+  <br><br>
 </p>
 
-## A competition robot in 99 lines of Java
+<h2 align="center">A competition robot in 99 lines of Java</h2>
 
 [`Chip.java`](docs/examples/Chip.java) defines a robot with a lift, a claw and a Pedro Pathing drivetrain. Both alliances share one autonomous routine and one field-centric teleop.
 
@@ -161,8 +162,6 @@ Pose2D goal = fromRed(new Pose2D(
 2. Open the project in Android Studio Ladybug (2024.2) or later.
 3. [Write your first teleop](https://callamj.github.io/hww/getting-started/) in `TeamCode`.
 
-[Team repository setup](https://callamj.github.io/hww/team-repo/) · [Troubleshooting](https://callamj.github.io/hww/troubleshooting/) · [Offline docs (ZIP)](https://callamj.github.io/hww/hww-docs.zip) · [Docs for this checkout](docs/README.md)
-
 <p align="center">
-  <sub>Built on the FTC SDK 11.2.0 and Pedro Pathing 3 · <a href="LICENSE">License</a></sub>
+  <sub>Built on <a href="LICENSE-FIRST">FTC SDK 11.2.0</a> and Pedro Pathing 3 · <a href="LICENSE">MIT License</a> · <a href="NOTICE">License scope</a></sub>
 </p>

@@ -1,0 +1,15 @@
+Hardware Wrapper (HWW)
+
+The MIT License in LICENSE covers original HWW framework code, development
+tools, examples and documentation, subject to the exceptions below.
+
+The FTC SDK and code derived from it retain FIRST's terms in LICENSE-FIRST.
+When redistributing the SDK, retain FIRST's copyright notice, conditions
+and disclaimer as specified in that file.
+
+For work through commit 1445548, the MIT grant covers Callam Jomaa's
+original contributions. Earlier contributions by other authors retain
+the terms under which they were contributed. This includes work by
+Jack Mallory and Peter Radocchia.
+
+Third-party code and assets retain their respective licenses.

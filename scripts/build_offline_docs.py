@@ -58,6 +58,8 @@ def build(work: Path) -> None:
 
     site = work / "site"
     local_search(site)
+    for notice in ("LICENSE", "LICENSE-FIRST", "NOTICE"):
+        shutil.copyfile(ROOT / notice, site / notice)
     archive = Path(shutil.make_archive(str(work / ARCHIVE), "zip", site))
     output = ROOT / "site" / archive.name
     output.parent.mkdir(exist_ok=True)

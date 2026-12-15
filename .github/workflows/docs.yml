@@ -3,6 +3,9 @@ name: Documentation
 on:
   pull_request:
     paths:
+      - 'LICENSE'
+      - 'LICENSE-FIRST'
+      - 'NOTICE'
       - 'docs/**'
       - 'zensical.toml'
       - 'requirements-docs.txt'
@@ -11,6 +14,9 @@ on:
   push:
     branches: [master]
     paths:
+      - 'LICENSE'
+      - 'LICENSE-FIRST'
+      - 'NOTICE'
       - 'docs/**'
       - 'zensical.toml'
       - 'requirements-docs.txt'
@@ -31,6 +37,7 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -r requirements-docs.txt
       - run: zensical build --clean --strict
+      - run: cp LICENSE LICENSE-FIRST NOTICE site/
       - run: python scripts/build_offline_docs.py
       - uses: actions/upload-pages-artifact@v5
         if: github.repository == 'CallamJ/hww' && github.ref == 'refs/heads/master'
