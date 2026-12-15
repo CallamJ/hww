@@ -118,7 +118,9 @@ Select **Red Far** or **Blue Far**. Start at the alliance's mapped starting pose
 
 ## Documentation
 
-[Browse the documentation site](https://callamj.github.io/hww/) for upstream HWW. The [local documentation](docs/README.md) matches this checkout, including in a team fork.
+[Browse the documentation site](https://callamj.github.io/hww/) or [download the offline docs (ZIP)](https://callamj.github.io/hww/hww-docs.zip) for upstream HWW. Extract the ZIP and open `index.html` to browse and search offline.
+
+The [local documentation](docs/README.md) matches this checkout, including in a team fork.
 
 | Find | Pages |
 | --- | --- |
@@ -134,7 +136,7 @@ Select **Red Far** or **Blue Far**. Start at the alliance's mapped starting pose
 | State between runs | [Auto to teleop](docs/between-opmodes.md) · [Persistent settings](docs/guides/persistent-storage.md) |
 | Errors and symptoms | [Troubleshooting](docs/troubleshooting.md) |
 
-To preview the site locally, run `python -m pip install -r requirements-docs.txt` in a Python 3.11+ virtual environment, then `zensical serve` from the repository root. Run `zensical build --clean --strict` to check the documentation. The robot build has no Python dependency.
+To preview the site locally, run `python -m pip install -r requirements-docs.txt` in a Python 3.11+ virtual environment, then `zensical serve` from the repository root. Run `zensical build --clean --strict` to check the documentation. To package the docs from this checkout, run `python scripts/build_offline_docs.py`. It creates `site/hww-docs.zip`. The robot build has no Python dependency.
 
 ## Build
 

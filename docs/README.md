@@ -8,6 +8,8 @@ Team 18650's hardware wrapper and opmode framework for the FTC SDK.
 
 [Find a class](reference/README.md#classes) · [Find a method](reference/methods.md)
 
+[Download the offline docs (ZIP)](https://callamj.github.io/hww/hww-docs.zip) · Extract the ZIP and open `index.html` in your browser. Search works offline.
+
 ## Quickstarts
 
 Each quickstart explains one feature through a standalone example. Expand **Full file** to see how the snippets fit together.
