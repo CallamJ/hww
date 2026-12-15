@@ -3,8 +3,8 @@
   <desc id="d">A top view of the field. The red path runs through the poses written in Chip.java: (-60, 12, 0), (-24, 24, 45), (-12, 48, 90). The blue path is the same routine mapped by FieldSymmetry.MIRROR_Y: (-60, -12, 0), (-24, -24, -45), (-12, -48, -90).</desc>
   <!-- Made by scripts/build_readme_figures.py from docs/examples/Chip.java. Don't edit by hand. -->
   <style>
-    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif; font-size: 13px; fill: #fff9f3; }
-    .pose { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 12.5px; }
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif; font-size: 16px; fill: #fff9f3; }
+    .pose { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 17px; }
     .soft { fill: #9da3ae; }
     .key { font-weight: 650; }
     .floor { fill: #fff9f3; fill-opacity: .03; stroke: #fff9f3; stroke-opacity: .55; stroke-width: 2; }
@@ -38,11 +38,11 @@
   <path class="red line" d="M70 238L196 196L238 112"/>
   <circle class="red dot" cx="70" cy="238" r="4"/>
   <g class="red" transform="translate(70 238) rotate(0)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
-  <text class="pose red" x="38.5" y="197.5">(−60, 12, 0°)</text>
+  <text class="pose red" x="38.5" y="156.5">(−60, 12, 0°)</text>
   <circle class="red dot" cx="196" cy="196" r="4"/>
   <g class="red ghost" transform="translate(196 196) rotate(-45)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
   <text class="pose red" x="249.5" y="200">(−24, 24, 45°)</text>
-  <text class="pose soft" x="249.5" y="217">score()</text>
+  <text class="pose soft" x="249.5" y="222">score()</text>
   <circle class="red dot" cx="238" cy="112" r="4"/>
   <g class="red" transform="translate(238 112) rotate(-90)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
   <text class="pose red" x="278.5" y="116">(−12, 48, 90°)</text>
@@ -51,11 +51,11 @@
   <path class="blue line" d="M70 322L196 364L238 448"/>
   <circle class="blue dot" cx="70" cy="322" r="4"/>
   <g class="blue" transform="translate(70 322) rotate(0)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
-  <text class="pose blue" x="38.5" y="372.5">(−60, −12, 0°)</text>
+  <text class="pose blue" x="38.5" y="417.5">(−60, −12, 0°)</text>
   <circle class="blue dot" cx="196" cy="364" r="4"/>
   <g class="blue ghost" transform="translate(196 364) rotate(45)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
   <text class="pose blue" x="249.5" y="368">(−24, −24, −45°)</text>
-  <text class="pose soft" x="249.5" y="385">score()</text>
+  <text class="pose soft" x="249.5" y="390">score()</text>
   <circle class="blue dot" cx="238" cy="448" r="4"/>
   <g class="blue" transform="translate(238 448) rotate(90)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>
   <text class="pose blue" x="278.5" y="452">(−12, −48, −90°)</text>

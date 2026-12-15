@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="34" viewBox="0 0 128 34">
+  <title>Documentation</title>
+  <linearGradient id="lemon" x2=".3" y2="1">
+    <stop stop-color="#fff974"/>
+    <stop offset="1" stop-color="#f6e207"/>
+  </linearGradient>
+  <rect x="1.5" y="2.5" width="125" height="29" rx="14.5" fill="url(#lemon)" stroke="#d9ab00"/>
+  <path transform="translate(-1 0)" d="M18 13Q15 11 11.5 12V22Q15 21 18 23Q21 21 24.5 22V12Q21 11 18 13V23"
+        fill="none" stroke="#171f35" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="27" y="21.5" fill="#171f35" font-family='Arial, "Liberation Sans", sans-serif' font-size="12.5" font-weight="700">Documentation</text>
+</svg>

@@ -47,7 +47,7 @@ GAP = 18            # between cards
 PAD = 12            # inside a card
 PITCH = 6           # from one line to the next
 BAR = 3.4
-HEAD = 46           # room above a card for its title
+HEAD = 66           # room for the larger labels on narrow screens
 
 KEYWORDS = set("package import static public private protected final class abstract extends implements return new if "
                "void boolean double int true false".split())
@@ -57,7 +57,7 @@ KEYWORDS = set("package import static public private protected final class abstr
 GROUPS = [
     ("Imports", r"package "),
     ("Robot", r"public class "),
-    ("Autonomous", r".* extends RobotAuto<"),
+    ("Auto", r".* extends RobotAuto<"),
     ("Teleop", r".* extends RobotTeleOp<"),
     ("Opmodes", r"\s*@(Autonomous|TeleOp)\("),
 ]
@@ -103,8 +103,8 @@ def anatomy(scheme: str, lines: list[str]) -> str:
     for i, (title, first, last) in enumerate(found):
         x = i * (card_width + GAP)
         height = (last - first) * PITCH + 2 * PAD - (PITCH - BAR)
-        parts.append(f'  <text class="title" x="{n(x + 1)}" y="18">{title}</text>')
-        parts.append(f'  <text class="count" x="{n(x + 1)}" y="36">{last - first} lines</text>')
+        parts.append(f'  <text class="title" x="{n(x + 1)}" y="27">{title}</text>')
+        parts.append(f'  <text class="count" x="{n(x + 1)}" y="53">{last - first} lines</text>')
         parts.append(f'  <rect class="card" x="{n(x + .5)}" y="{HEAD}.5" width="{n(card_width - 1)}" height="{n(height)}" rx="7"/>')
         bars: dict[str, list[str]] = {}
         for row, line in enumerate(lines[first:last]):
@@ -121,8 +121,12 @@ def anatomy(scheme: str, lines: list[str]) -> str:
   <!-- Made by scripts/build_readme_figures.py from docs/examples/{SOURCE.name}. Don't edit by hand. -->
   <style>
     text {{ font-family: {SANS}; }}
-    .title {{ font-size: 15px; font-weight: 650; fill: {p["ink"]}; }}
-    .count {{ font-size: 12.5px; fill: {p["soft"]}; }}
+    .title {{ font-size: 18px; font-weight: 650; fill: {p["ink"]}; }}
+    .count {{ font-size: 16px; fill: {p["soft"]}; }}
+    @media (max-width: 580px) {{
+      .title {{ font-size: 27px; }}
+      .count {{ font-size: 24px; }}
+    }}
     .card {{ fill: {p["ink"]}; fill-opacity: {p["card"]}; stroke: {p["ink"]}; stroke-opacity: {p["edge"]}; }}
     path {{ fill: none; stroke: {p["ink"]}; stroke-width: {BAR}; stroke-linecap: round; }}
     .plain {{ stroke-opacity: {p["plain"]}; }}
@@ -200,13 +204,13 @@ def side(scheme_class: str, poses: list[Pose], actions: dict[int, str]) -> str:
             f'<path class="nose" d="M0 0H{n(half)}"/></g>')
         text = f"({n(x)}, {n(y)}, {n(heading)}°)".replace("-", "−")
         if i == 0:      # the start pose sits by the wall, so its label goes above or below the robot
-            lx, ly = px(x) - half, py(y) + (-half - 9 if y >= 0 else half + 19)
+            lx, ly = px(x) - half, py(y) + (-half - 50 if y >= 0 else half + 64)
         else:           # the others go to the right, clear of the turned robot
             turn = math.radians(heading)
             lx, ly = px(x) + half * (abs(math.cos(turn)) + abs(math.sin(turn))) + 9, py(y) + 4
         parts.append(f'<text class="pose {scheme_class}" x="{n(lx)}" y="{n(ly)}">{text}</text>')
         if i in actions:
-            parts.append(f'<text class="pose soft" x="{n(lx)}" y="{n(ly + 17)}">{actions[i]}</text>')
+            parts.append(f'<text class="pose soft" x="{n(lx)}" y="{n(ly + 22)}">{actions[i]}</text>')
     return "\n  ".join(parts)
 
 
@@ -231,8 +235,8 @@ def field(scheme: str, source: str) -> str:
   <desc id="d">A top view of the field. The red path runs through the poses written in {SOURCE.name}: {listed(red)}. The blue path is the same routine mapped by FieldSymmetry.{symmetry}: {listed(blue)}.</desc>
   <!-- Made by scripts/build_readme_figures.py from docs/examples/{SOURCE.name}. Don't edit by hand. -->
   <style>
-    text {{ font-family: {SANS}; font-size: 13px; fill: {p["ink"]}; }}
-    .pose {{ font-family: {MONO}; font-size: 12.5px; }}
+    text {{ font-family: {SANS}; font-size: 16px; fill: {p["ink"]}; }}
+    .pose {{ font-family: {MONO}; font-size: 17px; }}
     .soft {{ fill: {p["soft"]}; }}
     .key {{ font-weight: 650; }}
     .floor {{ fill: {p["ink"]}; fill-opacity: {p["floor"]}; stroke: {p["ink"]}; stroke-opacity: {p["wall"]}; stroke-width: 2; }}
