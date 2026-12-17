@@ -61,9 +61,9 @@ FIELD, UNUSED = rgb("#c77dbb"), rgb("#6f737a")
 LINE_NUMBER = rgb("#4b5059")
 RULER = mix(BACKGROUND, LINE_NUMBER, 0.45)  # the numbers of lines that are gone
 SELECTION = rgb("#214283")
-ADDED_TINT, ADDED = rgb("#294436"), rgb("#549159")      # its diff viewer's inserted lines, its gutter's mark for one
-# IntelliJ's diff viewer shows deleted lines in grey. Red is clearer here, so this is its conflict colour.
-REMOVED_TINT, REMOVED = rgb("#45302b"), rgb("#db5c5c")
+# The tint is its diff viewer's colour for such a line, and the sign has the colour of its mark in the gutter.
+ADDED_TINT, ADDED = rgb("#294436"), rgb("#549159")
+REMOVED_TINT, REMOVED = rgb("#484a4a"), rgb("#868a91")  # IntelliJ shows deleted lines in grey, not red
 
 KEYWORDS = set("abstract boolean break byte case catch char class continue default do double else enum extends false "
                "final finally float for if implements import instanceof int interface long new null package private "
