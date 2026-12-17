@@ -48,7 +48,8 @@ def local_search(site: Path) -> None:
 
 
 def build(work: Path) -> None:
-    shutil.copytree(ROOT / "docs", work / "docs")
+    # The README's pictures aren't used by the site, and its animation is half the size of the archive.
+    shutil.copytree(ROOT / "docs", work / "docs", ignore=shutil.ignore_patterns("readme"))
     config = (ROOT / "zensical.toml").read_text(encoding="utf-8")
     # The repository badge requests live statistics from GitHub on every page.
     config = re.sub(r"^(repo_url|repo_name|site_url) = .*\n", "", config, flags=re.M)
