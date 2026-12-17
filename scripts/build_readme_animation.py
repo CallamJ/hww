@@ -5,7 +5,7 @@ them is a complete opmode that compiles and behaves like the first. The script w
 lines left, arrived or moved between one file and the next, and animates that. The package line
 and the imports aren't drawn.
 
-The code is drawn the way IntelliJ IDEA shows it: its Islands Dark colours and its font, JetBrains
+The code is drawn the way IntelliJ IDEA shows it: its Islands Dark colors and its font, JetBrains
 Mono. See Highlighter for what that covers.
 
 Needs Pillow (pip install pillow) and JetBrains Mono, which the script finds inside a JetBrains IDE
@@ -41,8 +41,8 @@ INTRO, MARK, SWAP, SETTLE, OUTRO = 3.0, 1.3, 0.5, 1.8, 5.0
 FRAME = 0.05
 
 
-def rgb(colour: str) -> tuple[int, ...]:
-    return tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
+def rgb(color: str) -> tuple[int, ...]:
+    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
 
 
 def mix(a: tuple, b: tuple, amount: float) -> tuple[int, ...]:
@@ -61,9 +61,9 @@ FIELD, UNUSED = rgb("#c77dbb"), rgb("#6f737a")
 LINE_NUMBER = rgb("#4b5059")
 RULER = mix(BACKGROUND, LINE_NUMBER, 0.45)  # the numbers of lines that are gone
 SELECTION = rgb("#214283")
-# The tint is its diff viewer's colour for such a line, and the sign has the colour of its mark in the gutter.
+# The tint is its diff viewer's color for such a line, and the sign has the color of its mark in the gutter.
 ADDED_TINT, ADDED = rgb("#294436"), rgb("#549159")
-REMOVED_TINT, REMOVED = rgb("#484a4a"), rgb("#868a91")  # IntelliJ shows deleted lines in grey, not red
+REMOVED_TINT, REMOVED = rgb("#484a4a"), rgb("#868a91")  # IntelliJ shows deleted lines in gray, not red
 
 KEYWORDS = set("abstract boolean break byte case catch char class continue default do double else enum extends false "
                "final finally float for if implements import instanceof int interface long new null package private "
@@ -82,15 +82,15 @@ ON_A_CLASS = re.compile(r"\b[A-Z]\w*\.$")
 
 @dataclass(frozen=True)
 class Span:
-    """A run of characters in one colour. start counts characters from the start of the text it came from."""
+    """A run of characters in one color. start counts characters from the start of the text it came from."""
     start: int
     text: str
-    colour: tuple
+    color: tuple
     italic: bool = False
 
 
 class Highlighter:
-    """Colours Java the way IntelliJ does, as far as names alone can tell.
+    """Colors Java the way IntelliJ does, as far as names alone can tell.
 
     IntelliJ resolves every name. This knows only the fields that the file declares in its outer class
     (and the ones in INHERITED_FIELDS), that an ALL_CAPS name is a constant, that a call on a class name or
@@ -114,26 +114,26 @@ class Highlighter:
             if not word.strip():
                 continue
             before, after = text[:token.start()].rstrip(), text[token.end():].lstrip()
-            colour, italic = TEXT, False
+            color, italic = TEXT, False
             if kind == "comment":
-                colour = COMMENT
+                color = COMMENT
             elif kind == "string":
-                colour = STRING
+                color = STRING
             elif kind == "number":
-                colour = NUMBER
+                color = NUMBER
             elif kind == "annotation":
-                colour = ANNOTATION
+                color = ANNOTATION
             elif kind == "word" and word in KEYWORDS:
-                colour = KEYWORD
+                color = KEYWORD
             elif kind == "word" and method and token.start() == method.start(1):
-                colour = DECLARATION
+                color = DECLARATION
             elif kind == "word" and after.startswith("("):
                 italic = bool(ON_A_CLASS.search(before)) or (word in STATIC_IMPORTS and not before.endswith("."))
             elif kind == "word" and CONSTANT.fullmatch(word) and not after.startswith("."):
-                colour, italic = FIELD, True        # a static final field or an enum constant
+                color, italic = FIELD, True        # a static final field or an enum constant
             elif kind == "word" and word in self.fields:
-                colour = UNUSED if word in self.unused else FIELD
-            spans.append(Span(token.start(), word, colour, italic))
+                color = UNUSED if word in self.unused else FIELD
+            spans.append(Span(token.start(), word, color, italic))
         return spans
 
 
@@ -155,7 +155,7 @@ def drawn(folder: str) -> list[str]:
 @dataclass
 class Line:
     """One line of code on its way from one step's file to the next."""
-    spans: list[Span]       # its colours in the file it comes from
+    spans: list[Span]       # its colors in the file it comes from
     to_spans: list[Span]    # and in the file it ends up in, where a field may have become unused
     row: float
     col: float
@@ -215,10 +215,10 @@ class Artist:
         draw.text((self.px(x), self.px(y)), text, font=font, fill=fill, anchor=anchor)
 
     def code_line(self, draw, x, baseline, spans, strength, background):
-        """Draws one line with its syntax colours. strength 0 is invisible, 1 is full."""
+        """Draws one line with its syntax colors. strength 0 is invisible, 1 is full."""
         for span in spans:
             font = self.italic if span.italic else self.code
-            self.write(draw, x + span.start * self.char, baseline, span.text, font, mix(background, span.colour, strength))
+            self.write(draw, x + span.start * self.char, baseline, span.text, font, mix(background, span.color, strength))
 
     def frame(self, moving: list[Line], progress: float = 0) -> Image.Image:
         """progress runs 0 to 1 through a swap."""
@@ -235,12 +235,12 @@ class Artist:
             x = CODE_LEFT + (line.col + (line.to_col - line.col) * slide) * self.char
             background, strength = BACKGROUND, 1.0
             if line.kind != "stay":
-                strength, tint, sign, colour = (leave, REMOVED_TINT, "−", REMOVED) if line.kind == "out" else (arrive, ADDED_TINT, "+", ADDED)
+                strength, tint, sign, color = (leave, REMOVED_TINT, "−", REMOVED) if line.kind == "out" else (arrive, ADDED_TINT, "+", ADDED)
                 if strength <= 0:
                     continue
                 background = mix(BACKGROUND, tint, strength)
                 self.box(draw, NUMBER_RIGHT + 6, y, WIDTH - RIGHT, y + LINE, background)
-                self.write(draw, SIGN, y + BASELINE, sign, self.code, mix(background, colour, strength))
+                self.write(draw, SIGN, y + BASELINE, sign, self.code, mix(background, color, strength))
             placed.append((line, x, y, strength, background))
         for line, x, y, strength, background in placed:
             self.code_line(draw, x, y + BASELINE, line.spans if progress < 0.5 else line.to_spans, strength, background)
@@ -284,25 +284,25 @@ def build(artist: Artist) -> tuple[list[Image.Image], list[int]]:
 
 
 def save(frames: list[Image.Image], durations: list[int], path: Path) -> None:
-    """A GIF holds 256 colours. Sharing one palette lets each frame store only the part that changed."""
-    colours = {}
+    """A GIF holds 256 colors. Sharing one palette lets each frame store only the part that changed."""
+    colors = {}
     for frame in frames:
-        for count, colour in frame.getcolors(maxcolors=1 << 24):
-            colours[colour] = colours.get(colour, 0) + count
-    # Weigh a colour by the square root of its area, so text edges aren't crowded out by the background.
-    sample = [colour for colour, count in colours.items() for _ in range(max(1, round(count ** 0.5 / 8)))]
+        for count, color in frame.getcolors(maxcolors=1 << 24):
+            colors[color] = colors.get(color, 0) + count
+    # Weigh a color by the square root of its area, so text edges aren't crowded out by the background.
+    sample = [color for color, count in colors.items() for _ in range(max(1, round(count ** 0.5 / 8)))]
     strip = Image.new("RGB", (len(sample), 1))
     strip.putdata(sample)
-    # That alone shifts the colours that cover little, and the + and − signs came out olive and brown.
-    # So the scheme's colours get places of their own, and so does each sign with its blends into its tint.
-    kept = [mix(tint, colour, part / 4) for tint, colour in ((ADDED_TINT, ADDED), (REMOVED_TINT, REMOVED)) for part in (1, 2, 3, 4)]
+    # That alone shifts the colors that cover little, and the + and − signs came out olive and brown.
+    # So the scheme's colors get places of their own, and so does each sign with its blends into its tint.
+    kept = [mix(tint, color, part / 4) for tint, color in ((ADDED_TINT, ADDED), (REMOVED_TINT, REMOVED)) for part in (1, 2, 3, 4)]
     kept += [BACKGROUND, TEXT, KEYWORD, STRING, NUMBER, ANNOTATION, DECLARATION, FIELD, UNUSED, LINE_NUMBER, RULER, ADDED_TINT, REMOVED_TINT]
     found = strip.quantize(255 - len(kept), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).getpalette()
     found = [tuple(found[at:at + 3]) for at in range(0, 3 * (255 - len(kept)), 3)]
-    # Pillow matches a pixel to the palette in steps of four, so a found colour right beside a kept one could win.
-    found = [colour for colour in found if all(max(abs(x - y) for x, y in zip(colour, other)) > 8 for other in kept)]
+    # Pillow matches a pixel to the palette in steps of four, so a found color right beside a kept one could win.
+    found = [color for color in found if all(max(abs(x - y) for x, y in zip(color, other)) > 8 for other in kept)]
     palette = Image.new("P", (1, 1))
-    palette.putpalette([part for colour in found + kept for part in colour])
+    palette.putpalette([part for color in found + kept for part in color])
     indexed = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
     path.parent.mkdir(parents=True, exist_ok=True)
     indexed[0].save(path, save_all=True, append_images=indexed[1:], duration=durations, loop=0, disposal=1)

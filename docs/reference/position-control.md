@@ -35,7 +35,7 @@ Repeating the same request leaves an active move unchanged. A new target ends ma
 
 Returns a command that requires this control. The command calls [setTarget](#settarget) when it starts and finishes when both [isManual](#ismanual) and [isBusy](#isbusy) are false.
 
-- Cancelling the command leaves the target in place.
+- Canceling the command leaves the target in place.
 - Direct manual power suspends the wait. Scheduling [manualPower](#manualpower) interrupts a normal move and its enclosing sequence.
 - A disabled control completes the command immediately. Completion alone does not prove arrival.
 

@@ -26,7 +26,7 @@ Queues a command for the next scheduler update. Scheduling an already running in
 
 `void cancel(Command command)`
 
-Removes the exact instance from the queue or wait list, or interrupts it if running. A cancelled default remains registered.
+Removes the exact instance from the queue or wait list, or interrupts it if running. A canceled default remains registered.
 
 ### cancelAll
 

@@ -17,7 +17,7 @@ OUT = ROOT / "docs/assets/readme"
 SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif'
 MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace'
 
-# Each figure is written twice. The two files differ only in these colours.
+# Each figure is written twice. The two files differ only in these colors.
 PALETTES = {
     "light": dict(ink="#171f35", soft="#5c6370", accent="#d9a400", red="#d1242f", blue="#0969da", mirror="#b08800",
                   card=".035", edge=".14", plain=".26", keyword=".62", comment=".14",
@@ -203,7 +203,7 @@ def side(scheme_class: str, poses: list[Pose], actions: dict[int, str], thin: bo
         parts.append(
             f'<g class="{scheme_class}{"" if ends else " ghost"}" transform="translate({n(px(x))} {n(py(y))}) rotate({n(-heading)})">'
             f'<rect x="{n(-half)}" y="{n(-half)}" width="{n(ROBOT)}" height="{n(ROBOT)}" rx="6"/>'
-            # An arrow from the centre shows which way the robot faces. Its head pokes out of the front edge.
+            # An arrow from the center shows which way the robot faces. Its head pokes out of the front edge.
             f'<path class="nose" d="M0 0H{n(half - 4)}"/>'
             f'<path class="head" d="M{n(half + tip)} 0L{n(half - back)} {n(-wing)}L{n(half - back)} {n(wing)}Z"/></g>')
         text = f"({n(x)}, {n(y)}, {n(heading)}°)".replace("-", "−")
@@ -286,7 +286,7 @@ def field(scheme: str, source: str) -> str:
     .mapped .head {{ stroke-width: 1; }}
   </style>
 
-  <!-- The field: 144 x 144 inches with the origin in the centre and 24 inch tiles. One inch is {n(INCH)} px. -->
+  <!-- The field: 144 x 144 inches with the origin in the center and 24 inch tiles. One inch is {n(INCH)} px. -->
   <clipPath id="floor"><rect x="{edge}" y="{edge}" width="{whole}" height="{whole}" rx="4"/></clipPath>
   <rect class="floor" x="{edge}" y="{edge}" width="{whole}" height="{whole}" rx="4"/>
   {wash}

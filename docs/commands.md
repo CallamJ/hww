@@ -46,7 +46,7 @@ schedule(turret.moveTo(90));          // The default resumes after this move.
 
 Register a default for work that resumes whenever all its requirements become available. Defaults require at least one resource and begin after START. A newly registered default replaces any default with an overlapping requirement.
 
-An explicit command takes precedence. Once the resource is free, the default starts again from the beginning. Cancelling it leaves the registration intact. To prevent restarts, remove the registration.
+An explicit command takes precedence. Once the resource is free, the default starts again from the beginning. Canceling it leaves the registration intact. To prevent restarts, remove the registration.
 
 ```java
 removeDefault(holdTurretForward);     // Unregister the default.
@@ -54,7 +54,7 @@ removeDefault(holdTurretForward);     // Unregister the default.
 
 ## Cancellation
 
-Cancelling a command stops its callbacks. A control retains its last target.
+Canceling a command stops its callbacks. A control retains its last target.
 
 ```java
 Command spinUp = flywheel.spinUpTo(3000);

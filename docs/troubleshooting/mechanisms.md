@@ -22,8 +22,8 @@ PositionControl arm = motor.positionControl(motor.getEncoder()::getPosition)
 
 The tolerance may be tighter than the speed reading can resolve. See [Velocity control](../quickstarts/velocity-control.md).
 
-## A cancelled command leaves the mechanism moving
+## A canceled command leaves the mechanism moving
 
-Cancelling [moveTo](../reference/position-control.md#moveto) leaves the target active. Use [holdCurrentPosition](../reference/position-control.md#holdcurrentposition) to hold the measured position or [disable](../reference/position-control.md#disable) to cut power.
+Canceling [moveTo](../reference/position-control.md#moveto) leaves the target active. Use [holdCurrentPosition](../reference/position-control.md#holdcurrentposition) to hold the measured position or [disable](../reference/position-control.md#disable) to cut power.
 
 [All troubleshooting topics](../troubleshooting.md)

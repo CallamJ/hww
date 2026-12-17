@@ -17,7 +17,7 @@ Guidance for AI coding agents working in a repository built on HWW. HWW ships th
 
 Keep robot code under `org.firstinspires.ftc.teamcode` so Sloth can reload it. Updates to the `Hww` library require a full install with **TeamCode**.
 
-Before writing a helper, check whether HWW already has it. Controllers, filters, gearing maths, pose geometry, command combinators and vendor parts are all there, and the team's code should use them instead of carrying its own copies.
+Before writing a helper, check whether HWW already has it. Controllers, filters, gearing math, pose geometry, command combinators and vendor parts are all there, and the team's code should use them instead of carrying its own copies.
 
 ## Read before you write
 
@@ -75,7 +75,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 - Two commands that require the same thing can't run together, and the newest one wins. A command you write that uses a mechanism must `.requires(...)` the same object that the mechanism's own commands require: the control, or `robot.drive`.
 - Arguments are worked out when a command is built, which for an autonomous is when START is pressed. Anything that depends on where the robot is when the step runs needs `defer(...)`, or code in `onStart` / `onUpdate`.
 - Commands that run at the same time (`parallel`, `race`, `deadline`) can't share a requirement.
-- Cancelling a command doesn't stop a mechanism. A control keeps its last target.
+- Canceling a command doesn't stop a mechanism. A control keeps its last target.
 - Prefer moving a mechanism with commands throughout. A direct `setTarget` doesn't interrupt a command that's using the same control.
 
 **Driving**
@@ -111,6 +111,6 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 
 ## When HWW updates
 
-- A team gets HWW updates by syncing its fork: `git pull upstream master`, or **Sync fork** on GitHub. Afterwards, build, then fix the robot code against whatever changed, using `docs/`.
+- A team gets HWW updates by syncing its fork: `git pull upstream master`, or **Sync fork** on GitHub. Afterward, build, then fix the robot code against whatever changed, using `docs/`.
 - In a merge conflict on a file HWW owns, take HWW's version. The exception is `Constants.java`: keep the team's names and tuning. Never resolve a conflict by keeping an old copy of a framework file.
 - `docs/` and this file update with the code, so they describe the version of HWW this repository has.

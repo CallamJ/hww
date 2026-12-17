@@ -38,4 +38,4 @@ Both commands require `lift`. [manualPower](../reference/position-control.md#man
 
 If a default requires the whole mechanism, add that requirement to its manual command with `joint.manualPower(power).requires(this)`.
 
-Direct [setManualPower](../reference/position-control.md#setmanualpower) leaves the scheduled move running. A `moveTo` waits in manual mode and can finish as soon as the control holds. Use a competing command when the rest of a sequence should be cancelled.
+Direct [setManualPower](../reference/position-control.md#setmanualpower) leaves the scheduled move running. A `moveTo` waits in manual mode and can finish as soon as the control holds. Use a competing command when the rest of a sequence should be canceled.

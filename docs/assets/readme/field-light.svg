@@ -29,7 +29,7 @@
     .mapped .head { stroke-width: 1; }
   </style>
 
-  <!-- The field: 144 x 144 inches with the origin in the centre and 24 inch tiles. One inch is 3.8 px. -->
+  <!-- The field: 144 x 144 inches with the origin in the center and 24 inch tiles. One inch is 3.8 px. -->
   <clipPath id="floor"><rect x="28" y="28" width="540" height="540" rx="4"/></clipPath>
   <rect class="floor" x="28" y="28" width="540" height="540" rx="4"/>
   <linearGradient id="wash" gradientUnits="userSpaceOnUse" x1="0" y1="298" x2="0" y2="568"><stop offset="0" stop-color="#0969da" stop-opacity=".26"/><stop offset="1" stop-color="#0969da" stop-opacity=".02"/></linearGradient>

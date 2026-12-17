@@ -17,6 +17,6 @@ Without `doneWhen`, the command runs until interrupted. `onEnd` receives `true` 
 
 ## Finish a command
 
-The intake stops when the sensor closes or the scheduler interrupts the command. Cancelling a command before it starts skips all callbacks, including `onEnd`. For a separate [Scheduler](../reference/scheduler.md), `onFinished` runs after `end(false)`.
+The intake stops when the sensor closes or the scheduler interrupts the command. Canceling a command before it starts skips all callbacks, including `onEnd`. For a separate [Scheduler](../reference/scheduler.md), `onFinished` runs after `end(false)`.
 
 [Command conflicts](command-conflicts.md) · [Combine commands](compose-commands.md)

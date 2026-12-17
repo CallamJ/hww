@@ -14,7 +14,7 @@ import dev.cjomaa.hww.hardware.SmartAnalogInput;
  * PositionControl turret = hub.motor(1).positionControl()
  *         .unitsPerTick(AndyMark.hexBore().degreesPerTick())
  *         .absolute(absolute, 1)          // its analog side, on the same shaft
- *         .startNear(0)                   // the turret's travel is centred on 0
+ *         .startNear(0)                   // the turret's travel is centered on 0
  *         ...
  * }</pre>
  * Figures are from AndyMark's specifications: 4096 quadrature counts per revolution, and an analog

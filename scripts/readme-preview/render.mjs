@@ -1,4 +1,4 @@
-// Renders the repo's README.md the way GitHub shows it, once for each colour theme, so that it can
+// Renders the repo's README.md the way GitHub shows it, once for each color theme, so that it can
 // be looked at before it is pushed. Run it with `just preview`, then open the pages it names.
 //
 // It uses GitHub's Markdown dialect, GitHub's rules for which HTML is kept, GitHub's code
@@ -24,7 +24,7 @@ const out = path.join(repo, 'build/readme-preview');
 const markdown = fs.readFileSync(path.join(repo, 'README.md'), 'utf8');
 const starryNight = await createStarryNight(common);
 
-// GitHub wraps a code block in a div named for its language and colours the code.
+// GitHub wraps a code block in a div named for its language and colors the code.
 function highlight() {
   return (tree) => {
     visit(tree, 'element', (node, index, parent) => {
