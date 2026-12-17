@@ -5,6 +5,8 @@
  */
 
 buildscript {
+    ext.slothVersion = '0.3.2'
+
     repositories {
         mavenCentral()
         google()
@@ -13,7 +15,7 @@ buildscript {
     dependencies {
         // Note for FTC Teams: Do not modify this yourself.
         classpath 'com.android.tools.build:gradle:8.13.2'
-        classpath "dev.frozenmilk:Load:0.2.4"
+        classpath "dev.frozenmilk:Load:${slothVersion}"
     }
 }
 
