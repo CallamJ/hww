@@ -1,4 +1,4 @@
-"""Draw the README's anatomy and field figures from docs/examples/Chip.java.
+"""Draw the README's anatomy and field figures from docs/examples/MyRobot.java.
 
 Run it after changing that file, then look at the four SVGs it writes to docs/assets/readme/.
 It prints the line counts, which the README's alt text repeats. The field figure only knows
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "docs/examples/Chip.java"
+SOURCE = ROOT / "docs/examples/MyRobot.java"
 OUT = ROOT / "docs/assets/readme"
 
 SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif'

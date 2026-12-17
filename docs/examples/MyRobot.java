@@ -1,11 +1,11 @@
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.core.*;
-import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import dev.cjomaa.hww.hardware.PositionControl;
 import dev.cjomaa.hww.hardware.SmartServo;
 import dev.cjomaa.hww.hardware.Travel;
@@ -16,15 +16,15 @@ import dev.cjomaa.hww.utilities.Pose;
 
 import static dev.cjomaa.hww.commands.Commands.*;
 
-public class Chip extends PedroRobot {
+public class MyRobot extends PedroRobot {
     private final PositionControl lift;
     private final SmartServo claw;
-    private static final MatchStateConfig<Chip> MATCH = MatchStateConfig.builder(Chip.class)
+    private static final MatchStateConfig<MyRobot> MATCH = MatchStateConfig.builder(MyRobot.class)
             .pose()
             .position("Lift", r -> r.lift)
             .build();
 
-    public Chip(RobotContext context) {
+    public MyRobot(RobotContext context) {
         super(context, Constants::create);
         claw = hardware().controlHub().servo(2);
         lift = hardware().expansionHub().motor(0).positionControl()
@@ -51,8 +51,8 @@ public class Chip extends PedroRobot {
         return sequence(lift.moveTo(28), grip(false), waitSeconds(0.3), lift.moveTo(0));
     }
 
-    public abstract static class Auto extends RobotAuto<Chip> {
-        @Override protected MatchStateConfig<Chip> matchStateConfig() { return MATCH; }
+    public abstract static class Auto extends RobotAuto<MyRobot> {
+        @Override protected MatchStateConfig<MyRobot> matchStateConfig() { return MATCH; }
         @Override protected Pose startPose() { return robot.fromRed(new Pose(-60, 12, 0)); }
 
         @Override protected Command routine() {
@@ -65,8 +65,8 @@ public class Chip extends PedroRobot {
         }
     }
 
-    public abstract static class Driver extends RobotTeleOp<Chip> {
-        @Override protected MatchStateConfig<Chip> matchStateConfig() { return MATCH; }
+    public abstract static class Driver extends RobotTeleOp<MyRobot> {
+        @Override protected MatchStateConfig<MyRobot> matchStateConfig() { return MATCH; }
         @Override protected Pose startPose() { return new Pose(0, 0, robot.driverHeading()); }
 
         @Override protected void onInitialize() {

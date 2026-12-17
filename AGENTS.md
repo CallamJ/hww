@@ -10,8 +10,8 @@ Guidance for AI coding agents working in a repository built on HWW. HWW ships th
 
 ## Who owns which files
 
-- **The team's:** `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/` (the robot class and the opmodes), any packages the team has added of its own, and `ROBOT.md`.
-- **HWW's, but meant to be edited:** `drive/pedroPathing/Constants.java`, which describes this robot's drivetrain: motor names and directions, odometry settings, and tuning.
+- **The team's:** Robot classes and opmodes in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`, any team-defined subpackages, and `ROBOT.md`.
+- **Robot-specific Pedro settings** belong in `pedro/Constants.java` under that directory. Preserve the team's motor names, directions, odometry settings, and tuning when merging HWW updates.
 - **HWW's:** the `Hww/` library (Java package `dev.cjomaa.hww`), the Pedro tuning tools under `TeamCode`, `HwwChecks/`, `HwwLint/`, `docs/`, `zensical.toml`, `requirements-docs.txt`, `.github/workflows/docs.yml`, `justfile`, `README.md` and this file. Don't edit these to make robot code work. A fork that changes framework files gets a merge conflict every time HWW updates the same lines. If HWW has a bug or is missing something, say so plainly and suggest raising it with HWW. If the team needs it today, work around it in their own code, and say that it's a workaround.
 - **The FTC SDK's:** `FtcRobotController/`. Don't edit it.
 
@@ -60,7 +60,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 - One class holds every mechanism, with a constructor that takes a `RobotContext`. Extend `PedroRobot` if the robot drives with Pedro, otherwise `Robot`.
 - A mechanism works in its own units. Logic that needs the field, such as aiming at a goal, goes in the robot class as a method that returns a command.
 - A new robot is built for every opmode run. Don't keep robot state in `static` fields.
-- For an auto-to-teleop handoff, see [Between opmodes](docs/between-opmodes.md#share-the-configuration). Share one `static final MatchStateConfig<Chip>` configuration. Return that same object from `matchStateConfig()` in both opmodes. Keep practice opmodes opted out. Use `pose()`, `position(...)` for a relative control or `value(...)` for simple data. Getters run each active auto loop and setters run during teleop INIT. Never carry hardware, targets or motor powers across runs.
+- For an auto-to-teleop handoff, see [Between opmodes](docs/between-opmodes.md#share-the-configuration). Share one `static final MatchStateConfig<MyRobot>` configuration. Return that same object from `matchStateConfig()` in both opmodes. Keep practice opmodes opted out. Use `pose()`, `position(...)` for a relative control or `value(...)` for simple data. Getters run each active auto loop and setters run during teleop INIT. Never carry hardware, targets or motor powers across runs.
 
 **Hardware and controls**
 

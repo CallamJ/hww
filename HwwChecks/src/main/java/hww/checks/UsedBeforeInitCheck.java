@@ -37,7 +37,7 @@ import javax.tools.Diagnostic;
  * {@code gamepad2} during opmode construction. The SDK constructs the opmode before HWW initializes these
  * fields. Accessing them at that point can cause a {@code NullPointerException} before HWW starts.
  * <pre>{@code
- * public class MyTeleOp extends RobotTeleOp<Chip> {
+ * public class MyTeleOp extends RobotTeleOp<MyRobot> {
  *     SmartMotor lift = hardware.motor("lift");
  * }</pre>
  * The compiler reports the access at the source line.

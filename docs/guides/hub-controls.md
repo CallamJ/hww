@@ -31,13 +31,13 @@ intake = hardware.motor("intake").hubVelocityControl()
 
 Configure two motors named `lift` and `intake` and connect both encoders. The lift uses a 312 RPM Yellow Jacket with a 38 mm spool. The intake uses a REV Core Hex. Adjust the gearing, power, heights and speed for your hardware.
 
-Create `HubControlTeleOp.java` in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`.
+Create `HubControlTeleOp.java` in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`.
 
 <details markdown="1">
 <summary>Full file · HubControlTeleOp.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;

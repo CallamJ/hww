@@ -9,7 +9,7 @@ import java.lang.reflect.TypeVariable;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Builds the robot an opmode names in {@code extends RobotTeleOp<Chip>} or {@code RobotAuto<Chip>}. */
+/** Builds the robot an opmode names in {@code extends RobotTeleOp<MyRobot>} or {@code RobotAuto<MyRobot>}. */
 final class Robots {
     private Robots() {
     }

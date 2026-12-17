@@ -9,8 +9,8 @@ In the [robot configuration](../between-opmodes.md#share-the-configuration), add
 Use `import static dev.cjomaa.hww.core.MatchStatePolicy.Decision.*;` for the decision constants.
 
 ```java
-public static final MatchStateConfig<Chip> MATCH =
-        MatchStateConfig.builder(Chip.class)
+public static final MatchStateConfig<MyRobot> MATCH =
+        MatchStateConfig.builder(MyRobot.class)
                 .pose()
                 .policy((snapshot, next) -> {
                     if (snapshot.autoRunSeconds() < 5) return DISCARD;

@@ -22,13 +22,18 @@
 
 <h2 align="center">I've got 99 Lines but config names ain't one...</h2>
 
-Control a competition ready robot in 99 lines: [`Chip.java`](docs/examples/Chip.java) controls a robot with a lift, a claw and a Pedro Pathing drivetrain.
+[`MyRobot.java`](docs/examples/MyRobot.java) controls a robot with a lift, a claw and a Pedro Pathing drivetrain, all with just 99 lines of code.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/anatomy-dark.svg">
-    <img src="docs/assets/readme/anatomy-light.svg" width="830" alt="Chip.java devotes 18 lines to the package and imports, 35 to the robot, 14 to autonomous, 23 to teleop and 9 to opmode registration.">
+    <img src="docs/assets/readme/anatomy-light.svg" width="830" alt="MyRobot.java devotes 18 lines to the package and imports, 35 to the robot, 14 to autonomous, 23 to teleop and 9 to opmode registration.">
   </picture>
+</p>
+
+<p align="center">
+  <img src="docs/assets/readme/ports.png" width="596" alt="Lines 29 to 36 of MyRobot.java. The claw is hardware().controlHub().servo(2) and the lift starts from hardware().expansionHub().motor(0), so each is found by the hub port it is plugged into."><br>
+  <em>MyRobot finds its claw and lift by hub port, so neither needs a name in the robot configuration.</em>
 </p>
 
 <p align="center">
@@ -36,7 +41,7 @@ Control a competition ready robot in 99 lines: [`Chip.java`](docs/examples/Chip.
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/field-dark.svg">
     <img src="docs/assets/readme/field-light.svg" width="500" alt="Top view of the field. The red path runs through the poses written in the routine. The blue path is its mirror image across the line y = 0.">
   </picture><br>
-  <em>Chip’s autonomous routine defines the red path. HWW mirrors each waypoint and heading for blue.</em>
+  <em>MyRobot’s autonomous routine defines the red path. HWW mirrors each waypoint and heading for blue.</em>
 </p>
 
 ## Get started

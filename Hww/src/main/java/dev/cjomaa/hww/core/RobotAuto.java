@@ -13,7 +13,7 @@ import java.util.Objects;
  * builds and schedules {@link #routine()}. The routine can use selections made in {@link #onInitLoop()}.
  * Telemetry reports its elapsed time.
  * <pre>{@code
- * public abstract class FarAuto extends RobotAuto<Chip> {
+ * public abstract class FarAuto extends RobotAuto<MyRobot> {
  *     static final Pose START = new Pose(-63, 12, 0), SCORING = new Pose(-24, 24, 45);   // red's
  *
  *     @Override protected Pose startPose() { return robot.fromRed(START); }
@@ -74,7 +74,7 @@ public abstract class RobotAuto<R extends Robot> extends OpModeCore {
     protected abstract Command routine();
 
     /**
-     * Return a shared configuration such as {@code Chip.MATCH} to pass measurements to the next
+     * Return a shared configuration such as {@code MyRobot.MATCH} to pass measurements to the next
      * teleop. Called once at INIT. The default is null, which disables sampling.
      */
     protected MatchStateConfig<R> matchStateConfig() {

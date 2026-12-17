@@ -1,6 +1,6 @@
 # Write your first teleop
 
-Start with a new Java class in the `org.firstinspires.ftc.teamcode.core.implementations` package of your [HWW project](team-repo.md).
+Start with a new Java class in the `org.firstinspires.ftc.teamcode` package of your [HWW project](team-repo.md).
 
 Next, extend [TeleOpCore](reference/tele-op-core.md). Here’s an example with a class named `FirstTeleOp`.
 
@@ -80,7 +80,7 @@ protected void onTick() {
 <summary>Full file · FirstTeleOp.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.cjomaa.hww.core.TeleOpCore;

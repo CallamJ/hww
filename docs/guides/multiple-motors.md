@@ -28,13 +28,13 @@ A group supports software position and velocity control. A servo group requires 
 
 Configure `liftLeft` and `liftRight` as motors on a common shaft. The sample uses two opposing 435 RPM Yellow Jackets and a 1.5-inch spool. Adjust the directions, gearing, gains, gravity feedforward and presets for your mechanism.
 
-Create `MotorGroupTeleOp.java` in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`.
+Create `MotorGroupTeleOp.java` in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`.
 
 <details markdown="1">
 <summary>Full file · MotorGroupTeleOp.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;

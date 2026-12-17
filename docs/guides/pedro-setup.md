@@ -4,15 +4,15 @@ Extend [PedroRobot](../reference/pedro-robot.md) to get `robot.drive` and automa
 
 ## Configure the follower
 
-1. Set motor names, directions and odometry in `drive/pedroPathing/Constants.java`. The default configuration uses four mecanum motors named `LFront`, `RFront`, `LRear` and `RRear` and a goBILDA Pinpoint named `pinpoint`.
+1. Set motor names, directions and odometry in `pedro/Constants.java`. The default configuration uses four mecanum motors named `LFront`, `RFront`, `LRear` and `RRear` and a goBILDA Pinpoint named `pinpoint`.
 2. Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning). Save the results in [HWW's `Constants.java`](../tools.md#tuning-the-drive) and keep `globalDistanceUnit` in inches.
 3. Keep the robot still during INIT. The supplied Pinpoint setup recalibrates the IMU, which takes about half a second.
 
 ## Build the robot
 
 ```java
-public class Chip extends PedroRobot {
-    public Chip(RobotContext context) {
+public class MyRobot extends PedroRobot {
+    public MyRobot(RobotContext context) {
         super(context, Constants::create);
     }
 }

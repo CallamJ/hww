@@ -7,10 +7,10 @@ Define devices and mechanisms once in a [Robot](reference/robot.md) subclass. HW
 The constructor takes one [RobotContext](reference/robot-context.md). Initialize devices with `hardware()` and expose them through `public final` fields.
 
 ```java
-public class Chip extends Robot {
+public class MyRobot extends Robot {
     public final SmartMotor intake;
 
-    public Chip(RobotContext context) {
+    public MyRobot(RobotContext context) {
         super(context);
         intake = hardware().motor("intake");
     }
@@ -21,7 +21,7 @@ For Pedro Pathing, extend [PedroRobot](reference/pedro-robot.md) and call `super
 
 ## Using it in opmodes
 
-Extend `RobotTeleOp<Chip>` or `RobotAuto<Chip>` and [select an alliance](guides/alliances.md). In teleop, use the robot field from `onTick()`.
+Extend `RobotTeleOp<MyRobot>` or `RobotAuto<MyRobot>` and [select an alliance](guides/alliances.md). In teleop, use the robot field from `onTick()`.
 
 ```java
 robot.intake.setPower(gamepad1.rightTrigger);
@@ -71,9 +71,9 @@ public static class TankBot extends Robot {
 
 | Message | What to fix |
 | --- | --- |
-| `... needs to name its robot: extends RobotTeleOp<YourRobot>` | Give the base class your robot: `extends RobotTeleOp<Chip>` |
-| `Chip needs a constructor taking a RobotContext` | Add `public Chip(RobotContext context) { super(context); ... }`. A robot class nested inside another class must be `static` |
-| `... names Chip as its robot, but Chip is abstract` | Name a robot class that isn't abstract |
+| `... needs to name its robot: extends RobotTeleOp<YourRobot>` | Give the base class your robot: `extends RobotTeleOp<MyRobot>` |
+| `MyRobot needs a constructor taking a RobotContext` | Add `public MyRobot(RobotContext context) { super(context); ... }`. A robot class nested inside another class must be `static` |
+| `... names MyRobot as its robot, but MyRobot is abstract` | Name a robot class that isn't abstract |
 | `... doesn't say which alliance it plays for` | Add `implements RedAlliance` or `implements BlueAlliance`, or override `alliance()` |
 | `... doesn't say how the field maps between alliances` | Override `fieldSymmetry()` in the robot |
 | `... doesn't say which way its drivers face` | Override `redDriverHeading()` in the robot |

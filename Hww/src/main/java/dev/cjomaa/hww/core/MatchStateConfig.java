@@ -15,7 +15,7 @@ import java.util.function.Function;
 /**
  * Defines which measurements HWW samples in auto and restores in teleop. Declare once in the robot class.
  * <pre>{@code
- * public static final MatchStateConfig<Chip> MATCH = MatchStateConfig.builder(Chip.class)
+ * public static final MatchStateConfig<MyRobot> MATCH = MatchStateConfig.builder(MyRobot.class)
  *         .pose()
  *         .position("Lift (in)", r -> r.lift)
  *         .value("Count", r -> r.count, (r, n) -> r.count = n)

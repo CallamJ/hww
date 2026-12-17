@@ -1,8 +1,8 @@
 # Commands for working on HWW. Run `just` to list them. Get just from https://just.systems
 #
 # The robot and check recipes call Gradle, and extra arguments go straight to it: `just build --offline`.
-# The docs recipes and `just gif` run in a Python virtual environment, .venv, which they create the
-# first time. `just preview` needs Node.js.
+# The docs recipes, `just gif` and `just ports` run in a Python virtual environment, .venv, which they
+# create the first time. `just preview` needs Node.js, and `just install` needs adb on the PATH.
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
@@ -10,7 +10,7 @@ gradlew := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
 system_python := if os_family() == "windows" { "python" } else { "python3" }
 python := if os_family() == "windows" { "./.venv/Scripts/python.exe" } else { "./.venv/bin/python" }
 
-# The animation's bytes depend on the Pillow version, so it is pinned here.
+# The bytes of the animation and the ports picture depend on the Pillow version, so it is pinned here.
 pillow := "pillow==13.0.0"
 
 [private]
@@ -27,10 +27,12 @@ build *args:
 deploy *args:
     {{ gradlew }} :TeamCode:deploySloth {{ args }}
 
-# Install the whole app on the connected robot. It doesn't start the app, which Android Studio does.
+# Install the whole app on the connected robot and start it, as Android Studio's TeamCode button does.
 [group('robot')]
 install *args:
+    adb get-state
     {{ gradlew }} :TeamCode:removeSlothRemote :TeamCode:installDebug {{ args }}
+    adb shell am start -n com.qualcomm.ftcrobotcontroller/org.firstinspires.ftc.robotcontroller.internal.PermissionValidatorWrapper -a android.intent.action.MAIN -c android.intent.category.LAUNCHER
 
 # Format Hww's Java with Spotless.
 [group('checks')]
@@ -65,10 +67,15 @@ docs: venv
 docs-serve *args: venv
     {{ python }} -m zensical serve {{ args }}
 
-# Redraw the README's anatomy and field figures from docs/examples/Chip.java.
+# Redraw the README's anatomy and field figures from docs/examples/MyRobot.java.
 [group('readme')]
 figures:
     {{ system_python }} scripts/build_readme_figures.py
+
+# Redraw the README's picture of MyRobot's port lookups from docs/examples/MyRobot.java.
+[group('readme')]
+ports *args: venv
+    {{ python }} scripts/build_readme_ports.py {{ args }}
 
 # Redraw the README's animation from the files in docs/examples/score/.
 [group('readme')]

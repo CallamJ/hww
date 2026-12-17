@@ -12,10 +12,10 @@ import java.util.Objects;
  * calls the constructor that accepts a {@link RobotContext} to create a new instance for this run. Hardware
  * lookup failures identify the missing device before {@code onInitialize()} runs.
  * <pre>{@code
- * public class Chip extends PedroRobot {          // or Robot, without Pedro
+ * public class MyRobot extends PedroRobot {          // or Robot, without Pedro
  *     public final SmartMotor intake;
  *
- *     public Chip(RobotContext context) {
+ *     public MyRobot(RobotContext context) {
  *         super(context, Constants::create);
  *         intake = hardware().motor("intake");
  *     }
@@ -23,7 +23,7 @@ import java.util.Objects;
  *     @Override protected FieldSymmetry fieldSymmetry() { return FieldSymmetry.MIRROR_Y; }
  * }
  *
- * public abstract class MainTeleOp extends RobotTeleOp<Chip> { ... }   // robot.intake, robot.drive.lineTo(..)
+ * public abstract class MainTeleOp extends RobotTeleOp<MyRobot> { ... }   // robot.intake, robot.drive.lineTo(..)
  * }</pre>
  * Mechanisms operate in their own units, such as degrees or inches. Commands that depend on the field
  * position or alliance can use {@link #getPose()} and {@link #getAlliance()} here and declare the mechanisms

@@ -9,8 +9,8 @@ Import `dev.cjomaa.hww.core.MatchStateConfig` in the robot class. This configura
 ```java
 private int collected;
 
-public static final MatchStateConfig<Chip> MATCH =
-        MatchStateConfig.builder(Chip.class)
+public static final MatchStateConfig<MyRobot> MATCH =
+        MatchStateConfig.builder(MyRobot.class)
                 .pose()
                 .position("Lift (in)", r -> r.lift)
                 .value("Collected", r -> r.collected, (r, n) -> r.collected = n)
@@ -18,7 +18,7 @@ public static final MatchStateConfig<Chip> MATCH =
                 .build();
 ```
 
-Return `Chip.MATCH` from [both opmodes](../between-opmodes.md#share-the-configuration). Each getter runs after commands and controls in every active auto loop. Each setter runs once on the new robot at teleop INIT.
+Return `MyRobot.MATCH` from [both opmodes](../between-opmodes.md#share-the-configuration). Each getter runs after commands and controls in every active auto loop. Each setter runs once on the new robot at teleop INIT.
 
 ## Nothing is held at first
 

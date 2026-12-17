@@ -51,7 +51,7 @@ A sequence reserves all the mechanisms its commands require until it ends. Here 
 <summary>Full file · SharedRobot.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import dev.cjomaa.hww.commands.Command;
@@ -125,7 +125,7 @@ protected void onTick() {
 <summary>Full file · SharedTeleOp.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.cjomaa.hww.core.RedAlliance;
@@ -176,7 +176,7 @@ public class SharedAuto extends RobotAuto<SharedRobot> implements RedAlliance {
 <summary>Full file · SharedAuto.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import dev.cjomaa.hww.commands.Command;

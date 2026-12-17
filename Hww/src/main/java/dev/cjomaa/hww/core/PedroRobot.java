@@ -13,8 +13,8 @@ import java.util.function.Function;
  * follower with the supplied factory. HWW updates the follower in every init and active loop, before
  * {@link #update()} runs in active loops.
  * <pre>{@code
- * public class Chip extends PedroRobot {
- *     public Chip(RobotContext context) {
+ * public class MyRobot extends PedroRobot {
+ *     public MyRobot(RobotContext context) {
  *         super(context, Constants::create);
  *         ...
  *     }

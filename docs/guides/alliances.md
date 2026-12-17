@@ -4,7 +4,7 @@ Use one opmode class for the shared routine and register a separate Driver Stati
 
 ## Register both entries
 
-Place these two classes inside an abstract `MainTeleOp` that extends `RobotTeleOp<Chip>`.
+Place these two classes inside an abstract `MainTeleOp` that extends `RobotTeleOp<MyRobot>`.
 
 ```java
 @TeleOp(name = "Red TeleOp")

@@ -2,7 +2,7 @@
 
 An autonomous routine can use the same route on both alliances. This example defines three poses on red and uses field symmetry to calculate the blue route. The robot drives to a waypoint, pauses for half a second and continues to a parking position.
 
-For your drivetrain, [Pedro Pathing’s tuning guide](https://pedropathing.com/docs/pathing/tuning) covers the [settings](../tools.md#tuning-the-drive) in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drive/pedroPathing/Constants.java`. The supplied configuration uses motors `LFront`, `RFront`, `LRear`, `RRear` and a goBILDA Pinpoint named `pinpoint`.
+For your drivetrain, [Pedro Pathing’s tuning guide](https://pedropathing.com/docs/pathing/tuning) covers the [settings](../tools.md#tuning-the-drive) in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java`. The supplied configuration uses motors `LFront`, `RFront`, `LRear`, `RRear` and a goBILDA Pinpoint named `pinpoint`.
 
 ## The Pedro robot class
 
@@ -35,11 +35,11 @@ protected FieldSymmetry fieldSymmetry() {
 <summary>Full file · PathRobot.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import dev.cjomaa.hww.core.PedroRobot;
 import dev.cjomaa.hww.core.RobotContext;
-import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import dev.cjomaa.hww.utilities.FieldSymmetry;
 
 public class PathRobot extends PedroRobot {
@@ -117,7 +117,7 @@ For a route without a pause, you can [chain the segments](../driving.md#chain-se
 <summary>Full file · PathAuto.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import dev.cjomaa.hww.commands.Command;

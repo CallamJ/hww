@@ -9,7 +9,7 @@ import java.util.Objects;
  * eligible measurements from {@link #matchStateConfig()} before {@link #onInitialize()}. A restored pose
  * takes precedence over {@link #startPose()}.
  * <pre>{@code
- * public abstract class MainTeleOp extends RobotTeleOp<Chip> {
+ * public abstract class MainTeleOp extends RobotTeleOp<MyRobot> {
  *     @Override protected void onInitialize() {
  *         setDefault(robot.drive.fieldCentric(() -> -gamepad1.leftStickY, () -> -gamepad1.leftStickX, () -> -gamepad1.rightStickX));
  *     }

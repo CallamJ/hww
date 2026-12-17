@@ -24,13 +24,13 @@ The initial encoder count has no known relationship to the lower stop. A lower t
 
 Configure a motor named `lift` and a touch sensor named `bottom`. This example uses a 312 RPM Yellow Jacket and a 1.5-inch spool. Positive power must raise the lift and increase its measured position. Check the switch reading and motor direction. Choose power, gains and heights for your mechanism.
 
-Save the file in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`.
+Save the file in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`.
 
 <details markdown="1">
 <summary>Full file · HomeExample.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;

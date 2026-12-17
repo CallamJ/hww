@@ -7,8 +7,8 @@ Return the same [MatchStateConfig](reference/match-state-config.md) from autonom
 In the robot class, declare a shared field for the pose.
 
 ```java
-public static final MatchStateConfig<Chip> MATCH =
-        MatchStateConfig.builder(Chip.class)
+public static final MatchStateConfig<MyRobot> MATCH =
+        MatchStateConfig.builder(MyRobot.class)
                 .pose()
                 .build();
 ```
@@ -17,12 +17,12 @@ Override `matchStateConfig()` in both [RobotAuto](reference/robot-auto.md#matchs
 
 ```java
 @Override
-protected MatchStateConfig<Chip> matchStateConfig() {
-    return Chip.MATCH;
+protected MatchStateConfig<MyRobot> matchStateConfig() {
+    return MyRobot.MATCH;
 }
 ```
 
-> **Build once.** Both opmodes must return `Chip.MATCH`. Calling `build()` twice produces incompatible configurations, even with identical settings.
+> **Build once.** Both opmodes must return `MyRobot.MATCH`. Calling `build()` twice produces incompatible configurations, even with identical settings.
 
 ## Verify the restore at INIT
 

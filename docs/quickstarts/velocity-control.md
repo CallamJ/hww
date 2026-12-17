@@ -99,7 +99,7 @@ display.show("Measured", flywheel::getVelocity, "RPM");
 <summary>Full file · VelocityTeleOp.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.cjomaa.hww.core.TeleOpCore;

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="560" viewBox="0 0 560 560" role="img" aria-labelledby="t d">
   <title id="t">One autonomous routine on both alliances</title>
-  <desc id="d">A top view of the field. The red path runs through the poses written in Chip.java: (-60, 12, 0), (-24, 24, 45), (-12, 48, 90). The blue path is the same routine mapped by FieldSymmetry.MIRROR_Y: (-60, -12, 0), (-24, -24, -45), (-12, -48, -90).</desc>
-  <!-- Made by scripts/build_readme_figures.py from docs/examples/Chip.java. Don't edit by hand. -->
+  <desc id="d">A top view of the field. The red path runs through the poses written in MyRobot.java: (-60, 12, 0), (-24, 24, 45), (-12, 48, 90). The blue path is the same routine mapped by FieldSymmetry.MIRROR_Y: (-60, -12, 0), (-24, -24, -45), (-12, -48, -90).</desc>
+  <!-- Made by scripts/build_readme_figures.py from docs/examples/MyRobot.java. Don't edit by hand. -->
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif; font-size: 16px; fill: #fff9f3; }
     .pose { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 17px; }
@@ -34,7 +34,7 @@
   <text class="soft" x="110" y="123.5">x</text>
   <text class="soft" x="63" y="72" text-anchor="middle">y</text>
 
-  <!-- Red: the poses as Chip.java writes them. -->
+  <!-- Red: the poses as MyRobot.java writes them. -->
   <path class="red line" d="M70 238L196 196L238 112"/>
   <circle class="red dot" cx="70" cy="238" r="4"/>
   <g class="red" transform="translate(70 238) rotate(0)"><rect x="-31.5" y="-31.5" width="63" height="63" rx="6"/><path class="nose" d="M0 0H31.5"/></g>

@@ -2,7 +2,7 @@
 
 In field-centric driving, pushing the left stick forward moves the robot away from the drivers, even after the robot turns. HWW uses two headings to calculate that movement. One comes from the robot’s localizer. The other describes which way the drivers face.
 
-For your drivetrain, [Pedro Pathing’s tuning guide](https://pedropathing.com/docs/pathing/tuning) covers the [settings](../tools.md#tuning-the-drive) in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drive/pedroPathing/Constants.java`. The supplied configuration uses motors `LFront`, `RFront`, `LRear`, `RRear` and a goBILDA Pinpoint named `pinpoint`.
+For your drivetrain, [Pedro Pathing’s tuning guide](https://pedropathing.com/docs/pathing/tuning) covers the [settings](../tools.md#tuning-the-drive) in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedro/Constants.java`. The supplied configuration uses motors `LFront`, `RFront`, `LRear`, `RRear` and a goBILDA Pinpoint named `pinpoint`.
 
 ## The Pedro robot class
 
@@ -40,11 +40,11 @@ protected double redDriverHeading() {
 <summary>Full file · DriveRobot.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import dev.cjomaa.hww.core.PedroRobot;
 import dev.cjomaa.hww.core.RobotContext;
-import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import dev.cjomaa.hww.utilities.FieldSymmetry;
 
 public class DriveRobot extends PedroRobot {
@@ -118,7 +118,7 @@ protected void onInitLoop() {
 <summary>Full file · FieldCentricTeleOp.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.cjomaa.hww.core.BlueAlliance;

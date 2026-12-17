@@ -25,9 +25,9 @@ private void aimAtMarker() {
 
 ## Configure the robot
 
-Configure the motor as `yaw` and the servo as `pitch`. Configure the drivetrain motors, directions and odometry in `drive/pedroPathing/Constants.java`. HWW's supplied configuration uses `LFront`, `RFront`, `LRear`, `RRear` and a goBILDA Pinpoint named `pinpoint`. Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning) and save the results in [HWW's `Constants.java`](../tools.md#tuning-the-drive).
+Configure the motor as `yaw` and the servo as `pitch`. Configure the drivetrain motors, directions and odometry in `pedro/Constants.java`. HWW's supplied configuration uses `LFront`, `RFront`, `LRear`, `RRear` and a goBILDA Pinpoint named `pinpoint`. Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning) and save the results in [HWW's `Constants.java`](../tools.md#tuning-the-drive).
 
-Replace the marker coordinates, gearing, limits, gain and servo calibration with values for your robot. Create both files in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/core/implementations/`.
+Replace the marker coordinates, gearing, limits, gain and servo calibration with values for your robot. Create both files in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`.
 
 Set `startPose()` to the robot's measured [starting pose](../concepts/state-lifetime.md#the-robots-position). The example starts at the field center facing +x on red. To use the blue marker, change `RedAlliance` to `BlueAlliance` in the import and class declaration.
 
@@ -35,13 +35,13 @@ Set `startPose()` to the robot's measured [starting pose](../concepts/state-life
 <summary>Full file · CameraBot.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.commands.Commands;
 import dev.cjomaa.hww.core.PedroRobot;
 import dev.cjomaa.hww.core.RobotContext;
-import org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 import dev.cjomaa.hww.hardware.PositionControl;
 import dev.cjomaa.hww.hardware.SmartServo;
 import dev.cjomaa.hww.hardware.Travel;
@@ -101,7 +101,7 @@ public class CameraBot extends PedroRobot {
 <summary>Full file · CameraDriver.java</summary>
 
 ```java
-package org.firstinspires.ftc.teamcode.core.implementations;
+package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import dev.cjomaa.hww.core.RedAlliance;

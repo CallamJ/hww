@@ -1,8 +1,8 @@
 # Constants
 
-`org.firstinspires.ftc.teamcode.drive.pedroPathing.Constants`
+`org.firstinspires.ftc.teamcode.pedro.Constants`
 
-Robot-specific Pedro configuration in `drive/pedroPathing/Constants.java`. Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning) to configure `drivetrainConfig`, `localizerConfig` and `foresightConfig`. Keep the distance unit in inches for [Pose](pose.md) conversion.
+Robot-specific Pedro configuration in `pedro/Constants.java`. Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning) to configure `drivetrainConfig`, `localizerConfig` and `foresightConfig`. Keep the distance unit in inches for [Pose](pose.md) conversion.
 
 ## Methods
 

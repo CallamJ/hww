@@ -1,8 +1,8 @@
 # Tuning
 
-`org.firstinspires.ftc.teamcode.drive.pedroPathing.Tuning`
+`org.firstinspires.ftc.teamcode.pedro.Tuning`
 
-HWW registers these AutoTune procedures in `drive/pedroPathing/Tuning.java`. Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning) for the setup and calibration sequence.
+HWW registers these AutoTune procedures in `pedro/Tuning.java`. Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning) for the setup and calibration sequence.
 
 ## Methods
 

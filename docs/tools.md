@@ -52,7 +52,7 @@ Copy the final values back into source code. Edits in Panels apply to the runnin
 
 Follow [Pedro Pathing's tuning guide](https://pedropathing.com/docs/pathing/tuning) for the AutoTune procedures. HWW already registers the three tuners for its default setup in [Tuning.java](reference/tuning.md). Skip the steps that add those same methods.
 
-After each procedure, copy the generated settings into the matching field in [`drive/pedroPathing/Constants.java`](reference/constants.md). Keep HWW's field names and set `globalDistanceUnit` to `DistanceUnit.INCH`.
+After each procedure, copy the generated settings into the matching field in [`pedro/Constants.java`](reference/constants.md). Keep HWW's field names and set `globalDistanceUnit` to `DistanceUnit.INCH`.
 
 | Pedro tuning instructions, in order | HWW field |
 | --- | --- |
