@@ -64,36 +64,23 @@ public class MultiAprilTagReader {
         return out.stream().distinct().collect(Collectors.toList());
     }
 
-    /**
-     * @return the robot's field pose from the first detection in camera order, or
-     * {@link Optional#empty()} if all detection lists are empty.
-     * @see Detection#getRobotPose()
-     */
+    /** @return the first available single-tag field pose in camera order, or an empty optional. */
     public Optional<Pose> getFirstPose() {
-        try {
-            Detection detection = getAllUniqueDetections().get(0);
-            Pose localization = detection.getRobotPose();
-
-            return Optional.of(localization);
-        } catch (IndexOutOfBoundsException e) {
-            return Optional.empty();
+        for (int i = 0; i < processors.size(); i++) {
+            Optional<Pose> pose = getFirstPose(i);
+            if (pose.isPresent()) {
+                return pose;
+            }
         }
+        return Optional.empty();
     }
 
-    /**
-     * @return the robot's field pose from the first tag detected by camera {@code cameraNum}
-     * (zero-based), or {@link Optional#empty()} if the index is out of range or the list is empty.
-     * @see Detection#getRobotPose()
-     */
+    /** @return the first single-tag field pose for this camera, or an empty optional for no pose or invalid index. */
     public Optional<Pose> getFirstPose(int cameraNum) {
-        try {
-            Detection detection = getDetections(cameraNum).get(0);
-            Pose localization = detection.getRobotPose();
-
-            return Optional.of(localization);
-        } catch (IndexOutOfBoundsException e) {
+        if (cameraNum < 0 || cameraNum >= processors.size()) {
             return Optional.empty();
         }
+        return Detection.firstPose(getDetections(cameraNum));
     }
 
     public List<Detection> getDetections(int cameraNum) {

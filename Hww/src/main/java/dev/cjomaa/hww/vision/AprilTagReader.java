@@ -62,25 +62,11 @@ public class AprilTagReader {
         }
     }
 
-    /**
-     * @return the robot's field pose from the first detected tag, or {@link Optional#empty()}
-     * if the detection list is empty.
-     * @see Detection#getRobotPose()
-     */
+    /** @return the first available single-tag field pose in detection order, or an empty optional. */
     public Optional<Pose> getFirstPose() {
-        try {
-            Detection detection = getDetections().get(0);
-            Pose localization = detection.getRobotPose();
-
-            return Optional.of(localization);
-        } catch (IndexOutOfBoundsException e) {
-            return Optional.empty();
-        }
+        return Detection.firstPose(getDetections());
     }
 
-    /**
-     * @return the detections found by the processor.
-     */
     public List<Detection> getDetections() {
         return aprilTag.getDetections().stream().map(Detection::new).collect(Collectors.toList());
     }

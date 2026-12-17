@@ -52,5 +52,5 @@ No configuration is necessary on the control hub for the lift and claw, since it
 3. [Write your first teleop](https://callamj.github.io/hww/getting-started/) in `TeamCode`.
 
 <p align="center">
-  <sub>Built on <a href="LICENSE-FIRST">FTC SDK 11.2.0</a> and Pedro Pathing 3 · <a href="LICENSE">MIT License</a> · <a href="NOTICE">License scope</a></sub>
+  <sub>Built on <a href="LICENSE-FIRST">FTC SDK 12.0.0</a> and Pedro Pathing 3 · <a href="LICENSE">MIT License</a> · <a href="NOTICE">License scope</a></sub>
 </p>

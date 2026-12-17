@@ -21,9 +21,9 @@ java {
 }
 
 dependencies {
-    // Lint's version is the Android Gradle Plugin's plus 23: AGP 8.7.0 goes with lint 31.7.0.
+    // Lint's version is the Android Gradle Plugin's plus 23: AGP 8.13.2 goes with lint 31.13.2.
     // Change the two together (the plugin's version is in the root build.gradle).
-    compileOnly 'com.android.tools.lint:lint-api:31.7.0'
+    compileOnly 'com.android.tools.lint:lint-api:31.13.2'
 }
 
 jar {

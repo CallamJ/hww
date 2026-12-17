@@ -1,3 +1,5 @@
+apply plugin: 'com.android.application'
+
 //
 // build.gradle in TeamCode
 //
@@ -15,8 +17,7 @@
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 
-// Sloth must be applied AFTER build.common.gradle because that file applies
-// the Android plugin and creates AndroidComponentsExtension.
+// Apply Sloth after the Android plugin creates AndroidComponentsExtension.
 apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 
 android {

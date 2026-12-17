@@ -10,23 +10,32 @@ SmartCamera camera = hardware.camera("Webcam 1", cameraOnRobot);
 AprilTagReader tags = new AprilTagReader(camera);
 
 for (Detection tag : tags.getDetections()) {
-    int id = tag.getId();
-    Pose robotOnField = tag.getRobotPose();
+    if (tag.isCluster()) {
+        String target = tag.getName();
+    } else {
+        int id = tag.getId();
+    }
 }
-Optional<Pose> firstPose = tags.getFirstPose();      // the robot's pose from the first tag seen, if any
+Optional<Pose> firstPose = tags.getFirstPose();
 ```
 
 The first three lines configure the reader. The remaining lines illustrate per-loop access. The SDK's camera mounting axes differ from the robot axes used by [Pose](../poses.md). In the mounting pose, x points right, y forward and z up. For a forward-facing camera yaw is zero. HWW subtracts 90° from pitch before passing the pose to the processor, so zero input pitch describes a level camera.
 
+## Identify a target
+
+The SDK can report several AprilTags as one cluster. Single tags have numeric IDs. Clusters use names and all return `-1` from `getId()`. For aiming, `tag.getRaw().ftcPose` gives the target pose relative to the camera when available.
+
 ## Check a field pose
 
-[AprilTagReader.getFirstPose](../reference/april-tag-reader.md#getfirstpose) returns an empty optional when no tag is detected. A visible tag can still lack SDK library metadata or a usable robot pose. Name and ID access require metadata. A missing robot pose can cause `getRobotPose()` or `getFirstPose()` to throw.
+**BIOBUZZ clusters move.** Their position cannot establish the robot’s absolute field position. [FIRST’s SDK 12 release notes](https://github.com/FIRST-Tech-Challenge/FtcRobotController/blob/v12.0/README.md#version-120-20260907-090034) describe the current tag library.
+
+[AprilTagReader.getFirstPose](../reference/april-tag-reader.md#getfirstpose) skips clusters and tags without a robot pose. It returns an empty optional if none qualify. For a particular detection, check [hasFieldPose()](../reference/detection.md#hasfieldpose) before calling `getRobotPose()`.
 
 [Detection.getRobotPose](../reference/detection.md#getrobotpose) converts the SDK estimate to inches and degrees and adds 180° to yaw. This correction still needs verification on a robot. Compare a known position and heading before using the result for localization.
 
 ## Multiple webcams
 
-[MultiAprilTagReader](../reference/multi-april-tag-reader.md) reads cameras in the supplied order. Verify preview support on your robot. The implementation records an unresolved multi-camera preview problem. If a tag can appear in two views, group results by ID before counting unique tags.
+[MultiAprilTagReader](../reference/multi-april-tag-reader.md) reads cameras in the supplied order. Verify preview support on your robot. The implementation records an unresolved multi-camera preview problem. `getAllUniqueDetections()` keeps the first observation of each tag ID or cluster name.
 
 ## Read a color
 

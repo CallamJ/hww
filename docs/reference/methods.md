@@ -233,7 +233,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `getProcessors` | [MultiAprilTagReader](multi-april-tag-reader.md#getprocessors) |
 | `getPulseWidthMicros` | [GoBildaLEDIndicator](go-bilda-led-indicator.md#getpulsewidthmicros) |
 | `getPythonOutput` | [LimelightResult](limelight-result.md#getpythonoutput) |
-| `getRaw` | [Barcode](barcode.md#getraw) · [ColorTarget](color-target.md#getraw) · [Fiducial](fiducial.md#getraw) · [LimelightResult](limelight-result.md#getraw) · [NeuralClassification](neural-classification.md#getraw) · [NeuralDetection](neural-detection.md#getraw) · [SmartAnalogInput](smart-analog-input.md#getraw) · [SmartCamera](smart-camera.md#getraw) · [SmartColorSensor](smart-color-sensor.md#getraw) · [SmartCRServo](smart-cr-servo.md#getraw) · [SmartDigitalChannel](smart-digital-channel.md#getraw) · [SmartGamepad](smart-gamepad.md#getraw) · [SmartLimelight3A](smart-limelight3-a.md#getraw) · [SmartMotor](smart-motor.md#getraw) · [SmartServo](smart-servo.md#getraw) · [SmartTouchSensor](smart-touch-sensor.md#getraw) · [WrappedDevice](wrapped-device.md#getraw) |
+| `getRaw` | [Barcode](barcode.md#getraw) · [ColorTarget](color-target.md#getraw) · [Detection](detection.md#getraw) · [Fiducial](fiducial.md#getraw) · [LimelightResult](limelight-result.md#getraw) · [NeuralClassification](neural-classification.md#getraw) · [NeuralDetection](neural-detection.md#getraw) · [SmartAnalogInput](smart-analog-input.md#getraw) · [SmartCamera](smart-camera.md#getraw) · [SmartColorSensor](smart-color-sensor.md#getraw) · [SmartCRServo](smart-cr-servo.md#getraw) · [SmartDigitalChannel](smart-digital-channel.md#getraw) · [SmartGamepad](smart-gamepad.md#getraw) · [SmartLimelight3A](smart-limelight3-a.md#getraw) · [SmartMotor](smart-motor.md#getraw) · [SmartServo](smart-servo.md#getraw) · [SmartTouchSensor](smart-touch-sensor.md#getraw) · [WrappedDevice](wrapped-device.md#getraw) |
 | `getRawAngle` | [AnalogEncoder](analog-encoder.md#getrawangle) · [RevPotentiometer](rev-potentiometer.md#getrawangle) |
 | `getRawVoltage` | [SmartAnalogInput](smart-analog-input.md#getrawvoltage) |
 | `getReading` | [SmartCameraColorSensor](smart-camera-color-sensor.md#getreading) |
@@ -301,7 +301,8 @@ Select a type to open its method description. Shared methods appear under the ba
 | `hardwareMap` | [Robot](robot.md#hardwaremap) · [RobotContext](robot-context.md#hardwaremap) |
 | `hasDetections` | [AprilTagReader](april-tag-reader.md#hasdetections) |
 | `hasDistanceSensing` | [SmartColorSensor](smart-color-sensor.md#hasdistancesensing) |
-| `hashCode` | [Pose](pose.md#hashcode) |
+| `hasFieldPose` | [Detection](detection.md#hasfieldpose) |
+| `hashCode` | [Detection](detection.md#hashcode) · [Pose](pose.md#hashcode) |
 | `hdHex` | [Rev](rev.md#hdhex) |
 | `heading` | [Pose](pose.md#heading) |
 | `headingDifferenceTo` | [Pose](pose.md#headingdifferenceto) |
@@ -335,6 +336,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `isBusy` | [HubPositionControl](hub-position-control.md#isbusy) · [HubVelocityControl](hub-velocity-control.md#isbusy) · [PositionControl](position-control.md#isbusy) · [VelocityControl](velocity-control.md#isbusy) |
 | `isCacheValid` | [HardwareCache](hardware-cache.md#iscachevalid) |
 | `isCameraDirection` | [SmartCamera](smart-camera.md#iscameradirection) |
+| `isCluster` | [Detection](detection.md#iscluster) |
 | `isConnected` | [SmartLimelight3A](smart-limelight3-a.md#isconnected) |
 | `isControlHub` | [Hub](hub.md#iscontrolhub) |
 | `isDone` | [Command](command.md#isdone) · [CommandBuilder](command-builder.md#isdone) · [DrivePath](drive-path.md#isdone) · [TeleOpDrive](tele-op-drive.md#isdone) |

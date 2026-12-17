@@ -18,7 +18,7 @@ Creates a processor and vision portal for each supplied camera.
 
 `List<Detection> getAllUniqueDetections()`
 
-Collects detections in camera order and applies Java stream `distinct()`. [Detection](detection.md) compares IDs but lacks a matching `hashCode()`. Repeated IDs can remain. Group by `getId()` if uniqueness matters.
+Keeps the first [detection](detection.md) of each single tag ID and each cluster name in camera order.
 
 ### getFirstPose
 
@@ -26,7 +26,7 @@ Collects detections in camera order and applies Java stream `distinct()`. [Detec
 
 `Optional<Pose> getFirstPose(int cameraNum)`
 
-Returns the first detection's robot pose across all cameras or on the specified camera. No detection yields an empty optional. The first tag must have a usable pose.
+Returns the first available single-tag field pose in camera order or on the specified camera. Returns an empty optional for an invalid camera index or no usable pose.
 
 ### getDetections
 

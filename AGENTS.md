@@ -4,7 +4,7 @@ Guidance for AI coding agents working in a repository built on HWW. HWW ships th
 
 ## What this repository is
 
-- A team's robot code, on top of HWW: an opmode framework and hardware wrapper for the FTC SDK (11.2.0), with mechanism controls, a command system, and driving on Pedro Pathing 3.
+- A team's robot code, on top of HWW: an opmode framework and hardware wrapper for the FTC SDK (12.0.0), with mechanism controls, a command system, and driving on Pedro Pathing 3.
 - The people you're helping are usually FTC students. Prefer simple code they can read and change over clever code, and tell them what still has to be checked on the robot.
 - If `ROBOT.md` exists at the repository root, read it before you start. It's the team's own notes about their robot: its mechanisms, wiring and conventions. It wins over this file where they disagree. HWW never ships or edits `ROBOT.md`, so that's where anything specific to the team belongs. If the team asks you to write something down for future sessions, put it there, not here.
 
@@ -38,7 +38,7 @@ Use the [local documentation](docs/README.md) for this checkout. The [class inde
 | Paths, turns, driver control | `docs/driving.md`, `docs/guides/path-segments.md`, `docs/guides/driver-control.md` |
 | Positions, headings, red and blue | `docs/poses.md` |
 | Telemetry and logging | `docs/display.md` |
-| A Limelight or a webcam | `docs/vision.md`, `docs/guides/webcam.md` |
+| A Limelight or a webcam | `docs/vision.md`, `docs/guides/webcam.md`. Identify webcam clusters by name. BIOBUZZ clusters move and cannot establish field position. |
 | Auto to teleop and persistent settings | `docs/between-opmodes.md`, `docs/guides/match-values.md`, `docs/guides/match-policy.md`, `docs/guides/persistent-storage.md` |
 | Installing, hot reload, live tuning | `docs/tools.md` |
 | An error message, or something behaving oddly | `docs/troubleshooting.md` |

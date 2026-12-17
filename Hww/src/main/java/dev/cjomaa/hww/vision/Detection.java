@@ -3,56 +3,91 @@ package dev.cjomaa.hww.vision;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import dev.cjomaa.hww.utilities.Pose;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
 
-/**
- * An AprilTag observation with the tag's ID, name, and estimated robot pose on the field.
- */
+/** A single AprilTag or a cluster observed by an SDK webcam processor. */
 public class Detection {
-    AprilTagDetection tagDetection;
+    private final AprilTagDetection tagDetection;
 
     public Detection(AprilTagDetection aprilTagDetection) {
-        this.tagDetection = aprilTagDetection;
+        this.tagDetection = Objects.requireNonNull(aprilTagDetection);
+    }
+
+    /** @return the original SDK result, including the camera-relative {@code ftcPose} when available. */
+    public AprilTagDetection getRaw() {
+        return tagDetection;
+    }
+
+    /** @return whether the SDK combined observations into a named tag cluster. */
+    public boolean isCluster() {
+        return tagDetection instanceof AprilTagClusterDetection;
+    }
+
+    /** @return the cluster or tag name, or "Tag " followed by the ID for a tag without metadata. */
+    public String getName() {
+        if (isCluster()) {
+            return ((AprilTagClusterDetection) tagDetection).metadata.name;
+        }
+        AprilTagSingleDetection single = (AprilTagSingleDetection) tagDetection;
+        return single.metadata == null ? "Tag " + single.id : single.metadata.name;
+    }
+
+    /** @return the single tag's ID, or -1 for a cluster. Use {@link #getName()} to identify a cluster. */
+    public int getId() {
+        return isCluster() ? -1 : ((AprilTagSingleDetection) tagDetection).id;
+    }
+
+    /** @return whether a single tag has a robot pose. BIOBUZZ clusters move on the field. */
+    public boolean hasFieldPose() {
+        return !isCluster() && tagDetection.robotPose != null;
     }
 
     /**
-     * HWW adds 180° to the SDK robot yaw. This correction still needs verification on the robot
-     * with a known field heading and the configured camera mounting pose.
-     *
-     * @return the robot's field pose in inches and degrees. Requires an SDK detection with a robot pose.
+     * HWW adds 180° to the SDK robot yaw. Verify this correction on the robot at a known field heading.
+     * @return the robot's field pose in inches and degrees
+     * @throws IllegalStateException if this is a cluster or the SDK provided no robot pose
      */
     public Pose getRobotPose() {
-        // Turned 180 degrees from the AprilTag library's robotPose. This used to happen inside
-        // Pose.from(Pose3D), which now converts faithfully. It may have been compensating for the
-        // old bug that zeroed SmartCamera's pitch; re-check it on the robot before trusting webcam poses.
+        if (!hasFieldPose()) {
+            throw new IllegalStateException(getName() + " has no single-tag field pose.");
+        }
         return Pose.from(tagDetection.robotPose).plusYaw(180);
     }
 
-    public String getName() {
-        return tagDetection.metadata.name;
-    }
-
-    public int getId() {
-        return tagDetection.metadata.id;
+    static Optional<Pose> firstPose(List<Detection> detections) {
+        return detections.stream().filter(Detection::hasFieldPose).findFirst().map(Detection::getRobotPose);
     }
 
     @Override
     public boolean equals(@Nullable Object obj) {
         if (this == obj)
             return true;
+        if (!(obj instanceof Detection))
+            return false;
+        Detection other = (Detection) obj;
+        if (isCluster() != other.isCluster())
+            return false;
+        return isCluster() ? getName().equals(other.getName()) : getId() == other.getId();
+    }
 
-        if (obj instanceof Detection) {
-            return ((Detection) obj).getId() == getId();
-        }
-
-        return false;
+    @Override
+    public int hashCode() {
+        return isCluster() ? getName().hashCode() : Integer.hashCode(getId());
     }
 
     @NonNull
     @Override
     public String toString() {
+        if (!hasFieldPose()) {
+            return getName();
+        }
         Pose pose = getRobotPose();
         return String.format(Locale.ROOT, "(x:%.2f, y:%.2f) yaw:%.2f", pose.x(), pose.y(), pose.yaw());
     }

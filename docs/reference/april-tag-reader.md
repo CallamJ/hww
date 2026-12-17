@@ -2,7 +2,7 @@
 
 `dev.cjomaa.hww.vision.AprilTagReader`
 
-Wraps SDK webcam AprilTag detections. The field library must contain the visible tags. Unknown metadata or a missing SDK pose can cause a null pointer exception during pose lookup.
+Reads single tags and clusters from the SDK webcam processor.
 
 ## Construction and methods
 
@@ -16,7 +16,7 @@ Sets up the AprilTag processor and vision portal using the camera's mounting inf
 
 `Optional<Pose> getFirstPose()`
 
-Returns the robot field pose from the first detection. Returns an empty optional for no detections.
+Returns the first available single-tag field pose. Skips clusters and detections without a pose. Returns an empty optional if none qualify.
 
 ### getDetections
 

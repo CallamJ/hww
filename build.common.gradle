@@ -6,18 +6,11 @@
  * the build.gradle file in TeamCode.
  *
  * This file contains the necessary content of the 'build.gradle' files for robot controller
- * applications built using the FTC SDK. Each individual 'build.gradle' in those applications
- * can simply contain the one line:
- *
- *      apply from: '../build.common.gradle'
- *
- * which will pick up this file here. This approach allows makes it easier to integrate
- * updates to the FTC SDK into your code.
+ * applications built using the FTC SDK. Apply the Android application plugin in the
+ * module before including this file.
  */
 
 import java.util.regex.Pattern
-
-apply plugin: 'com.android.application'
 
 android {
 
