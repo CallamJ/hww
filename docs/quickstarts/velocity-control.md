@@ -45,6 +45,8 @@ The other required setting is `tolerance`. It determines how close to the target
 builder.tolerance(100);
 ```
 
+A motor's speed reading moves in steps of 20 ticks per second. With this 28-tick encoder, one step is about 43 RPM. `build()` rejects a tolerance below half a step, because a target can be that far from the nearest reading. Once the control is built, [getResolution](../reference/velocity-control.md#getresolution) returns the [step](../concepts/units.md#resolution) for your own mechanism.
+
 ## Optional acceleration and voltage settings
 
 You can limit how quickly the commanded speed changes with `maxAcceleration`. The **target** is the speed you request. The **setpoint** is the speed the controller tries to maintain on the current loop. At 3000 RPM per second, the setpoint takes one second to reach 3000 RPM from rest.

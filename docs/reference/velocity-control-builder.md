@@ -18,6 +18,8 @@ Sets the algorithm that computes power from the setpoint and measured speed. [Ve
 
 Sets the maximum absolute speed error for arrival. A negative value or `NaN` throws `IllegalArgumentException`.
 
+The speed reading moves in steps of [getResolution](velocity-control.md#getresolution), so a target can be half a step from the nearest reading. `build()` rejects a tolerance below half a step. With a tolerance of one step or more, both readings next to the target count as reached. The check is skipped when the step is unknown.
+
 ## Units and output
 
 ### unitsPerTick
@@ -42,7 +44,7 @@ Scales the controller output by reference voltage divided by battery voltage bef
 
 `VelocityControl build()`
 
-Claims the devices and registers the control for loop updates. Missing controller or tolerance, or a device already under control, causes `IllegalStateException`.
+Claims the devices and registers the control for loop updates. Missing controller or tolerance, or a device already under control, causes `IllegalStateException`. A tolerance below half of [getResolution](velocity-control.md#getresolution) causes `IllegalArgumentException`, and the message gives the smallest tolerance that works.
 
 ## Related pages
 

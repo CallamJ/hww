@@ -65,6 +65,7 @@ For a [command sequence](guides/compose-commands.md), use [moveTo](reference/pos
 | Task | Guide |
 | --- | --- |
 | Convert ticks into inches, degrees or RPM | [Gearing and units](concepts/units.md) |
+| Find how precisely a control can measure | [Resolution](concepts/units.md#resolution) |
 | Choose gains, filters or a custom algorithm | [Controllers](concepts/controllers.md) · [Live tuning](tools.md#live-tuning) |
 | Limit speed and acceleration | [Motion profiles](concepts/motion-profiles.md) |
 | Maintain a target speed | [Use velocity control](quickstarts/velocity-control.md) |

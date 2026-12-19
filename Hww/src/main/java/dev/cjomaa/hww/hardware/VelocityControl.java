@@ -32,6 +32,7 @@ public final class VelocityControl implements Updatable {
     private final DoubleConsumer output;
     private final DoubleSupplier rawVelocity;
     private final double unitsPerTick;
+    private final double resolution;
     private final VelocityControlAlgorithm controller;
     private final double tolerance;
     private final SlewRateLimiter ramp;
@@ -48,6 +49,7 @@ public final class VelocityControl implements Updatable {
         this.output = builder.output;
         this.rawVelocity = builder.rawVelocity;
         this.unitsPerTick = builder.unitsPerTick;
+        this.resolution = ControlResolution.of(builder.sourceStep, builder.unitsPerTick);
         this.controller = builder.controller;
         this.referenceVolts = builder.referenceVolts;
         this.batteryVolts = builder.batteryVolts;
@@ -104,6 +106,17 @@ public final class VelocityControl implements Updatable {
     /** @return the current speed, in mechanism units. */
     public double getVelocity() {
         return rawVelocity.getAsDouble() * unitsPerTick;
+    }
+
+    /**
+     * @return the smallest change in speed this control can measure, in mechanism units. A motor's speed
+     * reading moves in steps of 20 ticks per second, which is about 43 RPM for a 28-tick encoder. For an
+     * averaged {@link MotorGroup} the step is divided by the number of motors. NaN when the speed comes
+     * from another source, such as {@code motor.velocityControl(source)} or a CR servo's sensor, because
+     * the control doesn't know that source's step.
+     */
+    public double getResolution() {
+        return resolution;
     }
 
     /**
@@ -178,6 +191,7 @@ public final class VelocityControl implements Updatable {
         private final List<? extends Device> devices;
         private final DoubleConsumer output;
         private final DoubleSupplier rawVelocity;
+        private final double sourceStep;
         private final Runnable prepare;
         private double unitsPerTick = 1;
         private VelocityControlAlgorithm controller;
@@ -187,10 +201,16 @@ public final class VelocityControl implements Updatable {
         private double referenceVolts;
         private DoubleSupplier batteryVolts;
 
-        Builder(List<? extends Device> devices, DoubleConsumer output, DoubleSupplier rawVelocity, Runnable prepare) {
+        /**
+         * @param sourceStep the smallest change {@code rawVelocity} can show, or
+         * {@link ControlResolution#UNKNOWN}
+         */
+        Builder(List<? extends Device> devices, DoubleConsumer output, DoubleSupplier rawVelocity,
+                double sourceStep, Runnable prepare) {
             this.devices = devices;
             this.output = output;
             this.rawVelocity = rawVelocity;
+            this.sourceStep = sourceStep;
             this.prepare = prepare;
         }
 
@@ -215,6 +235,11 @@ public final class VelocityControl implements Updatable {
         /**
          * Sets the maximum absolute speed error for {@link #isBusy()} to report that the target has been
          * reached. Required, in the same units as the target.
+         * <p>
+         * The speed reading moves in steps of {@link VelocityControl#getResolution()}, so a target can sit
+         * half a step from the nearest reading. {@link #build()} throws if the tolerance is below half a step.
+         * With a tolerance of one step or more, both readings next to the target count as reached, so a
+         * speed that flickers between them stays within tolerance.
          */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
@@ -264,6 +289,11 @@ public final class VelocityControl implements Updatable {
             return this;
         }
 
+        /**
+         * @throws IllegalStateException if the controller or the tolerance is missing
+         * @throws IllegalArgumentException if the tolerance is below half of
+         * {@link VelocityControl#getResolution()}
+         */
         public VelocityControl build() {
             if (controller == null) {
                 throw new IllegalStateException(
@@ -273,6 +303,8 @@ public final class VelocityControl implements Updatable {
                 throw new IllegalStateException(
                         "VelocityControl needs a tolerance, so isBusy() knows when it's up to speed");
             }
+            ControlResolution.checkTolerance("VelocityControl", "speed", tolerance,
+                    ControlResolution.of(sourceStep, unitsPerTick));
             batteryVolts = PositionControl.batterySource(referenceVolts, batteryVolts, devices);
             Hardware owner = Device.claimForControl(devices);
             prepare.run();

@@ -12,6 +12,8 @@ Configures a [HubPositionControl](hub-position-control.md) on a single motor. Ga
 
 Required. Sets the maximum absolute position error for arrival in mechanism units. HWW also converts the tolerance to ticks for the hub. Negative values and `NaN` throw `IllegalArgumentException`.
 
+The position reading moves one encoder tick at a time, so a target can be half a tick from the nearest reading. `build()` rejects a tolerance below half of [getResolution](hub-position-control.md#getresolution).
+
 ### unitsPerTick
 
 `Builder unitsPerTick(double unitsPerTick)`
@@ -72,7 +74,7 @@ Sets the inner velocity loop's feedforward gain.
 
 `HubPositionControl build()`
 
-Claims the motor and registers the control for updates. Throws `IllegalStateException` if tolerance is missing or the motor already has a control.
+Claims the motor and registers the control for updates. Throws `IllegalStateException` if tolerance is missing or the motor already has a control. Throws `IllegalArgumentException` if the tolerance is below half of [getResolution](hub-position-control.md#getresolution). The message gives the smallest tolerance that works.
 
 ## Related pages
 

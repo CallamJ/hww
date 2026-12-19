@@ -61,11 +61,11 @@ public final class CRServoGroup {
 
     /** Starts building position control on the whole group, measured by another sensor. See {@link PositionControl}. */
     public PositionControl.Builder positionControl(DoubleSupplier position) {
-        return new PositionControl.Builder(servos, this::setPower, position, () -> {});
+        return new PositionControl.Builder(servos, this::setPower, position, ControlResolution.UNKNOWN, () -> {});
     }
 
     /** Starts building velocity control on the whole group, measured by another source. See {@link VelocityControl}. */
     public VelocityControl.Builder velocityControl(DoubleSupplier velocity) {
-        return new VelocityControl.Builder(servos, this::setPower, velocity, () -> {});
+        return new VelocityControl.Builder(servos, this::setPower, velocity, ControlResolution.UNKNOWN, () -> {});
     }
 }

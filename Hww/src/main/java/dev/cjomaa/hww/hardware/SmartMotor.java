@@ -197,7 +197,7 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      */
     public PositionControl.Builder positionControl() {
         return new PositionControl.Builder(Collections.singletonList(this), this::setPower, this::getPosition,
-                this::useRawPower);
+                ControlResolution.MOTOR_POSITION_STEP, this::useRawPower);
     }
 
     /**
@@ -206,7 +206,7 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      */
     public PositionControl.Builder positionControl(DoubleSupplier position) {
         return new PositionControl.Builder(Collections.singletonList(this), this::setPower, position,
-                this::useRawPower);
+                ControlResolution.UNKNOWN, this::useRawPower);
     }
 
     /**
@@ -215,7 +215,7 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      */
     public VelocityControl.Builder velocityControl() {
         return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, this::getVelocity,
-                this::useRawPower);
+                ControlResolution.MOTOR_VELOCITY_STEP, this::useRawPower);
     }
 
     /**
@@ -224,7 +224,7 @@ public class SmartMotor extends Device implements WrappedDevice<DcMotorEx> {
      */
     public VelocityControl.Builder velocityControl(DoubleSupplier velocity) {
         return new VelocityControl.Builder(Collections.singletonList(this), this::setPower, velocity,
-                this::useRawPower);
+                ControlResolution.UNKNOWN, this::useRawPower);
     }
 
     /**

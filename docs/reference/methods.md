@@ -238,7 +238,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `getRawVoltage` | [SmartAnalogInput](smart-analog-input.md#getrawvoltage) |
 | `getReading` | [SmartCameraColorSensor](smart-camera-color-sensor.md#getreading) |
 | `getRequestedPipeline` | [SmartLimelight3A](smart-limelight3-a.md#getrequestedpipeline) |
-| `getResolution` | [SmartCamera](smart-camera.md#getresolution) |
+| `getResolution` | [HubPositionControl](hub-position-control.md#getresolution) · [HubVelocityControl](hub-velocity-control.md#getresolution) · [PositionControl](position-control.md#getresolution) · [SmartCamera](smart-camera.md#getresolution) · [VelocityControl](velocity-control.md#getresolution) |
 | `getResult` | [SmartLimelight3A](smart-limelight3-a.md#getresult) |
 | `getRgb` | [SmartCameraColorSensor.CameraColorReading](smart-camera-color-sensor-camera-color-reading.md#getrgb) |
 | `getRobotPose` | [Detection](detection.md#getrobotpose) |

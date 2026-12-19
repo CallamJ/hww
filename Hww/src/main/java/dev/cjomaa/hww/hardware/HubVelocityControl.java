@@ -107,6 +107,14 @@ public final class HubVelocityControl implements Updatable {
         return motor.getVelocity() * unitsPerTick;
     }
 
+    /**
+     * @return the smallest change in speed this control can measure, in mechanism units. A motor's speed
+     * reading moves in steps of 20 ticks per second, which is about 43 RPM for a 28-tick encoder.
+     */
+    public double getResolution() {
+        return ControlResolution.of(ControlResolution.MOTOR_VELOCITY_STEP, unitsPerTick);
+    }
+
     /** @return true until within the tolerance of the target. False when disabled or before the first target. */
     public boolean isBusy() {
         return enabled && hasTarget && Math.abs(target - getVelocity()) > tolerance;
@@ -170,6 +178,11 @@ public final class HubVelocityControl implements Updatable {
         /**
          * Sets the maximum absolute speed error for {@link #isBusy()} to report that the target has been
          * reached. Required, in the same units as the target.
+         * <p>
+         * The speed reading moves in steps of {@link HubVelocityControl#getResolution()}, so a target can
+         * sit half a step from the nearest reading. {@link #build()} throws if the tolerance is below half a
+         * step. With a tolerance of one step or more, both readings next to the target count as reached, so
+         * a speed that flickers between them stays within tolerance.
          */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
@@ -217,11 +230,18 @@ public final class HubVelocityControl implements Updatable {
             return this;
         }
 
+        /**
+         * @throws IllegalStateException if the tolerance is missing
+         * @throws IllegalArgumentException if the tolerance is below half of
+         * {@link HubVelocityControl#getResolution()}
+         */
         public HubVelocityControl build() {
             if (Double.isNaN(tolerance)) {
                 throw new IllegalStateException(
                         "HubVelocityControl needs a tolerance, so isBusy() knows when it's up to speed");
             }
+            ControlResolution.checkTolerance("HubVelocityControl", "speed", tolerance,
+                    ControlResolution.of(ControlResolution.MOTOR_VELOCITY_STEP, unitsPerTick));
             Hardware owner = Device.claimForControl(Collections.singletonList(motor));
             motor.useRawPower();
             HubVelocityControl control = new HubVelocityControl(this);

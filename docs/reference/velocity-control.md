@@ -52,6 +52,14 @@ Returns the speed setpoint from the most recent control update, after accelerati
 
 Returns the measured speed multiplied by the configured scale.
 
+### getResolution
+
+`double getResolution()`
+
+Returns the smallest change in speed the control can measure, in configured units. A motor's speed reading moves in steps of 20 ticks per second, so the value is 20 times the configured scale. For a 28-tick encoder scaled to RPM it is 42.86. An [averaged group](motor-group.md#averaged) divides the step by the number of motors. Returns `NaN` when the speed comes from a source passed to `velocityControl(source)` or from a CR servo's sensor.
+
+The builder rejects a [tolerance](velocity-control-builder.md#tolerance) below half of this value.
+
 ### isBusy
 
 `boolean isBusy()`

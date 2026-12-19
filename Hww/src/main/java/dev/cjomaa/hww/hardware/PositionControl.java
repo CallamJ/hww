@@ -47,6 +47,7 @@ public final class PositionControl implements Updatable {
     private final DoubleConsumer output;
     private final DoubleSupplier rawPosition;
     private final double unitsPerTick;
+    private final double resolution;
     private final PositionControlAlgorithm controller;
     private final Travel travel;
     private final double tolerance;
@@ -72,6 +73,7 @@ public final class PositionControl implements Updatable {
         this.output = builder.output;
         this.rawPosition = builder.rawPosition;
         this.unitsPerTick = builder.unitsPerTick;
+        this.resolution = ControlResolution.of(builder.sourceStep, builder.unitsPerTick);
         this.controller = builder.controller;
         this.referenceVolts = builder.referenceVolts;
         this.batteryVolts = builder.batteryVolts;
@@ -202,6 +204,16 @@ public final class PositionControl implements Updatable {
     /** @return the current position, in mechanism units. */
     public double getPosition() {
         return fused != null ? fused.get() : rawPosition.getAsDouble() * unitsPerTick + offset;
+    }
+
+    /**
+     * @return the smallest change in position this control can measure, in mechanism units: one encoder
+     * tick, or one tick divided by the number of motors for an averaged {@link MotorGroup}. NaN when the
+     * position comes from another source, such as {@code motor.positionControl(sensor)} or a CR servo's
+     * sensor, because the control doesn't know that source's step.
+     */
+    public double getResolution() {
+        return resolution;
     }
 
     /**
@@ -375,6 +387,7 @@ public final class PositionControl implements Updatable {
         private final List<? extends Device> devices;
         private final DoubleConsumer output;
         private final DoubleSupplier rawPosition;
+        private final double sourceStep;
         private final Runnable prepare;
         private double unitsPerTick = 1;
         private PositionControlAlgorithm controller;
@@ -390,10 +403,16 @@ public final class PositionControl implements Updatable {
         private double startReference;
         private boolean startNearSet;
 
-        Builder(List<? extends Device> devices, DoubleConsumer output, DoubleSupplier rawPosition, Runnable prepare) {
+        /**
+         * @param sourceStep the smallest change {@code rawPosition} can show, or
+         * {@link ControlResolution#UNKNOWN}
+         */
+        Builder(List<? extends Device> devices, DoubleConsumer output, DoubleSupplier rawPosition,
+                double sourceStep, Runnable prepare) {
             this.devices = devices;
             this.output = output;
             this.rawPosition = rawPosition;
+            this.sourceStep = sourceStep;
             this.prepare = prepare;
         }
 
@@ -425,6 +444,10 @@ public final class PositionControl implements Updatable {
         /**
          * Sets the maximum absolute position error for arrival, in mechanism units. Required.
          * {@link #isBusy()} also waits for the profile to finish.
+         * <p>
+         * The position reading moves in steps of {@link PositionControl#getResolution()}, so a target can
+         * sit half a step from the nearest reading. {@link #build()} throws if the tolerance is below half a
+         * step.
          */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
@@ -561,6 +584,11 @@ public final class PositionControl implements Updatable {
             return this;
         }
 
+        /**
+         * @throws IllegalStateException if a required setting is missing or two settings don't go together
+         * @throws IllegalArgumentException if the tolerance is below half of
+         * {@link PositionControl#getResolution()}
+         */
         public PositionControl build() {
             if (controller == null) {
                 throw new IllegalStateException(
@@ -579,6 +607,8 @@ public final class PositionControl implements Updatable {
             if (startNearSet && absolute == null) {
                 throw new IllegalStateException("startNear only applies with an absolute sensor; add .absolute(...)");
             }
+            ControlResolution.checkTolerance("PositionControl", "position", tolerance,
+                    ControlResolution.of(sourceStep, unitsPerTick));
             batteryVolts = batterySource(referenceVolts, batteryVolts, devices);
             Hardware owner = Device.claimForControl(devices);
             prepare.run();

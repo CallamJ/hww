@@ -44,6 +44,14 @@ Returns the requested speed, or `NaN` before the first target.
 
 Returns the measured speed multiplied by the configured scale.
 
+### getResolution
+
+`double getResolution()`
+
+Returns the smallest change in speed the control can measure, in configured units. A motor's speed reading moves in steps of 20 ticks per second, so the value is 20 times the configured scale. For a 28-tick encoder scaled to RPM it is 42.86.
+
+The builder rejects a [tolerance](hub-velocity-control-builder.md#tolerance) below half of this value.
+
 ### isBusy
 
 `boolean isBusy()`

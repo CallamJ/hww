@@ -20,7 +20,12 @@ PositionControl arm = motor.positionControl(motor.getEncoder()::getPosition)
 
 ## `spinUpTo` never finishes
 
-The tolerance may be tighter than the speed reading can resolve. See [Velocity control](../quickstarts/velocity-control.md).
+The measured speed isn't staying within the tolerance of the target. Show [getVelocity](../reference/velocity-control.md#getvelocity), `getTarget()` and [getResolution](../reference/velocity-control.md#getresolution) on the display.
+
+- If the speed levels off away from the target, check the controller's gains and whether the motor can reach that speed.
+- If the speed is close but jumps between values on either side of the tolerance, the tolerance is tight for the reading's [step](../concepts/units.md#resolution). A tolerance of one step or more covers both readings next to the target.
+
+`build()` already rejects a tolerance below half a step. A speed source you pass in yourself isn't checked.
 
 ## A canceled command leaves the mechanism moving
 

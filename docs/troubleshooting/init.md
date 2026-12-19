@@ -24,6 +24,7 @@ Check the first failing line in your own code and match the message below.
 | --- | --- |
 | `... already has a control (position, velocity, or a hub control); a device can only have one.` | Two controls were built on one device. Build it once and share it |
 | `PositionControl needs a controller` or `needs a tolerance` | Set both values in the builder for `PositionControl` or `VelocityControl` |
+| `... tolerance ... is finer than the speed reading, which moves in steps of ...`, or `the position reading` | The reading can't tell values that close apart, so some targets would never count as reached. Use the tolerance in the message or a larger one. See [Resolution](../concepts/units.md#resolution) |
 | `kV and kA only apply with a profile` | Add `.profile(maxVelocity, maxAcceleration)`, or remove them |
 | `startNear only applies with an absolute sensor` | Add `.absolute(...)`, or remove it |
 | `referenceVoltage reads the battery through Hardware` | Build the control on a device that came from `hardware` or a hub |

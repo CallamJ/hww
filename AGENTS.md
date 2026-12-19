@@ -68,6 +68,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 - A device has at most one control. Don't call `setPower` on a motor that has a control, and set its direction with `motor.setDirection(...)`.
 - For a manual override on a position control, schedule `lift.manualPower(() -> -gamepad2.leftStickY)` and cancel it on release to hold there. If no commands use it, `setManualPower(power)` followed by `holdCurrentPosition()` on release works directly. A new target also ends manual power.
 - Work out `unitsPerTick` with `Gearing` and the vendor helpers (`GoBilda`, `Rev`, `Melonbotics`, `AndyMark`). Don't hand-compute tick counts or take them from the SDK's motor type.
+- A control's reading moves in steps: one encoder tick for position, 20 ticks per second for a motor's speed. `control.getResolution()` returns the step in the control's units, and `build()` throws if the tolerance is below half a step. See `docs/concepts/units.md#resolution`.
 - Numbers measured on the robot are calibration: offsets, gains, tolerances, limits, directions, poses. Never change, round, drop or invent one as a side effect of another edit. If a refactor moves one, check that every call site still has it.
 
 **Commands**

@@ -31,6 +31,8 @@ Sets the algorithm that converts the setpoint and measured position to power. Us
 
 Sets the maximum absolute error for arrival in mechanism units. [isBusy](position-control.md#isbusy) also waits for the motion profile to finish. Tolerance does not change the PID deadband or turn off holding power.
 
+The position reading moves in steps of [getResolution](position-control.md#getresolution), so a target can be half a step from the nearest reading. `build()` rejects a tolerance below half a step. The check is skipped when the step is unknown.
+
 Throws `IllegalArgumentException` for a negative value or `NaN`.
 
 ## Units and limits
@@ -117,7 +119,7 @@ Use the voltage at which the gains were tuned. Throws `IllegalArgumentException`
 
 `PositionControl build()`
 
-Claims the devices, switches motors to `RUN_WITHOUT_ENCODER` and registers the control for automatic updates with the owning `Hardware`. Returns an enabled control without a target.
+Claims the devices, switches motors to `RUN_WITHOUT_ENCODER` and registers the control for automatic updates with the owning `Hardware`. Returns an enabled control without a target. A tolerance below half of [getResolution](position-control.md#getresolution) causes `IllegalArgumentException`, and the message gives the smallest tolerance that works.
 
 Throws `IllegalStateException` if any of these conditions apply.
 

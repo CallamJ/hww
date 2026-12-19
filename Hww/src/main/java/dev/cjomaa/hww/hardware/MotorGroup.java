@@ -118,12 +118,14 @@ public final class MotorGroup {
      * See {@link PositionControl}.
      */
     public PositionControl.Builder positionControl() {
-        return new PositionControl.Builder(motors, this::setPower, this::getPosition, this::useRawPower);
+        return new PositionControl.Builder(motors, this::setPower, this::getPosition,
+                step(ControlResolution.MOTOR_POSITION_STEP), this::useRawPower);
     }
 
     /** Position control on the whole group, measured by another sensor, e.g. {@code potentiometer::getAngle}. */
     public PositionControl.Builder positionControl(DoubleSupplier position) {
-        return new PositionControl.Builder(motors, this::setPower, position, this::useRawPower);
+        return new PositionControl.Builder(motors, this::setPower, position, ControlResolution.UNKNOWN,
+                this::useRawPower);
     }
 
     /**
@@ -131,12 +133,19 @@ public final class MotorGroup {
      * See {@link VelocityControl}.
      */
     public VelocityControl.Builder velocityControl() {
-        return new VelocityControl.Builder(motors, this::setPower, this::getVelocity, this::useRawPower);
+        return new VelocityControl.Builder(motors, this::setPower, this::getVelocity,
+                step(ControlResolution.MOTOR_VELOCITY_STEP), this::useRawPower);
     }
 
     /** Velocity control on the whole group, measured by another source. */
     public VelocityControl.Builder velocityControl(DoubleSupplier velocity) {
-        return new VelocityControl.Builder(motors, this::setPower, velocity, this::useRawPower);
+        return new VelocityControl.Builder(motors, this::setPower, velocity, ControlResolution.UNKNOWN,
+                this::useRawPower);
+    }
+
+    /** @return the step of this group's reading: one motor's, or that divided among the motors if averaged. */
+    private double step(double motorStep) {
+        return averaged ? motorStep / motors.size() : motorStep;
     }
 
     private void useRawPower() {

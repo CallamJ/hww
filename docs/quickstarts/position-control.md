@@ -35,6 +35,8 @@ This `build()` creates the PID controller. With the example gain, a 2-inch error
 
 The other required setting is `tolerance`. It determines how close to the target counts as arrived. For this lift, `isBusy()` becomes false within a quarter inch of the target. The control continues correcting any remaining error.
 
+The position reading moves one encoder tick at a time, about 0.009 inches for this lift. [getResolution](../reference/position-control.md#getresolution) returns that [step](../concepts/units.md#resolution), and `build()` rejects a tolerance below half of it.
+
 ```java
 builder.tolerance(0.25);
 ```

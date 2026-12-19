@@ -58,6 +58,14 @@ Returns a command that requires this control and reads power every update. When 
 
 Returns motor ticks times the configured scale plus the control's zero offset.
 
+### getResolution
+
+`double getResolution()`
+
+Returns the smallest change in position the control can measure, in mechanism units: one encoder tick multiplied by the configured scale.
+
+The builder rejects a [tolerance](hub-position-control-builder.md#tolerance) below half of this value.
+
 ### getError
 
 `double getError()`

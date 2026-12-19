@@ -49,3 +49,28 @@ Vendor helpers use exact stage ratios. A 312 RPM Yellow Jacket labeled 19.2:1 ha
 | Known advance, such as a leadscrew | `distancePerRevolution(distance, unit)` |
 
 Finish each [linear conversion](../reference/gearing-linear.md) with `inchesPerTick()` or `distancePerTick(unit)`. Check the scale by comparing measured travel with encoder movement divided by `ticksPerInch()`.
+
+## Resolution
+
+A reading moves in whole steps, and the size of a step limits how fine a tolerance can be. Each control reports its step in your units with `getResolution()`.
+
+```java
+display.put("Flywheel step", flywheel.getResolution(), "RPM");
+display.put("Arm step", arm.getResolution(), "°");
+```
+
+- A position reading moves one encoder tick at a time, so its step is `unitsPerTick`.
+- A motor's speed reading moves 20 ticks per second at a time, so its step is 20 times `unitsPerTick`.
+
+| Encoder, measured at its own shaft | Position step | Speed step |
+| --- | --- | --- |
+| Bare 28-tick motor, such as a 6000 RPM Yellow Jacket | 12.86° | 42.86 RPM |
+| 312 RPM Yellow Jacket | 0.67° | 2.23 RPM |
+| REV Core Hex | 1.25° | 4.17 RPM |
+| REV Through Bore | 0.04° | 0.15 RPM |
+
+A target can be half a step from the nearest reading. `build()` therefore rejects a tolerance below half a step, and its message gives the smallest tolerance that works. With a tolerance of one step or more, both readings next to the target count as reached.
+
+For a smaller step, count more ticks per turn of the mechanism: put a reduction after the encoder, or measure with a higher-count encoder such as a Through Bore.
+
+`getResolution()` returns `NaN` for a reading you pass in yourself, such as `positionControl(potentiometer::getAngle)`, and for a CR servo's sensor. HWW doesn't know that reading's step, so it doesn't check the tolerance.

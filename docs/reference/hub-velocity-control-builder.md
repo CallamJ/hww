@@ -12,6 +12,8 @@ Configures a [HubVelocityControl](hub-velocity-control.md) on a single motor. Ga
 
 Required. Sets the maximum absolute speed error for arrival in mechanism units. Negative values and `NaN` throw `IllegalArgumentException`.
 
+The speed reading moves in steps of [getResolution](hub-velocity-control.md#getresolution), so a target can be half a step from the nearest reading. `build()` rejects a tolerance below half a step. With a tolerance of one step or more, both readings next to the target count as reached.
+
 ### unitsPerTick
 
 `Builder unitsPerTick(double unitsPerTick)`
@@ -58,7 +60,7 @@ Sets the velocity loop's feedforward gain.
 
 `HubVelocityControl build()`
 
-Claims the motor and registers the control for updates. Throws `IllegalStateException` if tolerance is missing or the motor already has a control.
+Claims the motor and registers the control for updates. Throws `IllegalStateException` if tolerance is missing or the motor already has a control. Throws `IllegalArgumentException` if the tolerance is below half of [getResolution](hub-velocity-control.md#getresolution). The message gives the smallest tolerance that works.
 
 ## Related pages
 
