@@ -91,9 +91,9 @@ Returns the position in mechanism units. A relative control scales the input by 
 
 `double getResolution()`
 
-Returns the smallest change in position the control can measure, in mechanism units. For a motor's encoder that is one tick, so the value is the configured scale. An [averaged group](motor-group.md#averaged) divides the step by the number of motors. Returns `NaN` when the position comes from a source passed to `positionControl(source)` or from a CR servo's sensor.
+Returns the smallest change in position the control can measure, in mechanism units. For a motor's encoder this is the absolute value of `unitsPerTick`. An [averaged group](motor-group.md#averaged) divides the step by the number of motors. Initial alignment with an absolute sensor preserves that step.
 
-The builder rejects a [tolerance](position-control-builder.md#tolerance) below half of this value.
+The builder rejects a [tolerance](position-control-builder.md#tolerance) below half a step. For a supplied position source, a CR servo's sensor or [ongoing absolute correction](../concepts/absolute-sensors.md#correct-drift), `getResolution()` returns `NaN` and the builder skips this check.
 
 ### resetPosition
 

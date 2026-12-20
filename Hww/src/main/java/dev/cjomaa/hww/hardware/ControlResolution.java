@@ -22,7 +22,7 @@ final class ControlResolution {
     /** The step isn't known, e.g. for a position that comes from a team's own supplier. */
     static final double UNKNOWN = Double.NaN;
 
-    /** Lets a tolerance calculated as half a step pass despite rounding in that calculation. */
+    /** Relative rounding allowance shared by the builder and the arrival check. */
     private static final double ROUNDING_MARGIN = 1e-9;
 
     private static final int SIGNIFICANT_DIGITS = 4;
@@ -36,6 +36,18 @@ final class ControlResolution {
      */
     static double of(double sourceStep, double unitsPerTick) {
         return sourceStep * Math.abs(unitsPerTick);
+    }
+
+    /**
+     * At a half-step target, scaling the two adjacent readings can round both errors just above tolerance.
+     * Allow the same margin as build(), plus one rounding step at the target for large encoder counts.
+     * A zero tolerance on a custom reading still requires an exact match.
+     */
+    static boolean outsideTolerance(double error, double tolerance, double target) {
+        if (tolerance == 0 || !Double.isFinite(target)) {
+            return Math.abs(error) > tolerance;
+        }
+        return Math.abs(error) * (1 - ROUNDING_MARGIN) > tolerance + Math.ulp(target);
     }
 
     /**

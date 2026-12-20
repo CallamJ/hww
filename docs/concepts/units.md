@@ -52,15 +52,16 @@ Finish each [linear conversion](../reference/gearing-linear.md) with `inchesPerT
 
 ## Resolution
 
-A reading moves in whole steps, and the size of a step limits how fine a tolerance can be. Each control reports its step in your units with `getResolution()`.
+A motor encoder reports movement in whole steps. Each control reports the size of a step in your units with `getResolution()`.
 
 ```java
 display.put("Flywheel step", flywheel.getResolution(), "RPM");
 display.put("Arm step", arm.getResolution(), "°");
 ```
 
-- A position reading moves one encoder tick at a time, so its step is `unitsPerTick`.
-- A motor's speed reading moves 20 ticks per second at a time, so its step is 20 times `unitsPerTick`.
+- A motor's position changes one encoder tick at a time, so its step is the absolute value of `unitsPerTick`.
+- A motor's speed reading changes by 20 ticks per second at a time, so its step is 20 times the absolute value of `unitsPerTick`.
+- An [averaged motor group](../reference/motor-group.md#averaged) divides the step by the number of motors.
 
 | Encoder, measured at its own shaft | Position step | Speed step |
 | --- | --- | --- |
@@ -69,8 +70,8 @@ display.put("Arm step", arm.getResolution(), "°");
 | REV Core Hex | 1.25° | 4.17 RPM |
 | REV Through Bore | 0.04° | 0.15 RPM |
 
-A target can be half a step from the nearest reading. `build()` therefore rejects a tolerance below half a step, and its message gives the smallest tolerance that works. With a tolerance of one step or more, both readings next to the target count as reached.
+A target can be half a step from the nearest reading. `build()` rejects a tolerance below half a step. At exactly half a step, either reading counts as reached for a target halfway between them. A tolerance of one step covers both neighboring readings wherever the target falls between them.
 
 For a smaller step, count more ticks per turn of the mechanism: put a reduction after the encoder, or measure with a higher-count encoder such as a Through Bore.
 
-`getResolution()` returns `NaN` for a reading you pass in yourself, such as `positionControl(potentiometer::getAngle)`, and for a CR servo's sensor. HWW doesn't know that reading's step, so it doesn't check the tolerance.
+`getResolution()` returns `NaN` for a reading you supply yourself, including a CR servo's sensor, and for [ongoing absolute correction](absolute-sensors.md#correct-drift). In those cases HWW skips the half-step check. Using an absolute sensor only to set the starting position keeps the encoder step.

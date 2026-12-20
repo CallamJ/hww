@@ -4,6 +4,8 @@
 
 An action managed by a [Scheduler](scheduler.md). A command can run again after it ends. Each concurrent use needs a separate instance. `Command.NONE` finishes immediately.
 
+A command is an [Action](action.md). Methods that run things take actions, so plain code can go where a command goes. A lambda is never a `Command`: where one is required, wrap the code in [run](commands.md#run).
+
 ## Creation and lifecycle
 
 ### build
@@ -16,7 +18,7 @@ Returns a [CommandBuilder](command-builder.md) with no callbacks and no completi
 
 `void start()`
 
-Runs once when the scheduler starts the command. Initialize per-run state here.
+Runs once when the scheduler starts the command. Initialize per-run state here. A class that implements `Command` must define this method and `isDone()`.
 
 ### update
 
@@ -40,19 +42,19 @@ Runs once for a started command. The argument is `true` for interruption and `fa
 
 ### then
 
-`Command then(Command... next)`
+`Command then(Action... next)`
 
 Returns a sequence containing this command followed by the supplied steps.
 
 ### with
 
-`Command with(Command... others)`
+`Command with(Action... others)`
 
 Returns a parallel group that finishes after all children finish. Concurrent children must have disjoint requirements.
 
 ### raceWith
 
-`Command raceWith(Command... others)`
+`Command raceWith(Action... others)`
 
 Returns a group that finishes on the first completion and interrupts unfinished children.
 

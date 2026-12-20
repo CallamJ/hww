@@ -124,7 +124,7 @@ public final class VelocityControl implements Updatable {
      * than the configured tolerance
      */
     public boolean isBusy() {
-        return enabled && hasTarget && Math.abs(target - getVelocity()) > tolerance;
+        return enabled && hasTarget && ControlResolution.outsideTolerance(target - getVelocity(), tolerance, target);
     }
 
     /** @return the power sent on the last update. */

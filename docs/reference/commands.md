@@ -2,21 +2,15 @@
 
 `dev.cjomaa.hww.commands.Commands`
 
-Static factories for [Command](command.md) instances. Groups reserve the union of their children's requirements for the entire run. Parallel, race and deadline groups reject a repeated command instance or a shared requirement with `IllegalArgumentException`.
+Static factories for [Command](command.md) instances. Parameters of type [Action](action.md) accept a command or plain code. Groups reserve the union of their children's requirements for the entire run. Parallel, race and deadline groups reject a repeated command instance or a shared requirement with `IllegalArgumentException`.
 
 ## Actions and waits
-
-### instant
-
-`static Command instant(Runnable action)`
-
-Executes the action once at start and completes immediately.
 
 ### run
 
 `static Command run(Runnable action)`
 
-Executes the action on each update until interrupted. Add a condition with `until` or a duration with `withTimeout`.
+Returns a command that executes the action once at start and completes immediately. Code passed as an [Action](action.md) behaves the same. `run` returns a [Command](command.md), for a chained call such as `requires` or wherever a `Command` is required. It does not repeat: [repeat](#repeat) runs code once per loop.
 
 ### waitSeconds
 
@@ -34,57 +28,55 @@ Completes when the condition returns `true`. Use a condition that can be evaluat
 
 ### sequence
 
-`static Command sequence(Command... commands)`
+`static Command sequence(Action... actions)`
 
 Runs commands in order. The next step can start in the same loop that the previous step completes.
 
 ### parallel
 
-`static Command parallel(Command... commands)`
+`static Command parallel(Action... actions)`
 
 Starts all children together. Completes after every child has finished.
 
 ### race
 
-`static Command race(Command... commands)`
+`static Command race(Action... actions)`
 
 Starts all children together. The first completion ends the group and interrupts unfinished children.
 
 ### deadline
 
-`static Command deadline(Command deadline, Command... others)`
+`static Command deadline(Action deadline, Action... others)`
 
 Starts all children together. Completion of the first argument ends the group and interrupts the remaining active children.
 
 ### repeat
 
-`static Command repeat(Command command, int times)`
+`static Command repeat(Action action)`
 
-Runs a command the specified number of times. Each additional run starts on a later loop. A negative count throws `IllegalArgumentException`.
+`static Command repeat(Action action, int times)`
 
-### forever
+Without a count, restarts the action on the next loop after each completion, until interrupted. Code passed in place of a command runs once per loop, as in `repeat(() -> turret.setTarget(angle))`. Add a condition with `until` or a duration with `withTimeout`.
 
-`static Command forever(Command command)`
-
-Restarts the command on the next loop after each completion, until interrupted.
+With a count, runs the action the specified number of times. Each additional run starts on a later loop. A negative count throws `IllegalArgumentException`.
 
 ## Runtime selection
 
 ### either
 
-`static Command either(BooleanSupplier condition, Command ifTrue, Command ifFalse)`
+`static Command either(BooleanSupplier condition, Action ifTrue, Action ifFalse)`
 
 Chooses one branch at start. The group reserves both branches' requirements.
 
 ### select
 
-`static <K> Command select(Supplier<K> key, Map<K, Command> choices)`
+`static <K> Command select(Supplier<K> key, Map<K, ? extends Action> choices)`
 
 Reads the key at start. A missing key selects `Command.NONE`. The group reserves requirements from all choices.
 
 ### defer
 
-`static Command defer(Supplier<Command> factory, Object... requirements)`
+`static Command defer(Supplier<? extends Action> factory, Object... requirements)`
 
 Calls the factory at start. Declare all resources the resulting command can use in the arguments. The scheduler reserves only the declared set.
 

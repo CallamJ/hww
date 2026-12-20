@@ -136,7 +136,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `follow` | [PedroDrive](pedro-drive.md#follow) |
 | `followsMotor` | [SmartEncoder](smart-encoder.md#followsmotor) |
 | `foresightTuner` | [Tuning](tuning.md#foresighttuner) |
-| `forever` | [Commands](commands.md#forever) |
 | `free` | [Travel](travel.md#free) |
 | `fResult` | [BasePIDController](base-pid-controller.md#fresult) |
 | `from` | [Pose](pose.md#from) |
@@ -323,7 +322,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `include` | [Device](device.md#include) |
 | `info` | [Display.Log](display-log.md#info) |
 | `init` | [PersistentStorage](persistent-storage.md#init) |
-| `instant` | [Commands](commands.md#instant) |
 | `integralLimit` | [CoefficientBuilderBase](coefficient-builder-base.md#integrallimit) |
 | `interruptWaitingThreads` | [Notifier](notifier.md#interruptwaitingthreads) |
 | `interveningOpModes` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#interveningopmodes) |
@@ -559,7 +557,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `squareReleased` | [SmartGamepad](smart-gamepad.md#all-buttons) |
 | `sResult` | [BasePIDController](base-pid-controller.md#sresult) |
 | `stage` | [Gearing](gearing.md#stage) |
-| `start` | [Command](command.md#start) · [CommandBuilder](command-builder.md#start) · [DrivePath](drive-path.md#start) · [SmartLimelight3A](smart-limelight3-a.md#start) |
+| `start` | [Action](action.md#start) · [Command](command.md#start) · [CommandBuilder](command-builder.md#start) · [DrivePath](drive-path.md#start) · [SmartLimelight3A](smart-limelight3-a.md#start) |
 | `startNear` | [PositionControl.Builder](position-control-builder.md#startnear) |
 | `startPose` | [RobotAuto](robot-auto.md#startpose) · [RobotTeleOp](robot-tele-op.md#startpose) |
 | `startPressed` | [SmartGamepad](smart-gamepad.md#all-buttons) |

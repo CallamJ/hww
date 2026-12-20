@@ -40,16 +40,17 @@ public final class Scheduler {
     }
 
     /**
-     * Queues {@code command} for the next scheduler update. Commands queued from {@code onInitLoop()} or
-     * {@code onTick()} are processed in the same loop. Commands queued during a scheduler update are
+     * Queues {@code action} for the next scheduler update. Actions queued from {@code onInitLoop()} or
+     * {@code onTick()} are processed in the same loop. Actions queued during a scheduler update are
      * processed in the next loop. Rescheduling a running instance follows the same conflict policy as a
      * shared requirement.
      * <p>
-     * Use the scheduled instance for cancellation, including any wrappers returned by {@link Command#ifBusy}
-     * or {@link Command#uninterruptible()}.
+     * A command is scheduled as it is. Use that instance for cancellation, including any wrappers returned
+     * by {@link Command#ifBusy} or {@link Command#uninterruptible()}. Plain code runs once and can't be
+     * canceled.
      */
-    public void schedule(Command command) {
-        Objects.requireNonNull(command, "command");
+    public void schedule(Action action) {
+        Command command = Commands.command(Objects.requireNonNull(action, "action"));
         waiting.remove(command);
         if (!pending.contains(command)) {
             pending.add(command);

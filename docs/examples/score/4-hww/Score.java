@@ -33,7 +33,7 @@ public class Score extends TeleOpCore {
             schedule(
                 sequence(
                     lift.moveTo(28),
-                    instant(() -> claw.setPosition(0.2)),
+                    run(() -> claw.setPosition(0.2)),
                     waitSeconds(0.3),
                     lift.moveTo(0)
                 ).ifBusy(IfBusy.SKIP)

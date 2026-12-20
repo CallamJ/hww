@@ -71,7 +71,7 @@ KEYWORDS = set("abstract boolean break byte case catch char class continue defau
 # Fields that an opmode or a robot class gets from HWW or the SDK, which no file here declares.
 INHERITED_FIELDS = {"gamepad1", "gamepad2", "hardware", "hardwareMap", "telemetry", "display", "robot"}
 # The factories of dev.cjomaa.hww.commands.Commands, which the examples import statically.
-STATIC_IMPORTS = set("instant run waitSeconds waitUntil sequence parallel race deadline repeat forever either select defer".split())
+STATIC_IMPORTS = set("run waitSeconds waitUntil sequence parallel race deadline repeat either select defer".split())
 
 TOKEN = re.compile(r'(?P<comment>//.*)|(?P<string>"[^"]*")|(?P<annotation>@\w+)|(?P<number>\b\d[\d.]*\b)|(?P<word>\w+)|(?P<other>\s+|.)')
 FIELD_LINE = re.compile(r"^ {4}(?:private|protected|public)\s+(?:static\s+)?(?:final\s+)?[\w<>\[\].]+\s+(\w+)\s*(?:=.*)?;")

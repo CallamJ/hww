@@ -117,7 +117,7 @@ public final class HubVelocityControl implements Updatable {
 
     /** @return true until within the tolerance of the target. False when disabled or before the first target. */
     public boolean isBusy() {
-        return enabled && hasTarget && Math.abs(target - getVelocity()) > tolerance;
+        return enabled && hasTarget && ControlResolution.outsideTolerance(target - getVelocity(), tolerance, target);
     }
 
     /** Stops driving the mechanism and sets its power to 0, letting it coast or brake per the motor's setting. */

@@ -24,6 +24,7 @@ nav = [
     { "Class index" = "reference/README.md" },
     { "Method index" = "reference/methods.md" },
     { "A–C" = [
+      { "Action" = "reference/action.md" },
       { "Alliance" = "reference/alliance.md" },
       { "AnalogEncoder" = "reference/analog-encoder.md" },
       { "AndyMark" = "reference/andy-mark.md" },

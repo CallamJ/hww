@@ -93,7 +93,7 @@ Adds a second sensor. The first reading sets the position. Subsequent movement i
 
 - For a wrapping analog encoder, specify mechanism units per encoder degree. Use [startNear](#startnear) to select the initial revolution.
 - For a non-wrapping source such as a potentiometer, specify mechanism units per supplied unit.
-- A finite time constant enables ongoing correction. Shorter times correct discrepancies faster and admit more sensor noise.
+- A finite time constant enables ongoing correction. Shorter times correct discrepancies faster and admit more sensor noise. Corrections can be smaller than an encoder tick, so [getResolution](position-control.md#getresolution) returns `NaN` and the half-step tolerance check is skipped.
 
 Throws `IllegalArgumentException` for a zero or nonfinite scale, or if the time constant is not positive. Positive infinity selects initial alignment only. [resetPosition](position-control.md#resetposition) is unavailable with this setting. See [Absolute sensors](../concepts/absolute-sensors.md).
 

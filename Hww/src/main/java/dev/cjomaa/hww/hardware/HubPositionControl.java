@@ -132,7 +132,7 @@ public final class HubPositionControl implements Updatable {
 
     /** @return true until within tolerance of the target. False when disabled, manual or without a target. */
     public boolean isBusy() {
-        return enabled && hasTarget && Math.abs(target - getPosition()) > tolerance;
+        return enabled && hasTarget && ControlResolution.outsideTolerance(getError(), tolerance, target);
     }
 
     /** Caps both manual and position power, from 0 (exclusive) to 1. */

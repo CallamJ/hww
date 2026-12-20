@@ -11,7 +11,7 @@ import static dev.cjomaa.hww.commands.Commands.*;
 ```java
 schedule(sequence(
         parallel(lift.moveTo(28), arm.moveTo(95)),
-        instant(() -> claw.setPosition(1)),
+        () -> claw.setPosition(1),
         waitSeconds(0.3),
         race(arm.moveTo(0), waitSeconds(2))));
 ```
@@ -25,18 +25,18 @@ The lift and arm move together. Once both moves finish, the claw opens. After 0.
 | `race(a, b)` | The first child finishes. The group interrupts remaining children. |
 | `deadline(a, b, c)` | The first argument finishes. The group interrupts remaining children. |
 | `repeat(a, times)` | The requested count completes. Each new run starts on the next loop. |
-| `forever(a)` | Repeats until interrupted, starting each new run on the next loop. |
+| `repeat(a)` | Repeats until interrupted, starting each new run on the next loop. Given code, it runs the code every loop. |
 
 The group holds all [requirements](../commands.md#requirements-who-gets-the-mechanism) until it ends. Concurrent children must have distinct requirements. Sequence steps can reuse the same mechanism.
 
 ## Add actions and waits
 
-`instant(code)` executes once. `run(code)` executes every loop until interrupted. `waitSeconds(seconds)` and `waitUntil(condition)` delay the next step while the rest of the robot continues to update.
+[Code is an action too](../commands.md#code-as-a-command): a lambda or a method reference runs once, and the next step starts in the same loop. `run(code)` does the same and returns a command you can chain onto. `repeat(code)` runs the code every loop until interrupted. `waitSeconds(seconds)` and `waitUntil(condition)` delay the next step while the rest of the robot continues to update.
 
 ```java
 schedule(lift.moveTo(28)
         .with(arm.moveTo(95))
-        .then(instant(() -> claw.setPosition(1)))
+        .then(() -> claw.setPosition(1))
         .withTimeout(3));
 ```
 

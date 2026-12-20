@@ -27,7 +27,7 @@ In the mechanism class, `autoAim()` reserves both axes. [manualPower](../referen
 
 ```java
 public Command autoAim() {
-    return Commands.run(this::aimAtMarker).requires(yaw, pitch);
+    return Commands.repeat(this::aimAtMarker).requires(yaw, pitch);
 }
 
 public Command manualYaw(DoubleSupplier power) {

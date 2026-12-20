@@ -1,6 +1,6 @@
 # Build a command
 
-Use [Command.build()](../reference/command.md#build) to define what a mechanism does when a command starts, runs and ends.
+Use [Command.build()](../reference/command.md#build) to define what a mechanism does when a command starts, runs and ends. A single action that takes no time needs no builder: [pass the code itself](../commands.md#code-as-a-command).
 
 This command powers the intake until a touch sensor closes. Pass `intakeUntilFull` to `schedule()`.
 

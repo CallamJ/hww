@@ -55,6 +55,7 @@ public class UsedBeforeInitCases {
         Command viaSuper = super.robot.spin();                                   // EXPECT
         Command fine = Command.build().onUpdate(() -> robot.motor.setPower(gamepad1.leftStickY));
         Command anonymous = new Command() {
+            @Override public void start() { }
             @Override public void update() { robot.motor.setPower(gamepad1.rightTrigger); }
             @Override public boolean isDone() { return false; }
         };

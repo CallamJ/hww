@@ -18,9 +18,9 @@ Constructs a separate scheduler. The optional completion listener receives each 
 
 ### schedule
 
-`void schedule(Command command)`
+`void schedule(Action action)`
 
-Queues a command for the next scheduler update. Scheduling an already running instance restarts it under the usual conflict rules.
+Queues a command or plain code for the next scheduler update. A command is scheduled as the same object, so it can be canceled. Plain code runs once. Scheduling an already running instance restarts it under the usual conflict rules.
 
 ### cancel
 

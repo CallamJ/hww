@@ -12,6 +12,23 @@ if (gamepad1.aPressed()) schedule(lift.moveTo(28));
 
 For a command you need to cancel later, save the exact object you scheduled. [Bind commands to buttons](guides/command-buttons.md) covers hold and toggle behavior.
 
+## Code as a command
+
+Methods that run things take an [Action](reference/action.md): a command, or plain code. Code that takes nothing and returns nothing runs once and finishes in the same loop, so a lambda or a method reference can go wherever a command goes.
+
+```java
+schedule(flywheel::stop);
+schedule(sequence(lift.moveTo(28), () -> claw.setPosition(1), waitSeconds(0.3)));
+```
+
+To run code every loop, wrap it in [repeat](reference/commands.md#repeat), as in `repeat(() -> turret.setTarget(0))`.
+
+The code has to do the work itself. `() -> lift.moveTo(28)` only makes a command and throws it away, so the build stops with `makes a command, but nothing runs it`. Pass `lift.moveTo(28)` itself.
+
+The same check catches `sequence(score::get)` when `score` is a `Supplier<Command>`. Pass `score.get()` to create the command now. To create it when the step starts, use [defer](reference/commands.md#defer) and declare the requirements the command will use, as in `defer(score, lift)` for a command that only requires the lift.
+
+A lambda is an action, not a `Command`, so it has none of a command's methods. Where you need a real command, wrap the code in [run](reference/commands.md#run): to chain onto it, as in `run(() -> claw.setPosition(1)).requires(claw)`, or to keep it in a `Command` variable. `run` runs the code once. For a default command, use `repeat(code).requires(mechanism)`.
+
 ## When commands run
 
 | Request | First possible update |

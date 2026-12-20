@@ -73,7 +73,7 @@ public final class PositionControl implements Updatable {
         this.output = builder.output;
         this.rawPosition = builder.rawPosition;
         this.unitsPerTick = builder.unitsPerTick;
-        this.resolution = ControlResolution.of(builder.sourceStep, builder.unitsPerTick);
+        this.resolution = builder.resolution();
         this.controller = builder.controller;
         this.referenceVolts = builder.referenceVolts;
         this.batteryVolts = builder.batteryVolts;
@@ -81,8 +81,8 @@ public final class PositionControl implements Updatable {
         this.tolerance = builder.tolerance;
         this.maxVelocity = builder.maxVelocity;
         this.maxAcceleration = builder.maxAcceleration;
-        this.kV = builder.kV;
-        this.kA = builder.kA;
+        this.kV = builder.kV != null ? builder.kV : () -> 0;
+        this.kA = builder.kA != null ? builder.kA : () -> 0;
         this.clock = builder.clock;
         if (builder.absolute == null) {
             this.fused = null;
@@ -208,9 +208,8 @@ public final class PositionControl implements Updatable {
 
     /**
      * @return the smallest change in position this control can measure, in mechanism units: one encoder
-     * tick, or one tick divided by the number of motors for an averaged {@link MotorGroup}. NaN when the
-     * position comes from another source, such as {@code motor.positionControl(sensor)} or a CR servo's
-     * sensor, because the control doesn't know that source's step.
+     * tick, or one tick divided by the number of motors for an averaged {@link MotorGroup}. Returns NaN
+     * for a supplied reading or ongoing absolute correction. Initial alignment alone keeps the encoder step.
      */
     public double getResolution() {
         return resolution;
@@ -241,7 +240,7 @@ public final class PositionControl implements Updatable {
         if (!enabled || !hasTarget) {
             return false;
         }
-        return isProfileRunning() || Math.abs(getError()) > tolerance;
+        return isProfileRunning() || ControlResolution.outsideTolerance(getError(), tolerance, target);
     }
 
     /**
@@ -445,9 +444,8 @@ public final class PositionControl implements Updatable {
          * Sets the maximum absolute position error for arrival, in mechanism units. Required.
          * {@link #isBusy()} also waits for the profile to finish.
          * <p>
-         * The position reading moves in steps of {@link PositionControl#getResolution()}, so a target can
-         * sit half a step from the nearest reading. {@link #build()} throws if the tolerance is below half a
-         * step.
+         * When {@link PositionControl#getResolution()} is known, a target can sit half a step from the
+         * nearest reading. {@link #build()} throws if the tolerance is below half a step.
          */
         public Builder tolerance(double tolerance) {
             if (!(tolerance >= 0)) {
@@ -547,6 +545,12 @@ public final class PositionControl implements Updatable {
             return this;
         }
 
+        private double resolution() {
+            // Ongoing correction can change the estimate by a fraction of a tick.
+            return Double.isFinite(absoluteTimeConstant)
+                    ? ControlResolution.UNKNOWN : ControlResolution.of(sourceStep, unitsPerTick);
+        }
+
         private static void requireScale(double scale, String name) {
             if (scale == 0 || Double.isNaN(scale) || Double.isInfinite(scale)) {
                 throw new IllegalArgumentException(name + " must be non-zero");
@@ -602,13 +606,10 @@ public final class PositionControl implements Updatable {
                 throw new IllegalStateException(
                         "kV and kA only apply with a profile; add .profile(maxVelocity, maxAcceleration)");
             }
-            if (kV == null) kV = () -> 0;
-            if (kA == null) kA = () -> 0;
             if (startNearSet && absolute == null) {
                 throw new IllegalStateException("startNear only applies with an absolute sensor; add .absolute(...)");
             }
-            ControlResolution.checkTolerance("PositionControl", "position", tolerance,
-                    ControlResolution.of(sourceStep, unitsPerTick));
+            ControlResolution.checkTolerance("PositionControl", "position", tolerance, resolution());
             batteryVolts = batterySource(referenceVolts, batteryVolts, devices);
             Hardware owner = Device.claimForControl(devices);
             prepare.run();

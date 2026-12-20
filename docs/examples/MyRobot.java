@@ -44,7 +44,7 @@ public class MyRobot extends PedroRobot {
     @Override protected double redDriverHeading() { return 90; }
 
     private Command grip(boolean closed) {
-        return instant(() -> claw.setPosition(closed ? 0.7 : 0.2)).requires(claw);
+        return run(() -> claw.setPosition(closed ? 0.7 : 0.2)).requires(claw);
     }
 
     private Command score() {

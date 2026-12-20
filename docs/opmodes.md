@@ -49,6 +49,7 @@ Direct access to these fields from an opmode field initializer, constructor or i
 
 - `() -> gamepad1.leftStickY` reads the field when the lambda runs. Use it in callbacks that run after initialization.
 - `robot::getPose` evaluates `robot` immediately. Create that method reference in `onInitialize()` or later.
+- A method reference used as an [action](commands.md#code-as-a-command) discards its return value. If `score` is a `Supplier<Command>`, use `schedule(score.get())`. The build rejects `schedule(score::get)` because the command would never run.
 - A [robot class](robot.md) is constructed after hardware setup. Its field initializers can use `hardware()`.
 
 </details>
@@ -61,7 +62,7 @@ A blocking wait prevents the next sensor refresh and control update. A loop such
 // The scheduler advances the sequence once per loop.
 schedule(sequence(
         lift.moveTo(28),
-        instant(() -> claw.setPosition(1))));
+        run(() -> claw.setPosition(1))));
 ```
 
 The Driver Station reports a warning after one second in a hook or scheduler update. The threshold for `onInitialize()` is ten seconds. A hook warning names the hook. A scheduler warning identifies a command stall without naming the command.

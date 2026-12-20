@@ -12,11 +12,11 @@ return parallel(
         sequence(
                 waitUntil(() -> robot.getPose()
                         .distanceTo2D(robot.fromRed(PICKUP)) < 12),
-                instant(() -> robot.intake.setPower(1))));
+                run(() -> robot.intake.setPower(1))));
 ```
 
 The intake starts within 12 inches of the pickup point. The motor keeps running until another command changes its power or the opmode stops.
 
 > **Allow for corner rounding.** If the path never enters the radius, the wait keeps the group running. Use a [deadline](../reference/commands.md#deadline) to end the wait with the drive command.
 
-Use the [Commands factories](compose-commands.md) for `parallel`, `sequence`, `waitUntil` and `instant`.
+Use the [Commands factories](compose-commands.md) for `parallel`, `sequence`, `waitUntil` and `run`.

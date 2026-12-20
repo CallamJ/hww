@@ -4,6 +4,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import dev.cjomaa.hww.hardware.Hardware;
+import dev.cjomaa.hww.commands.Action;
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.commands.Scheduler;
 import dev.cjomaa.hww.utilities.PersistentStorage;
@@ -290,11 +291,12 @@ public abstract class OpModeCore extends LinearOpMode {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Queues {@code command} for the next scheduler update. Commands queued in {@link #onTick()} or
-     * {@link #onInitLoop()} are processed in the same loop. See {@link Scheduler#schedule}.
+     * Queues {@code action}, a command or plain code, for the next scheduler update. Actions queued in
+     * {@link #onTick()} or {@link #onInitLoop()} are processed in the same loop. See
+     * {@link Scheduler#schedule}.
      */
-    protected final void schedule(Command command) {
-        scheduler.schedule(command);
+    protected final void schedule(Action action) {
+        scheduler.schedule(action);
     }
 
     /** Interrupts a running command or removes it from the queue. */

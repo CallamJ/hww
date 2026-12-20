@@ -74,7 +74,7 @@ public class CameraBot extends PedroRobot {
         }
 
         public Command autoAim() {
-            return Commands.run(this::aimAtMarker).requires(yaw, pitch);
+            return Commands.repeat(this::aimAtMarker).requires(yaw, pitch);
         }
 
         public Command manualYaw(DoubleSupplier power) {

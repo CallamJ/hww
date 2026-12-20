@@ -39,7 +39,7 @@ For example, `score()` in `SharedRobot` opens the claw once the lift is within 0
 public Command score() {
     return sequence(
             lift.moveTo(28),
-            instant(() -> claw.setPosition(1)).requires(claw),
+            run(() -> claw.setPosition(1)).requires(claw),
             waitSeconds(0.3),
             lift.moveTo(0));
 }
@@ -63,7 +63,7 @@ import dev.cjomaa.hww.hardware.Travel;
 import dev.cjomaa.hww.hardware.controllers.PID;
 import dev.cjomaa.hww.hardware.gobilda.GoBilda;
 
-import static dev.cjomaa.hww.commands.Commands.instant;
+import static dev.cjomaa.hww.commands.Commands.run;
 import static dev.cjomaa.hww.commands.Commands.sequence;
 import static dev.cjomaa.hww.commands.Commands.waitSeconds;
 
@@ -86,7 +86,7 @@ public class SharedRobot extends Robot {
     public Command score() {
         return sequence(
                 lift.moveTo(28),
-                instant(() -> claw.setPosition(1)).requires(claw),
+                run(() -> claw.setPosition(1)).requires(claw),
                 waitSeconds(0.3),
                 lift.moveTo(0));
     }

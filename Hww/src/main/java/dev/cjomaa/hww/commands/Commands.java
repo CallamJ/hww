@@ -17,10 +17,11 @@ import java.util.function.Supplier;
  * <pre>{@code
  * schedule(sequence(
  *         parallel(lift.moveTo(28), arm.moveTo(95)),
- *         instant(claw::open),
+ *         claw::open,
  *         waitSeconds(0.3),
  *         either(() -> hasSample, score(), intake())));
  * }</pre>
+ * These factories take {@link Action}s: commands, or plain code such as {@code claw::open}, which runs once.
  */
 public final class Commands {
     /** For tests: the clock {@link #waitSeconds} reads. */
@@ -33,14 +34,17 @@ public final class Commands {
     // Single steps
     // ---------------------------------------------------------------------------------------------
 
-    /** Runs {@code action} once at command start and completes on the first update. */
-    public static Command instant(Runnable action) {
-        return Command.build().onStart(action).doneWhen(() -> true);
-    }
-
-    /** Runs {@code action} once per loop until interrupted, for example by {@link Command#withTimeout}. */
+    /**
+     * Makes a command that runs {@code action} once, at command start, and completes on the first update.
+     * Code passed as an {@link Action} does the same, so {@code sequence(claw::open, ...)} needs no
+     * {@code run}. Use this where a {@link Command} is needed: to chain onto the code, as in
+     * {@code run(claw::open).requires(claw)}, or to keep it in a {@code Command} variable.
+     * <p>
+     * It runs the code once. To run code every loop, use {@link #repeat(Action)}. Before {@link Action} existed,
+     * this method was named {@code instant}, and {@code run} was the every-loop one.
+     */
     public static Command run(Runnable action) {
-        return Command.build().onUpdate(action);
+        return Command.build().onStart(action).doneWhen(() -> true);
     }
 
     /**
@@ -66,43 +70,47 @@ public final class Commands {
     // Groups. Each requires everything its parts require, for its whole run.
     // ---------------------------------------------------------------------------------------------
 
-    /** Runs commands in order. When a step finishes, the next step starts and updates in the same loop. */
-    public static Command sequence(Command... commands) {
-        return new Sequence(commands);
+    /** Runs actions in order. When a step finishes, the next step starts and updates in the same loop. */
+    public static Command sequence(Action... actions) {
+        return new Sequence(commands(actions));
     }
 
-    /** Starts all commands together and finishes when every command has completed. */
-    public static Command parallel(Command... commands) {
-        return new Parallel(commands);
+    /** Starts all actions together and finishes when every one has completed. */
+    public static Command parallel(Action... actions) {
+        return new Parallel(commands(actions));
     }
 
-    /** Starts all commands together and interrupts unfinished commands when any command finishes. */
-    public static Command race(Command... commands) {
-        return new Race(commands);
+    /** Starts all actions together and interrupts unfinished ones when any of them finishes. */
+    public static Command race(Action... actions) {
+        return new Race(commands(actions));
     }
 
     /**
-     * Runs all commands concurrently. When {@code deadline} finishes, the group interrupts any remaining
-     * commands.
+     * Runs all actions concurrently. When {@code deadline} finishes, the group interrupts any remaining
+     * ones.
      */
-    public static Command deadline(Command deadline, Command... others) {
-        return new Deadline(prepend(deadline, others));
+    public static Command deadline(Action deadline, Action... others) {
+        return new Deadline(commands(prepend(deadline, others)));
     }
 
     /**
-     * Runs {@code command} the specified number of times. Each repeat starts in the loop after the previous
+     * Runs {@code action} again and again until the command is interrupted. Each repeat starts in the loop
+     * after the previous run ends. Given code, it runs the code once every loop:
+     * {@code repeat(() -> turret.setTarget(angleToGoal()))}. For a set number of runs, add a count.
+     */
+    public static Command repeat(Action action) {
+        return new Repeat(command(Objects.requireNonNull(action, "action")), Repeat.FOREVER);
+    }
+
+    /**
+     * Runs {@code action} the specified number of times. Each repeat starts in the loop after the previous
      * run ends.
      */
-    public static Command repeat(Command command, int times) {
+    public static Command repeat(Action action, int times) {
         if (times < 0) {
             throw new IllegalArgumentException("times must be 0 or more");
         }
-        return new Repeat(Objects.requireNonNull(command, "command"), times);
-    }
-
-    /** Restarts {@code command} in the loop after each completion until the group is interrupted. */
-    public static Command forever(Command command) {
-        return new Repeat(Objects.requireNonNull(command, "command"), Repeat.FOREVER);
+        return new Repeat(command(Objects.requireNonNull(action, "action")), times);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -110,36 +118,59 @@ public final class Commands {
     // ---------------------------------------------------------------------------------------------
 
     /** Evaluates {@code condition} at start and runs the selected branch. Reserves both branches' requirements. */
-    public static Command either(BooleanSupplier condition, Command ifTrue, Command ifFalse) {
-        Objects.requireNonNull(ifTrue, "ifTrue");
-        Objects.requireNonNull(ifFalse, "ifFalse");
-        Set<Object> requirements = new LinkedHashSet<>(ifTrue.requirements());
-        requirements.addAll(ifFalse.requirements());
-        return new Deferred(() -> condition.getAsBoolean() ? ifTrue : ifFalse, requirements);
+    public static Command either(BooleanSupplier condition, Action ifTrue, Action ifFalse) {
+        Command yes = command(Objects.requireNonNull(ifTrue, "ifTrue"));
+        Command no = command(Objects.requireNonNull(ifFalse, "ifFalse"));
+        Set<Object> requirements = new LinkedHashSet<>(yes.requirements());
+        requirements.addAll(no.requirements());
+        return new Deferred(() -> condition.getAsBoolean() ? yes : no, requirements);
     }
 
     /**
-     * Reads {@code key} at start and runs the matching command. An unmapped key completes immediately. The
+     * Reads {@code key} at start and runs the matching action. An unmapped key completes immediately. The
      * scheduler reserves the requirements of all choices.
      */
-    public static <K> Command select(Supplier<K> key, Map<K, Command> choices) {
+    public static <K> Command select(Supplier<K> key, Map<K, ? extends Action> choices) {
         Set<Object> requirements = new LinkedHashSet<>();
-        for (Command choice : choices.values()) {
-            requirements.addAll(choice.requirements());
+        for (Action choice : choices.values()) {
+            requirements.addAll(command(choice).requirements());
         }
-        return new Deferred(() -> choices.get(key.get()), requirements);
+        return new Deferred(() -> command(choices.get(key.get())), requirements);
     }
 
     /**
      * Calls {@code factory} at the start of each run so the command can use current sensor readings. Declare
      * all possible requirements here. The scheduler reserves them before calling the factory.
      */
-    public static Command defer(Supplier<Command> factory, Object... requirements) {
-        return new Deferred(factory, new LinkedHashSet<>(Arrays.asList(requirements)));
+    public static Command defer(Supplier<? extends Action> factory, Object... requirements) {
+        return new Deferred(() -> command(factory.get()), new LinkedHashSet<>(Arrays.asList(requirements)));
     }
 
-    static Command[] prepend(Command first, Command... rest) {
-        Command[] all = new Command[rest.length + 1];
+    // ---------------------------------------------------------------------------------------------
+    // Actions into commands
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * @return {@code action} itself if it is a command, so that it keeps its identity for cancellation, or
+     * plain code wrapped as {@link #run}. Null stays null for the caller to report or ignore.
+     */
+    static Command command(Action action) {
+        if (action == null || action instanceof Command) {
+            return (Command) action;
+        }
+        return run(action::start);
+    }
+
+    static Command[] commands(Action[] actions) {
+        Command[] commands = new Command[actions.length];
+        for (int i = 0; i < actions.length; i++) {
+            commands[i] = command(actions[i]);
+        }
+        return commands;
+    }
+
+    static Action[] prepend(Action first, Action... rest) {
+        Action[] all = new Action[rest.length + 1];
         all[0] = first;
         System.arraycopy(rest, 0, all, 1, rest.length);
         return all;

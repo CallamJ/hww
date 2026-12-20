@@ -36,6 +36,8 @@ absolute.setOffset(-37.5);                  // measured once, so the arm's zero 
 
 With two arguments, `absolute` aligns the initial position only. A third argument sets a correction time constant in seconds. A smaller value corrects differences faster and admits more sensor noise. Start with 0.5–2 seconds and inspect [getAbsoluteDisagreement](../reference/position-control.md#getabsolutedisagreement).
 
+Ongoing correction can change the estimate by a fraction of a tick. With a finite time constant, [getResolution](../reference/position-control.md#getresolution) returns `NaN` and the builder skips the half-step tolerance check. Choose a tolerance that accounts for the noise you see while the mechanism is still.
+
 A difference that grows with travel can indicate incorrect scaling or direction. A sudden change can indicate slip. Verify both readings independently before changing the correction rate.
 
 ## Use a sensor as the main input

@@ -6,7 +6,7 @@ Select a type for signatures, return values, units and side effects. Use the [me
 
 | | HWW types |
 | --- | --- |
-| **A** | [Alliance](alliance.md) · [AnalogEncoder](analog-encoder.md) · [AndyMark](andy-mark.md) · [AprilTagReader](april-tag-reader.md) |
+| **A** | [Action](action.md) · [Alliance](alliance.md) · [AnalogEncoder](analog-encoder.md) · [AndyMark](andy-mark.md) · [AprilTagReader](april-tag-reader.md) |
 | **B** | [Barcode](barcode.md) · [BasePIDController](base-pid-controller.md) · [BlueAlliance](blue-alliance.md) |
 | **C** | [Caching](caching.md) · [Caching.Strategy](caching-strategy.md) · [CoefficientBuilderBase](coefficient-builder-base.md) · [ColorTarget](color-target.md) · [Command](command.md) · [CommandBuilder](command-builder.md) · [Commands](commands.md) · [Constants](constants.md) · [CRServoGroup](cr-servo-group.md) |
 | **D** | [DataFilter](data-filter.md) · [Detection](detection.md) · [Device](device.md) · [DeviceNotFoundException](device-not-found-exception.md) · [Direction](direction.md) · [Display](display.md) · [Display.Entry](display-entry.md) · [Display.Log](display-log.md) · [Display.Section](display-section.md) · [DrivePath](drive-path.md) · [DrivePath.Start](drive-path-start.md) |

@@ -40,9 +40,9 @@ Runs once per active loop after the robot update and before commands and control
 
 ### schedule
 
-`protected void schedule(Command command)`
+`protected void schedule(Action action)`
 
-Queues a command. A request from a hook starts at the next scheduler update, normally later in that loop. A request from a command starts next loop.
+Queues a command or plain code. A request from a hook starts at the next scheduler update, normally later in that loop. A request from a command starts next loop.
 
 ### cancel
 

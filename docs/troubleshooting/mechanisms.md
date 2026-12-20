@@ -27,6 +27,10 @@ The measured speed isn't staying within the tolerance of the target. Show [getVe
 
 `build()` already rejects a tolerance below half a step. A speed source you pass in yourself isn't checked.
 
+## Code in a command runs once and stops
+
+`run(code)` runs the code once. In earlier versions of HWW it ran the code every loop, and the once-only form was `instant(code)`. For code that should keep running, use [repeat](../reference/commands.md#repeat), as in `repeat(code)`.
+
 ## A canceled command leaves the mechanism moving
 
 Canceling [moveTo](../reference/position-control.md#moveto) leaves the target active. Use [holdCurrentPosition](../reference/position-control.md#holdcurrentposition) to hold the measured position or [disable](../reference/position-control.md#disable) to cut power.

@@ -36,6 +36,11 @@ public final class TeleOpDrive implements Command {
     }
 
     @Override
+    public void start() {
+        // Nothing to set up: update() reads the sticks and drives.
+    }
+
+    @Override
     public void update() {
         double forward = this.forward.getAsDouble();
         double left = this.left.getAsDouble();
