@@ -22,7 +22,7 @@ Returns the configuration name or port description. The SDK product name is sepa
 
 `void setCachingStrategy(Caching.Strategy strategy)`
 
-Changes the strategy of the caches owned by this device. The default is [Caching.Strategy](caching-strategy.md) `UPDATE_WHEN_INVALIDATED`.
+Changes the strategy of the caches owned by this device. The default is [Caching.Strategy](caching-strategy.md) `UPDATE_WHEN_INVALIDATED`, or `VALID_UNTIL_INVALIDATED` for I2C devices.
 
 ### cache
 

@@ -109,7 +109,7 @@ public class SmartCameraColorSensor extends Device implements AutoCloseable {
             return;
         }
         setHsvFilters(
-                new RollingAverage(window),
+                new HueAverage(window),
                 new RollingAverage(window),
                 new RollingAverage(window)
         );

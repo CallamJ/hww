@@ -9,7 +9,9 @@ import dev.cjomaa.hww.hardware.filters.RollingAverage;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 /**
- * A color sensor whose colors, HSV and distance are cached once per loop.
+ * A color sensor whose colors, HSV and distance are cached once per loop. Color and distance are separate I2C reads.
+ * By default each is read when it is first used in a loop, and not at all in a loop that doesn't use it.
+ * {@link #setCachingStrategy} changes that.
  * <p>
  * The gain stays at the driver's default until {@link #setGain(float)} is called.
  */
@@ -30,6 +32,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
         this.distanceCacheMm = colorSensor instanceof DistanceSensor
                 ? cache(() -> ((DistanceSensor) colorSensor).getDistance(DistanceUnit.MM))
                 : null;
+        setCachingStrategy(Caching.Strategy.VALID_UNTIL_INVALIDATED);
     }
 
     @Override
@@ -60,7 +63,7 @@ public class SmartColorSensor extends Device implements NormalizedColorSensor, W
             return;
         }
         setHsvFilters(
-                new RollingAverage(window),
+                new HueAverage(window),
                 new RollingAverage(window),
                 new RollingAverage(window)
         );

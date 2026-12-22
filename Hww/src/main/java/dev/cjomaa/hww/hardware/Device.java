@@ -31,7 +31,8 @@ public abstract class Device {
 
     /**
      * Changes how this device's cached readings refresh. The default,
-     * {@link Caching.Strategy#UPDATE_WHEN_INVALIDATED}, reads once at the start of every loop.
+     * {@link Caching.Strategy#UPDATE_WHEN_INVALIDATED}, reads once at the start of every loop. An I2C device
+     * defaults to {@link Caching.Strategy#VALID_UNTIL_INVALIDATED}, which reads on the first use in a loop.
      */
     public void setCachingStrategy(Caching.Strategy strategy) {
         for (HardwareCache<?> cache : caches) {

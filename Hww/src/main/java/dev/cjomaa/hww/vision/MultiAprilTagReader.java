@@ -12,12 +12,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
 import java.util.stream.Collectors;
 
 /**
  * Reads AprilTags from several webcams at once, each with its own AprilTag processor and
- * VisionPortal. The constructor carries an unresolved note that setting up the multi-camera
- * preview failed, so test this on the robot before relying on it.
+ * VisionPortal. Test several cameras on the robot before relying on them.
  */
 public class MultiAprilTagReader {
     private final List<AprilTagProcessor> processors;
@@ -27,6 +27,9 @@ public class MultiAprilTagReader {
         processors = new ArrayList<>(cameras.size());
         portals = new ArrayList<>(cameras.size());
         int[] viewIds = VisionPortal.makeMultiPortalView(cameras.size(), VisionPortal.MultiPortalLayout.VERTICAL);
+        if (viewIds == null) {
+            throw new CancellationException("Stopped while opening the cameras");
+        }
 
         for (int i = 0; i < cameras.size(); i++) {
             SmartCamera camera = cameras.get(i);
@@ -38,8 +41,6 @@ public class MultiAprilTagReader {
                     .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
                     .build()
             );
-
-            // STOPSHIP: 3/26/2025 viewIds is null here for some reason
 
             portals.add(new VisionPortal.Builder()
                     .setCamera(camName)

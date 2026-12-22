@@ -35,7 +35,7 @@ The SDK can report several AprilTags as one cluster. Single tags have numeric ID
 
 ## Multiple webcams
 
-[MultiAprilTagReader](../reference/multi-april-tag-reader.md) reads cameras in the supplied order. Verify preview support on your robot. The implementation records an unresolved multi-camera preview problem. `getAllUniqueDetections()` keeps the first observation of each tag ID or cluster name.
+[MultiAprilTagReader](../reference/multi-april-tag-reader.md) reads cameras in the supplied order. Verify preview support on your robot. `getAllUniqueDetections()` keeps the first observation of each tag ID or cluster name.
 
 ## Read a color
 
