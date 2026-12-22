@@ -124,6 +124,7 @@ Claims the devices, switches motors to `RUN_WITHOUT_ENCODER` and registers the c
 Throws `IllegalStateException` if any of these conditions apply.
 
 - The controller or tolerance is missing.
+- The controller is a [continuous](pid-builder.md#continuous) PID. Set the travel to `continuous` or `wrapped` instead.
 - A device already has a control.
 - `kV` or `kA` is set without a profile.
 - `startNear` is set without an absolute sensor.

@@ -1,5 +1,6 @@
 package dev.cjomaa.hww.hardware;
 
+import com.qualcomm.robotcore.util.RobotLog;
 import dev.cjomaa.hww.commands.Command;
 import dev.cjomaa.hww.hardware.controllers.VelocityControlAlgorithm;
 import dev.cjomaa.hww.hardware.filters.SlewRateLimiter;
@@ -29,6 +30,8 @@ import java.util.function.LongSupplier;
  * and active loop. {@link #stop()} sets a zero-speed target. {@link #disable()} immediately cuts power.
  */
 public final class VelocityControl implements Updatable {
+    private static final String TAG = "HWW";
+
     private final DoubleConsumer output;
     private final DoubleSupplier rawVelocity;
     private final double unitsPerTick;
@@ -59,8 +62,15 @@ public final class VelocityControl implements Updatable {
                 : null;
     }
 
-    /** Sets the speed to hold, in mechanism units. */
+    /**
+     * Sets the speed to hold, in mechanism units. A target that isn't a number, such as the result of a failed
+     * calculation, is ignored with a warning in the hub log.
+     */
     public void setTarget(double target) {
+        if (!Double.isFinite(target)) {
+            RobotLog.ww(TAG, "Ignored speed target %s", target);
+            return;
+        }
         if (!hasTarget && ramp != null) {
             ramp.reset(getVelocity());
         }
@@ -219,7 +229,7 @@ public final class VelocityControl implements Updatable {
          * {@code Gearing.encoder(28).rpmPerTick()} converts ticks per second to RPM for a 28-tick encoder.
          */
         public Builder unitsPerTick(double unitsPerTick) {
-            if (unitsPerTick == 0 || Double.isNaN(unitsPerTick)) {
+            if (unitsPerTick == 0 || !Double.isFinite(unitsPerTick)) {
                 throw new IllegalArgumentException("unitsPerTick must be non-zero");
             }
             this.unitsPerTick = unitsPerTick;

@@ -1,6 +1,8 @@
 package dev.cjomaa.hww.hardware;
 
+import com.qualcomm.robotcore.util.RobotLog;
 import dev.cjomaa.hww.commands.Command;
+import dev.cjomaa.hww.hardware.controllers.PID;
 import dev.cjomaa.hww.hardware.controllers.PositionControlAlgorithm;
 import dev.cjomaa.hww.hardware.controllers.TrapezoidProfile;
 
@@ -44,6 +46,8 @@ import java.util.function.LongSupplier;
  * }</pre>
  */
 public final class PositionControl implements Updatable {
+    private static final String TAG = "HWW";
+
     private final DoubleConsumer output;
     private final DoubleSupplier rawPosition;
     private final double unitsPerTick;
@@ -65,8 +69,8 @@ public final class PositionControl implements Updatable {
     private double requested = Double.NaN;
     private double target;
     private TrapezoidProfile profile;
+    private boolean profileStarted;   // its clock starts on the first update after the target is set
     private long profileStartNanos;
-    private double profileShift;
     private double power;
 
     private PositionControl(Builder builder) {
@@ -97,25 +101,34 @@ public final class PositionControl implements Updatable {
     /**
      * Sets a target in mechanism units. {@link Travel} maps the request to a reachable position. Repeating
      * the active request preserves the selected position and any running profile. After manual power, even
-     * the previous target starts a new move.
+     * the previous target starts a new move. A target that isn't a number, such as the result of a failed
+     * calculation, is ignored with a warning in the hub log.
      */
     public void setTarget(double target) {
         if (hasTarget && target == requested) {
             return;
         }
         double position = getPosition();
+        double chosen = travel.chooseTarget(target, position, hasTarget ? this.target : Double.NaN);
+        if (!Double.isFinite(chosen)) {
+            RobotLog.ww(TAG, "Ignored position target %s (measured position %s)", target, position);
+            if (isManual()) {
+                manualPower = 0;   // the caller expects the manual move to be over
+            }
+            return;
+        }
         if (isManual()) {
             manualPower = Double.NaN;
             controller.reset();
         }
         this.requested = target;
-        this.target = travel.chooseTarget(target, position, hasTarget ? this.target : Double.NaN);
+        this.target = chosen;
         this.hasTarget = true;
-        if (isProfiled()) {
-            TrapezoidProfile.State start = isProfileRunning()
-                    ? currentSetpoint()
-                    : new TrapezoidProfile.State(position, 0, 0);
-            startProfile(start.getPosition(), start.getVelocity());
+        if (isProfileRunning()) {
+            TrapezoidProfile.State setpoint = currentSetpoint();
+            startProfile(setpoint.getPosition(), setpoint.getVelocity());
+        } else if (isProfiled()) {
+            startProfileFromRest(position);
         }
     }
 
@@ -298,7 +311,7 @@ public final class PositionControl implements Updatable {
         enabled = true;
         controller.reset();
         if (hasTarget && isProfiled()) {
-            startProfile(getPosition(), 0);
+            startProfileFromRest(getPosition());
         }
     }
 
@@ -323,13 +336,26 @@ public final class PositionControl implements Updatable {
             // target, and remember it, so sensor noise near half a turn can't flip the direction.
             double anchored = travel.reanchor(target, position);
             if (anchored != target) {
-                profileShift += anchored - target;
+                TrapezoidProfile.State setpoint = isProfileRunning() ? currentSetpoint() : null;
+                double shift = anchored - target;
                 target = anchored;
+                if (setpoint == null) {
+                    profile = null;
+                } else if ((target - position) * (target - setpoint.getPosition() - shift) > 0) {
+                    // Only the reading wrapped around, so the move carries on at its speed.
+                    startProfile(setpoint.getPosition() + shift, setpoint.getVelocity());
+                } else {
+                    startProfileFromRest(position);   // the old profile leads the other way round
+                }
             }
         }
         double aim = target;
         double feedforward = 0;
         if (isProfiled() && profile != null) {
+            if (!profileStarted) {
+                startProfile(position, 0);   // the mechanism may have moved since the target was set
+                profileStarted = true;
+            }
             TrapezoidProfile.State setpoint = currentSetpoint();
             aim = setpoint.getPosition();
             feedforward = kV.getAsDouble() * setpoint.getVelocity() + kA.getAsDouble() * setpoint.getAcceleration();
@@ -348,20 +374,22 @@ public final class PositionControl implements Updatable {
     }
 
     private TrapezoidProfile.State currentSetpoint() {
-        TrapezoidProfile.State state = profile.sample(elapsedSeconds());
-        return profileShift == 0 ? state
-                : new TrapezoidProfile.State(state.getPosition() + profileShift, state.getVelocity(),
-                        state.getAcceleration());
+        return profile.sample(elapsedSeconds());
+    }
+
+    /** Leaves the clock for the next update to start, which can be seconds away while the opmode initializes. */
+    private void startProfileFromRest(double position) {
+        startProfile(position, 0);
+        profileStarted = false;
     }
 
     private void startProfile(double startPosition, double startVelocity) {
         profile = new TrapezoidProfile(maxVelocity, maxAcceleration, startPosition, startVelocity, target);
         profileStartNanos = clock.getAsLong();
-        profileShift = 0;
     }
 
     private double elapsedSeconds() {
-        return (clock.getAsLong() - profileStartNanos) / 1e9;
+        return profileStarted ? (clock.getAsLong() - profileStartNanos) / 1e9 : 0;
     }
 
     /**
@@ -421,7 +449,7 @@ public final class PositionControl implements Updatable {
          * {@code Gearing.encoder(28).gearbox(19.2).stage(20, 60).degreesPerTick()}.
          */
         public Builder unitsPerTick(double unitsPerTick) {
-            if (unitsPerTick == 0 || Double.isNaN(unitsPerTick)) {
+            if (unitsPerTick == 0 || !Double.isFinite(unitsPerTick)) {
                 throw new IllegalArgumentException("unitsPerTick must be non-zero");
             }
             this.unitsPerTick = unitsPerTick;
@@ -597,6 +625,10 @@ public final class PositionControl implements Updatable {
             if (controller == null) {
                 throw new IllegalStateException(
                         "PositionControl needs a controller, e.g. .controller(PID.builder()...build())");
+            }
+            if (controller instanceof PID && ((PID) controller).isContinuous()) {
+                throw new IllegalStateException("PositionControl can't use a continuous() PID, which could turn past"
+                        + " its travel limits; use .travel(Travel.continuous()) or Travel.wrapped(...) instead");
             }
             if (Double.isNaN(tolerance)) {
                 throw new IllegalStateException(

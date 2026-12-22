@@ -41,9 +41,13 @@ final class ControlResolution {
     /**
      * At a half-step target, scaling the two adjacent readings can round both errors just above tolerance.
      * Allow the same margin as build(), plus one rounding step at the target for large encoder counts.
-     * A zero tolerance on a custom reading still requires an exact match.
+     * A zero tolerance on a custom reading still requires an exact match. Without a valid reading, the error is
+     * NaN and the mechanism can't be said to have arrived.
      */
     static boolean outsideTolerance(double error, double tolerance, double target) {
+        if (Double.isNaN(error)) {
+            return true;
+        }
         if (tolerance == 0 || !Double.isFinite(target)) {
             return Math.abs(error) > tolerance;
         }

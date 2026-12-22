@@ -51,6 +51,11 @@ public class PID extends BasePIDController implements PositionControlAlgorithm {
         hasPreviousError = false;
     }
 
+    /** @return whether this controller wraps its error, set with {@link Builder#continuous()}. */
+    public boolean isContinuous() {
+        return period > 0;
+    }
+
     /**
      * Selects the shortest signed error for continuous positions, retaining the previous direction near half
      * a turn until the alternative is shorter by more than the hysteresis margin.

@@ -18,6 +18,12 @@ Creates a [PID.Builder](pid-builder.md) with zero gains and linear error.
 
 Computes power from target minus measurement, with optional continuous error. Inside the deadband only feedforward contributes. Output limiting belongs to the control.
 
+### isContinuous
+
+`boolean isContinuous()`
+
+Returns whether the controller wraps its error, set with [continuous](pid-builder.md#continuous).
+
 ### reset
 
 `void reset()`

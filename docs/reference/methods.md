@@ -336,6 +336,7 @@ Select a type to open its method description. Shared methods appear under the ba
 | `isCameraDirection` | [SmartCamera](smart-camera.md#iscameradirection) |
 | `isCluster` | [Detection](detection.md#iscluster) |
 | `isConnected` | [SmartLimelight3A](smart-limelight3-a.md#isconnected) |
+| `isContinuous` | [PID](pid.md#iscontinuous) |
 | `isControlHub` | [Hub](hub.md#iscontrolhub) |
 | `isDone` | [Command](command.md#isdone) · [CommandBuilder](command-builder.md#isdone) · [DrivePath](drive-path.md#isdone) · [TeleOpDrive](tele-op-drive.md#isdone) |
 | `isEnabled` | [HubPositionControl](hub-position-control.md#isenabled) · [HubVelocityControl](hub-velocity-control.md#isenabled) · [PositionControl](position-control.md#isenabled) · [VelocityControl](velocity-control.md#isenabled) |
