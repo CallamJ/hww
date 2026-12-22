@@ -34,7 +34,7 @@ Returns the only Expansion Hub. None causes `DeviceNotFoundException`. Multiple 
 
 `List<Hub> hubs()`
 
-Returns a read-only list of the connected hubs known at construction.
+Returns a read-only list of the connected hubs known at construction. Note that the order of this list can vary between runs and hubs are not guaranteed to be in any particular order.
 
 ## Motors and servos
 

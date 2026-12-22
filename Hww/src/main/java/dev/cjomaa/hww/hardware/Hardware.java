@@ -469,12 +469,12 @@ public class Hardware {
     }
 
     /**
-     * The Control Hub's built-in module sits on the embedded serial port. If there isn't one (an
-     * Expansion Hub driven over USB from a phone), fall back to the first parent module.
+     * Daisy-chained Expansion Hubs share the Control Hub's embedded serial number. Only the parent
+     * on that connection is the Control Hub. On a phone, fall back to the first USB parent.
      */
     private static LynxModule findControlHubModule(List<LynxModule> modules) {
         for (LynxModule module : modules) {
-            if (LynxConstants.isEmbeddedSerialNumber(module.getSerialNumber())) {
+            if (module.isParent() && LynxConstants.isEmbeddedSerialNumber(module.getSerialNumber())) {
                 return module;
             }
         }
