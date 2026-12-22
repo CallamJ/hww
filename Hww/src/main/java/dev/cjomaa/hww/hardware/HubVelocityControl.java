@@ -152,6 +152,11 @@ public final class HubVelocityControl implements Updatable {
         }
     }
 
+    /** After the hub's count is reset, which stops the motor, sends the target again on the next update. */
+    void resendTarget() {
+        running = false;
+    }
+
     /** Settings for a {@link HubVelocityControl}; start from {@code motor.hubVelocityControl()}. */
     public static final class Builder {
         private final SmartMotor motor;
@@ -245,6 +250,7 @@ public final class HubVelocityControl implements Updatable {
             Hardware owner = Device.claimForControl(Collections.singletonList(motor));
             motor.useRawPower();
             HubVelocityControl control = new HubVelocityControl(this);
+            motor.setOnHubReset(control::resendTarget);
             if (owner != null) {
                 owner.register(control);
             }

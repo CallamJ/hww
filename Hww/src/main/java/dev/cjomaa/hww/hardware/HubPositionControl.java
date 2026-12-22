@@ -348,7 +348,7 @@ public final class HubPositionControl implements Updatable {
             Hardware owner = Device.claimForControl(Collections.singletonList(motor));
             motor.useRawPower();
             HubPositionControl control = new HubPositionControl(this);
-            motor.setHubPositionControl(control);
+            motor.setOnHubReset(control::resendTarget);
             if (owner != null) {
                 owner.register(control);
             }

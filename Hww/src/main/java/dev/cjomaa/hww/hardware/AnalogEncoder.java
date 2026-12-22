@@ -102,7 +102,8 @@ public class AnalogEncoder extends Device {
     public void reset() {
         offset = 0;
         offset = -getAngle();
-        restartTurnCount();
+        turns = 0;
+        lastAngle = 0;   // so noise just below zero reads -0.5, not 359.5
     }
 
     /** Removes the offset. Restarts the turn count. */
