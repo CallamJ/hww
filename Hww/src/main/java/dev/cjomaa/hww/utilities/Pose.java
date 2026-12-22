@@ -62,13 +62,26 @@ public class Pose {
 
     private Pose(double x, double y, double z, double yaw, double pitch, double roll,
                  AngleUnit angleUnit, DistanceUnit distanceUnit, long acquisitionTime) {
-        this.x = DistanceUnit.INCH.fromUnit(distanceUnit, x);
-        this.y = DistanceUnit.INCH.fromUnit(distanceUnit, y);
-        this.z = DistanceUnit.INCH.fromUnit(distanceUnit, z);
-        this.yaw = AngleUnit.normalizeDegrees(AngleUnit.DEGREES.fromUnit(angleUnit, yaw));
-        this.pitch = AngleUnit.normalizeDegrees(AngleUnit.DEGREES.fromUnit(angleUnit, pitch));
-        this.roll = AngleUnit.normalizeDegrees(AngleUnit.DEGREES.fromUnit(angleUnit, roll));
+        this.x = inches(distanceUnit, x);
+        this.y = inches(distanceUnit, y);
+        this.z = inches(distanceUnit, z);
+        this.yaw = degrees(angleUnit, yaw);
+        this.pitch = degrees(angleUnit, pitch);
+        this.roll = degrees(angleUnit, roll);
         this.acquisitionTime = acquisitionTime;
+    }
+
+    private static double inches(DistanceUnit unit, double distance) {
+        return withoutNegativeZero(DistanceUnit.INCH.fromUnit(unit, distance));
+    }
+
+    private static double degrees(AngleUnit unit, double angle) {
+        return withoutNegativeZero(AngleUnit.normalizeDegrees(AngleUnit.DEGREES.fromUnit(unit, angle)));
+    }
+
+    /** Mirroring 0 gives -0.0, which prints as -0.0 and isn't equal to 0.0 in {@link #equals}. */
+    private static double withoutNegativeZero(double value) {
+        return value == 0 ? 0 : value;
     }
 
     public static Pose from(Pose2D navPose) {

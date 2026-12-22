@@ -156,7 +156,8 @@ public final class DrivePath implements Command {
             Curve curve = segment.curveFrom(from);
             if (curve == null) {
                 // Only a leading segment can be this short (later ones are checked as they're
-                // written), so the robot is already there: skip it.
+                // written), so the robot is already there: skip it, and start the next from its heading.
+                heading = segment.holdPose(from).toPedro().heading();
                 continue;
             }
             Path path = segment.withHeading(Paths.path(curve), heading);
