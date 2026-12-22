@@ -24,6 +24,7 @@ import java.util.function.Consumer;
  */
 public final class Scheduler {
     private final List<Command> pending = new ArrayList<>();
+    private final List<Command> starting = new ArrayList<>();   // the pending commands this update is working through
     private final List<Command> running = new ArrayList<>();
     private final Map<Object, Command> holders = new HashMap<>();
     private final List<Command> waiting = new ArrayList<>();
@@ -105,6 +106,7 @@ public final class Scheduler {
      */
     public void cancel(Command command) {
         pending.remove(command);
+        starting.remove(command);
         waiting.remove(command);
         stop(command, true);
     }
@@ -115,6 +117,7 @@ public final class Scheduler {
      */
     public void cancelAll() {
         pending.clear();
+        starting.clear();
         waiting.clear();
         for (Command command : new ArrayList<>(running)) {
             stop(command, true);
@@ -123,7 +126,8 @@ public final class Scheduler {
 
     /** @return whether {@code command} is running, queued, or waiting to run. */
     public boolean isScheduled(Command command) {
-        return running.contains(command) || pending.contains(command) || waiting.contains(command);
+        return running.contains(command) || pending.contains(command) || starting.contains(command)
+                || waiting.contains(command);
     }
 
     /** @return whether {@code command} is running. */
@@ -133,13 +137,16 @@ public final class Scheduler {
 
     /**
      * Registers a command to run after START whenever all its requirements are free. Replaces any default
-     * that shares a requirement with it.
+     * that shares a requirement with it. Registering the same command again changes nothing.
      * @throws IllegalArgumentException if the command has no requirements
      */
     public void setDefault(Command command) {
         Objects.requireNonNull(command, "command");
         if (command.requirements().isEmpty()) {
             throw new IllegalArgumentException("A default command needs requirements, so it knows when to run");
+        }
+        if (defaults.contains(command)) {
+            return;
         }
         for (Command existing : new ArrayList<>(defaults)) {
             for (Object requirement : command.requirements()) {
@@ -173,13 +180,13 @@ public final class Scheduler {
     }
 
     private void update(boolean startDefaults) {
-        List<Command> scheduled = new ArrayList<>(pending);
+        starting.addAll(pending);
         pending.clear();
-        for (Command command : scheduled) {
-            resolve(command);
+        while (!starting.isEmpty()) {
+            resolve(starting.remove(0));
         }
         for (Command command : new ArrayList<>(waiting)) {
-            if (waiting.contains(command) && heldOnlyByDefaults(command)) {
+            if (waiting.contains(command) && !running.contains(command) && heldOnlyByDefaults(command)) {
                 waiting.remove(command);
                 for (Object requirement : command.requirements()) {
                     Command holder = holders.get(requirement);
@@ -191,8 +198,8 @@ public final class Scheduler {
             }
         }
         if (startDefaults) {
-            for (Command command : defaults) {
-                if (!running.contains(command) && allFree(command)) {
+            for (Command command : new ArrayList<>(defaults)) {
+                if (defaults.contains(command) && !running.contains(command) && allFree(command)) {
                     begin(command);
                 }
             }

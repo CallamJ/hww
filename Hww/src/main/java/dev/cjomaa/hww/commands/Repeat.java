@@ -10,7 +10,7 @@ final class Repeat implements Command {
     private final int times;
     private int count;
     private boolean running;
-    private boolean restartNext;
+    private boolean partRunning;   // false between runs of the child
 
     Repeat(Command part, int times) {
         this.part = part;
@@ -20,10 +20,10 @@ final class Repeat implements Command {
     @Override
     public void start() {
         count = 0;
-        restartNext = false;
+        partRunning = false;
         running = times != 0;
         if (running) {
-            part.start();
+            startPart();
         }
     }
 
@@ -32,20 +32,24 @@ final class Repeat implements Command {
         if (!running) {
             return;
         }
-        if (restartNext) {
-            restartNext = false;
-            part.start();
+        if (!partRunning) {
+            startPart();
         }
-        part.update();
-        if (part.isDone()) {
-            part.end(false);
+        if (partRunning) {   // the child can cancel this command from its own start()
+            part.update();
+        }
+        if (partRunning && part.isDone()) {
+            partRunning = false;
             count++;
-            if (times == FOREVER || count < times) {
-                restartNext = true;   // so something done at once still runs only once per loop
-            } else {
-                running = false;
-            }
+            // The next run starts next loop, so something done at once still runs only once per loop.
+            running = times == FOREVER || count < times;
+            part.end(false);
         }
+    }
+
+    private void startPart() {
+        partRunning = true;
+        part.start();
     }
 
     @Override
@@ -55,11 +59,10 @@ final class Repeat implements Command {
 
     @Override
     public void end(boolean interrupted) {
-        if (interrupted && running) {
-            if (!restartNext) {
-                part.end(true);   // only if a run is in progress
-            }
-            running = false;
+        running = false;
+        if (partRunning) {
+            partRunning = false;
+            part.end(true);
         }
     }
 

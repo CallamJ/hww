@@ -8,7 +8,8 @@ import java.util.function.Supplier;
 final class Deferred implements Command {
     private final Supplier<Command> choose;
     private final Set<Object> requirements;
-    private Command chosen;
+    private Command chosen;   // null when no child is running
+    private boolean canceled;
 
     Deferred(Supplier<Command> choose, Set<Object> requirements) {
         this.choose = choose;
@@ -17,7 +18,11 @@ final class Deferred implements Command {
 
     @Override
     public void start() {
+        canceled = false;
         Command picked = choose.get();
+        if (canceled) {
+            return;   // the factory canceled this command
+        }
         chosen = picked != null ? picked : Command.NONE;
         chosen.start();
     }
@@ -34,7 +39,12 @@ final class Deferred implements Command {
 
     @Override
     public void end(boolean interrupted) {
-        chosen.end(interrupted);
+        canceled = true;
+        Command part = chosen;
+        chosen = null;
+        if (part != null) {
+            part.end(interrupted);
+        }
     }
 
     @Override

@@ -2,7 +2,8 @@ package dev.cjomaa.hww.commands;
 
 /** Runs children in order. Each child starts in the same loop that its predecessor finishes. */
 final class Sequence extends Group {
-    private int index;
+    private int next;
+    private Command current;   // null when no child is running
 
     Sequence(Command... parts) {
         super("sequence", parts, false);
@@ -10,37 +11,43 @@ final class Sequence extends Group {
 
     @Override
     public void start() {
-        index = 0;
-        if (!parts.isEmpty()) {
-            parts.get(0).start();
-        }
+        next = 0;
+        startNext();
     }
 
     @Override
     public void update() {
-        while (index < parts.size()) {
-            Command current = parts.get(index);
-            current.update();
-            if (!current.isDone()) {
-                return;
+        while (current != null) {
+            Command part = current;
+            part.update();
+            if (current != part || !part.isDone()) {
+                return;   // canceled by the child, or still running
             }
-            current.end(false);
-            index++;
-            if (index < parts.size()) {
-                parts.get(index).start();
-            }
+            current = null;
+            part.end(false);
+            startNext();
+        }
+    }
+
+    private void startNext() {
+        if (next < parts.size()) {
+            current = parts.get(next++);
+            current.start();
         }
     }
 
     @Override
     public boolean isDone() {
-        return index >= parts.size();
+        return current == null;
     }
 
     @Override
     public void end(boolean interrupted) {
-        if (interrupted && index < parts.size()) {
-            parts.get(index).end(true);   // only the running part; later ones never started
+        Command part = current;
+        current = null;
+        next = parts.size();   // a child can cancel the sequence from its own end(), so nothing more may start
+        if (part != null) {
+            part.end(interrupted);
         }
     }
 }

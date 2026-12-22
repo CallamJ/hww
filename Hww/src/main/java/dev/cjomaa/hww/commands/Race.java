@@ -1,49 +1,23 @@
 package dev.cjomaa.hww.commands;
 
 /** Runs all children concurrently and interrupts unfinished children when any child completes. */
-final class Race extends Group {
-    private boolean finished;
-
+final class Race extends ConcurrentGroup {
     Race(Command... parts) {
-        super("race", parts, true);
-    }
-
-    @Override
-    public void start() {
-        finished = parts.isEmpty();
-        for (Command part : parts) {
-            part.start();
-        }
+        super("race", parts);
     }
 
     @Override
     public void update() {
-        if (finished) {
-            return;
-        }
+        boolean[] done = new boolean[parts.size()];
         boolean anyDone = false;
-        for (Command part : parts) {
-            part.update();
-            anyDone |= part.isDone();
+        for (int i = 0; i < parts.size(); i++) {
+            updatePart(i);
+            done[i] = isPartDone(i);
+            anyDone |= done[i];
         }
         if (anyDone) {
-            for (Command part : parts) {
-                part.end(!part.isDone());
-            }
-            finished = true;
-        }
-    }
-
-    @Override
-    public boolean isDone() {
-        return finished;
-    }
-
-    @Override
-    public void end(boolean interrupted) {
-        if (interrupted && !finished) {
-            for (Command part : parts) {
-                part.end(true);
+            for (int i = 0; i < parts.size(); i++) {
+                endPart(i, !done[i]);
             }
         }
     }
