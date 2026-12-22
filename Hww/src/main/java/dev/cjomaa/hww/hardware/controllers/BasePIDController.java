@@ -11,11 +11,13 @@ import java.util.function.DoubleSupplier;
  * error rate before multiplication by {@code kD}.
  * <p>
  * The first step after construction or {@link #reset()} applies only proportional, static, and feedforward
- * terms. Calls less than 0.1 ms apart do not advance the integral or derivative. The mechanism control
- * evaluates arrival using its own tolerance.
+ * terms. Calls less than 0.1 ms apart do not advance the integral or derivative. After a longer gap, the
+ * integral advances by at most 0.1 s of error, so a pause between calls can't fill it in one step. The mechanism
+ * control evaluates arrival using its own tolerance.
  */
 public abstract class BasePIDController {
-    private static final double SAME_LOOP_SECONDS = 1e-4;
+    static final double SAME_LOOP_SECONDS = 1e-4;
+    private static final double MAX_INTEGRAL_SECONDS = 0.1;
 
     private final DoubleSupplier kP, kI, kD;
     private final Feedforward feedforward;
@@ -68,7 +70,8 @@ public abstract class BasePIDController {
         if (active) {
             p = kP.getAsDouble() * error;
             if (timeElapsed) {
-                integral = clamp(integral + kI.getAsDouble() * error * dt, integralLimit);
+                double integralSeconds = Math.min(dt, MAX_INTEGRAL_SECONDS);
+                integral = clamp(integral + kI.getAsDouble() * error * integralSeconds, integralLimit);
                 d = kD.getAsDouble() * derivativeFilter.compute((error - lastError) / dt);
             } else if (hasLastSample) {
                 d = dResult;

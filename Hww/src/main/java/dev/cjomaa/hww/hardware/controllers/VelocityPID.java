@@ -39,21 +39,17 @@ public class VelocityPID extends BasePIDController implements VelocityControlAlg
     /**
      * Use when you only have a position, e.g. a potentiometer: velocity is estimated from the
      * change in position per second between calls. The first call after construction or
-     * {@link #reset()} assumes the mechanism is stopped.
+     * {@link #reset()} assumes the mechanism is stopped. Calls less than 0.1 ms apart keep the last estimate.
      */
     public double calculateFromPosition(double targetVelocity, double position) {
         long now = nanoTime();
-        if (hasLastPosition) {
-            double dt = (now - lastPositionNanos) / 1e9;
-            if (dt > 0) {
-                currentVelocity = (position - lastPosition) / dt;
-            }
-        } else {
-            currentVelocity = 0;
+        double dt = (now - lastPositionNanos) / 1e9;
+        if (!hasLastPosition || dt >= SAME_LOOP_SECONDS) {
+            currentVelocity = hasLastPosition ? (position - lastPosition) / dt : 0;
+            lastPosition = position;
+            lastPositionNanos = now;
+            hasLastPosition = true;
         }
-        lastPosition = position;
-        lastPositionNanos = now;
-        hasLastPosition = true;
         return step(targetVelocity, currentVelocity, targetVelocity - currentVelocity, 0, 0);
     }
 
