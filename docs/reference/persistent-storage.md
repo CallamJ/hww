@@ -36,7 +36,7 @@ Returns the saved integer or the supplied default if absent.
 
 `static void saveDouble(String key, double value)`
 
-Stores a double as JSON under the key.
+Stores a double under the key.
 
 ### getDouble
 
@@ -94,7 +94,7 @@ Serializes the object as JSON with Gson and stores it under the key.
 
 `static <T> T getObject(String key, Type typeOfT)`
 
-Deserializes the stored JSON or returns `null` for a missing key. Supply a `Type` for a parameterized type.
+Deserializes the stored JSON or returns `null` if the key is missing or the JSON no longer fits the type. Supply a `Type` for a parameterized type.
 
 ### remove
 

@@ -92,7 +92,6 @@ nav = [
       { "MultiAprilTagReader" = "reference/multi-april-tag-reader.md" },
       { "NeuralClassification" = "reference/neural-classification.md" },
       { "NeuralDetection" = "reference/neural-detection.md" },
-      { "Notifier" = "reference/notifier.md" },
       { "OpModeCore" = "reference/op-mode-core.md" },
     ] },
     { "P" = [

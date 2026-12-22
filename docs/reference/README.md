@@ -16,7 +16,7 @@ Select a type for signatures, return values, units and side effects. Use the [me
 | **I** | [IfBusy](if-busy.md) |
 | **L** | [LimelightResult](limelight-result.md) · [LimelightResult.BotPose](limelight-result-bot-pose.md) · [LimelightTarget](limelight-target.md) · [LowPassFilter](low-pass-filter.md) |
 | **M** | [MatchStateConfig](match-state-config.md) · [MatchStateConfig.Builder](match-state-config-builder.md) · [MatchStatePolicy](match-state-policy.md) · [MatchStatePolicy.Decision](match-state-policy-decision.md) · [MatchStatePolicy.NextOpMode](match-state-policy-next-op-mode.md) · [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md) · [Melonbotics](melonbotics.md) · [MotorGroup](motor-group.md) · [MultiAprilTagReader](multi-april-tag-reader.md) |
-| **N** | [NeuralClassification](neural-classification.md) · [NeuralDetection](neural-detection.md) · [Notifier](notifier.md) |
+| **N** | [NeuralClassification](neural-classification.md) · [NeuralDetection](neural-detection.md) |
 | **O** | [OpModeCore](op-mode-core.md) |
 | **P** | [PedroDrive](pedro-drive.md) · [PedroRobot](pedro-robot.md) · [PersistentStorage](persistent-storage.md) · [PID](pid.md) · [PID.Builder](pid-builder.md) · [PixelPoint](pixel-point.md) · [Pose](pose.md) · [PositionControl](position-control.md) · [PositionControl.Builder](position-control-builder.md) · [PositionControlAlgorithm](position-control-algorithm.md) |
 | **R** | [RedAlliance](red-alliance.md) · [Rev](rev.md) · [RevPotentiometer](rev-potentiometer.md) · [Robot](robot.md) · [RobotAuto](robot-auto.md) · [RobotContext](robot-context.md) · [RobotTeleOp](robot-tele-op.md) · [RollingAverage](rolling-average.md) · [RollingPercentileWindow](rolling-percentile-window.md) |

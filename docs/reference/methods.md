@@ -25,7 +25,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `autoClass` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#autoclass) |
 | `autoRunSeconds` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#autorunseconds) |
 | `averaged` | [MotorGroup](motor-group.md#averaged) |
-| `await` | [Notifier](notifier.md#await) |
 
 ## B
 
@@ -323,7 +322,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `info` | [Display.Log](display-log.md#info) |
 | `init` | [PersistentStorage](persistent-storage.md#init) |
 | `integralLimit` | [CoefficientBuilderBase](coefficient-builder-base.md#integrallimit) |
-| `interruptWaitingThreads` | [Notifier](notifier.md#interruptwaitingthreads) |
 | `interveningOpModes` | [MatchStatePolicy.Snapshot](match-state-policy-snapshot.md#interveningopmodes) |
 | `invalidateCache` | [Caching](caching.md#invalidatecache) · [HardwareCache](hardware-cache.md#invalidatecache) |
 | `invalidateCaches` | [Hardware](hardware.md#invalidatecaches) |
@@ -346,7 +344,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `isInterruptible` | [Command](command.md#isinterruptible) |
 | `isManual` | [HubPositionControl](hub-position-control.md#ismanual) · [PositionControl](position-control.md#ismanual) |
 | `isNewFrame` | [SmartLimelight3A](smart-limelight3-a.md#isnewframe) |
-| `isNotified` | [Notifier](notifier.md#isnotified) |
 | `isOverCurrent` | [SmartMotor](smart-motor.md#isovercurrent) |
 | `isPressed` | [SmartTouchSensor](smart-touch-sensor.md#ispressed) |
 | `isRumbling` | [SmartGamepad](smart-gamepad.md#isrumbling) |
@@ -405,7 +402,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | Method | Reference pages |
 | --- | --- |
 | `nanoTime` | [BasePIDController](base-pid-controller.md#nanotime) · [LowPassFilter](low-pass-filter.md#nanotime) · [SlewRateLimiter](slew-rate-limiter.md#nanotime) |
-| `notifyWaitingThreads` | [Notifier](notifier.md#notifywaitingthreads) |
 
 ## O
 
@@ -477,7 +473,6 @@ Select a type to open its method description. Shared methods appear under the ba
 | `resetEncoder` | [SmartMotor](smart-motor.md#resetencoder) |
 | `resetHeading` | [PedroDrive](pedro-drive.md#resetheading) |
 | `resetHubCount` | [SmartMotor](smart-motor.md#resethubcount) |
-| `resetNotification` | [Notifier](notifier.md#resetnotification) |
 | `resetPosition` | [HubPositionControl](hub-position-control.md#resetposition) · [PositionControl](position-control.md#resetposition) |
 | `restoredFromAuto` | [RobotTeleOp](robot-tele-op.md#restoredfromauto) |
 | `result` | [BasePIDController](base-pid-controller.md#result) |

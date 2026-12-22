@@ -3,7 +3,9 @@ package dev.cjomaa.hww.utilities;
 import android.content.Context;
 import android.content.SharedPreferences;
 import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.RobotLog;
 
 import java.lang.reflect.Type;
 import java.util.Set;
@@ -13,6 +15,7 @@ import java.util.Set;
  * {@code onInitialize()}, so robot code can read and write values from its first hook.
  */
 public class PersistentStorage {
+    private static final String TAG = "HWW";
     private static final String PREFS_NAME = "FTC_Persistent_Storage";
     private static SharedPreferences prefs;
     private static SharedPreferences.Editor editor;
@@ -50,13 +53,13 @@ public class PersistentStorage {
     }
 
     /**
-     * Saves a double value by converting it to JSON.
+     * Saves a double value, which can be NaN or infinite.
      *
      * @param key   The key for storage.
      * @param value The double value to save.
      */
     public static void saveDouble(String key, double value) {
-        editor.putString(key, gson.toJson(value)).apply();
+        editor.putString(key, Double.toString(value)).apply();
     }
 
     /**
@@ -108,8 +111,8 @@ public class PersistentStorage {
      * @return The stored double value or the default value.
      */
     public static double getDouble(String key, double defaultValue) {
-        String json = prefs.getString(key, gson.toJson(defaultValue));
-        return gson.fromJson(json, Double.class);
+        String saved = prefs.getString(key, null);
+        return saved == null ? defaultValue : Double.parseDouble(saved);
     }
 
     /**
@@ -162,11 +165,10 @@ public class PersistentStorage {
      * @param key       The key for retrieval.
      * @param classType The class type of the stored object.
      * @param <T>       The type of object to retrieve.
-     * @return The stored object or null if not found.
+     * @return The stored object, or null if it isn't found or no longer fits the class.
      */
     public static <T> T getObject(String key, Class<T> classType) {
-        String json = prefs.getString(key, null);
-        return json == null ? null : gson.fromJson(json, classType);
+        return getObject(key, (Type) classType);
     }
 
     /**
@@ -175,11 +177,16 @@ public class PersistentStorage {
      * @param key      The key for retrieval.
      * @param typeOfT  The Type of the stored object.
      * @param <T>      The type of object to retrieve.
-     * @return The stored object or null if not found.
+     * @return The stored object, or null if it isn't found or no longer fits the type.
      */
     public static <T> T getObject(String key, Type typeOfT) {
         String json = prefs.getString(key, null);
-        return json == null ? null : gson.fromJson(json, typeOfT);
+        try {
+            return json == null ? null : gson.fromJson(json, typeOfT);
+        } catch (JsonParseException | NumberFormatException e) {
+            RobotLog.ww(TAG, e, "Couldn't read the saved \"%s\" as %s", key, typeOfT);
+            return null;
+        }
     }
 
     /**
