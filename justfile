@@ -72,7 +72,7 @@ docs: venv
 docs-serve *args: venv
     {{ python }} -m zensical serve {{ args }}
 
-# Redraw the README's anatomy and field figures from docs/examples/MyRobot.java.
+# Redraw the README's anatomy figure from docs/examples/MyRobot.java.
 [group('readme')]
 figures:
     {{ system_python }} scripts/build_readme_figures.py

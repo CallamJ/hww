@@ -37,14 +37,6 @@ No configuration is necessary on the control hub for the lift and claw, since it
   <em>MyRobot finds its hardware by hub port; no robot configuration is necessary.</em>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/field-dark.svg">
-    <img src="docs/assets/readme/field-light.svg" width="596" alt="Top view of the field. The red path runs through the poses written in the routine. The blue path is its mirror image across the line y = 0, drawn as a reflection that fades away from that line on a blue wash.">
-  </picture><br>
-  <em>MyRobot’s autonomous routine only defines the red path. HWW mirrors it for blue based on the defined field symmetry.</em>
-</p>
-
 ## Get started
 
 1. [Fork HWW](https://github.com/CallamJ/hww/fork) and clone your fork.
