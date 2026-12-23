@@ -13,6 +13,10 @@ python := if os_family() == "windows" { "./.venv/Scripts/python.exe" } else { ".
 # The bytes of the animation depend on the Pillow version, so it is pinned here.
 pillow := "pillow==13.0.0"
 
+# The Android plugin version whose lint `just lint` uses. The lint in the plugin that HWW builds with can't
+# read Kotlin 2.4 libraries such as Sloth and Panels, and prints an error for each of their files.
+lint_version := "9.5.3"
+
 [private]
 default:
     @just --list --unsorted
@@ -52,7 +56,7 @@ format-check *args:
 # Run Android lint on Hww and TeamCode. FtcRobotController is the SDK's code, so it's left out.
 [group('checks')]
 lint *args:
-    {{ gradlew }} :Hww:lintDebug :TeamCode:lintDebug {{ args }}
+    {{ gradlew }} :Hww:lintDebug :TeamCode:lintDebug '-Pandroid.experimental.lint.version={{ lint_version }}' {{ args }}
 
 # Turn on the commit hook that formats staged Hww files, for this clone.
 [group('checks')]
