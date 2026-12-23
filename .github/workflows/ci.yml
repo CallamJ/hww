@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -16,5 +19,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - name: Build, test, and lint
-        run: ./gradlew :TeamCode:assembleDebug :Hww:testDebugUnitTest :TeamCode:lintDebug --stacktrace
+      - name: Build and test
+        run: ./gradlew :TeamCode:assembleDebug :Hww:testDebugUnitTest --stacktrace
+      # Forks sync this file, and a lint error in robot code shouldn't fail their CI.
+      - name: Lint
+        if: github.repository == 'CallamJ/hww'
+        run: ./gradlew :TeamCode:lintDebug --stacktrace

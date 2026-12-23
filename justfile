@@ -34,6 +34,11 @@ install *args:
     {{ gradlew }} :TeamCode:removeSlothRemote :TeamCode:installDebug {{ args }}
     adb shell am start -n com.qualcomm.ftcrobotcontroller/org.firstinspires.ftc.robotcontroller.internal.PermissionValidatorWrapper -a android.intent.action.MAIN -c android.intent.category.LAUNCHER
 
+# Run HWW's unit tests.
+[group('checks')]
+test *args:
+    {{ gradlew }} :Hww:testDebugUnitTest {{ args }}
+
 # Format Hww's Java with Spotless.
 [group('checks')]
 format *args:

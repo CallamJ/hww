@@ -106,7 +106,7 @@ Then read the Javadoc of each HWW class you use. The class docs carry the usage 
 
 ## Checking your work
 
-- Build with `./gradlew :TeamCode:assembleDebug` (`.\gradlew.bat :TeamCode:assembleDebug` on Windows). There are no unit tests, and `gradlew test` does nothing useful, so don't invent test commands.
+- Build with `./gradlew :TeamCode:assembleDebug` (`.\gradlew.bat :TeamCode:assembleDebug` on Windows). The unit tests in `Hww/` cover HWW itself. There are none for robot code, so don't invent test commands.
 - The build runs HWW's own checks (`HwwChecks/`) and stops with a message at the line when one fails. Fix the code. Don't suppress a check, and don't take its line out of `TeamCode/build.gradle`.
 - A build that passes isn't a robot that works. Say what still needs checking on the robot: motor and encoder directions, units, gains, limits, paths, and the blue side of anything written for red.
 - Never say something was tested on the robot unless the user tested it.
