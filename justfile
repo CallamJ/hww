@@ -49,10 +49,10 @@ format *args:
 format-check *args:
     {{ gradlew }} :Hww:spotlessCheck {{ args }}
 
-# Run Android lint on every module.
+# Run Android lint on Hww and TeamCode. FtcRobotController is the SDK's code, so it's left out.
 [group('checks')]
 lint *args:
-    {{ gradlew }} lint {{ args }}
+    {{ gradlew }} :Hww:lintDebug :TeamCode:lintDebug {{ args }}
 
 # Turn on the commit hook that formats staged Hww files, for this clone.
 [group('checks')]

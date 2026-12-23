@@ -28,6 +28,11 @@ allprojects {
         maven { url "https://repo.dairy.foundation/releases" }
         maven { url "https://repo.dairy.foundation/snapshots" }
     }
+
+    // The compiler's half of the Java 8 warning that gradle.properties turns off.
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs << '-Xlint:-options'
+    }
 }
 
 repositories {

@@ -36,6 +36,8 @@ android {
             returnDefaultValues = true
             all {
                 it.useJUnitPlatform()
+                // Mockito's agent makes the JVM warn about class data sharing, so turn sharing off.
+                it.jvmArgs '-Xshare:off'
             }
         }
     }
