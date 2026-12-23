@@ -21,8 +21,8 @@ public class Score extends TeleOpCore {
 
     @Override
     protected void onInitialize() {
-        claw = hardware.servo("claw");
-        lift = hardware.raw(DcMotorEx.class, "lift");
+        claw = hardware.controlHub().servo(2);
+        lift = hardware.expansionHub().motor(0).getRaw();
         lift.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         lift.setTargetPosition(0);
         lift.setTargetPositionTolerance((int) (0.25 * TICKS_PER_INCH));

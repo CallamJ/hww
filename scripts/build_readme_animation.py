@@ -60,7 +60,6 @@ DECLARATION = rgb("#56a8f5")                # the name of a method where it is d
 FIELD, UNUSED = rgb("#c77dbb"), rgb("#6f737a")
 LINE_NUMBER = rgb("#4b5059")
 RULER = mix(BACKGROUND, LINE_NUMBER, 0.45)  # the numbers of lines that are gone
-SELECTION = rgb("#214283")
 # The tint is its diff viewer's color for such a line, and the sign has the color of its mark in the gutter.
 ADDED_TINT, ADDED = rgb("#294436"), rgb("#549159")
 REMOVED_TINT, REMOVED = rgb("#484a4a"), rgb("#868a91")  # IntelliJ shows deleted lines in gray, not red

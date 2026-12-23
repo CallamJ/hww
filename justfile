@@ -1,8 +1,8 @@
 # Commands for working on HWW. Run `just` to list them. Get just from https://just.systems
 #
 # The robot and check recipes call Gradle, and extra arguments go straight to it: `just build --offline`.
-# The docs recipes, `just gif` and `just ports` run in a Python virtual environment, .venv, which they
-# create the first time. `just preview` needs Node.js, and `just install` needs adb on the PATH.
+# The docs recipes and `just gif` run in a Python virtual environment, .venv, which they create the
+# first time. `just preview` needs Node.js, and `just install` needs adb on the PATH.
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
@@ -10,7 +10,7 @@ gradlew := if os_family() == "windows" { "./gradlew.bat" } else { "./gradlew" }
 system_python := if os_family() == "windows" { "python" } else { "python3" }
 python := if os_family() == "windows" { "./.venv/Scripts/python.exe" } else { "./.venv/bin/python" }
 
-# The bytes of the animation and the ports picture depend on the Pillow version, so it is pinned here.
+# The bytes of the animation depend on the Pillow version, so it is pinned here.
 pillow := "pillow==13.0.0"
 
 [private]
@@ -76,11 +76,6 @@ docs-serve *args: venv
 [group('readme')]
 figures:
     {{ system_python }} scripts/build_readme_figures.py
-
-# Redraw the README's picture of MyRobot's port lookups from docs/examples/MyRobot.java.
-[group('readme')]
-ports *args: venv
-    {{ python }} scripts/build_readme_ports.py {{ args }}
 
 # Redraw the README's animation from the files in docs/examples/score/.
 [group('readme')]
