@@ -1,20 +1,13 @@
 /*
- * Test cases for HWW's "command made but never run" check, in both its forms: the build check in
- * HwwChecks and the lint rule in HwwLint. This file is NOT part of any build, and most of it is
- * deliberately wrong: don't copy from it.
+ * Test cases for HWW's "command made but never run" check. Most of this file is deliberately wrong: don't copy
+ * from it. HwwChecksTest expects one error on every line marked EXPECT, and none on any other line.
  *
- * To use it after changing either check:
- *   1. Copy this file to TeamCode/src/main/java/org/firstinspires/ftc/teamcode/checkcases/.
- *   2. Build check: run gradlew :TeamCode:compileDebugJavaWithJavac. It must fail with one
- *      "makes a command, but nothing runs it" error on every line marked EXPECT below, once each,
- *      and on no other line. Leave UsedBeforeInitCases.java out of the folder for this step: its
- *      errors stop the compiler before this check gets its turn. The lint step can take both.
- *   3. Lint rule: comment out the annotationProcessor line in TeamCode/build.gradle (lint needs the
- *      code to compile), run gradlew :TeamCode:lintDebug, and look for HwwDroppedCommand in
- *      TeamCode/build/reports/lint-results-debug.txt: again every EXPECT line and no other.
- *   4. Delete the copy and put the annotationProcessor line back.
+ * The lint rule in HwwLint is tested by hand after changing it: copy this file into TeamCode, comment
+ * out the annotationProcessor line in TeamCode/build.gradle (lint needs the code to compile), run
+ * gradlew :TeamCode:lintDebug, and look for HwwDroppedCommand on the same lines in
+ * TeamCode/build/reports/lint-results-debug.txt.
  */
-package org.firstinspires.ftc.teamcode.checkcases;
+package dev.cjomaa.hww.checks;
 
 import dev.cjomaa.hww.commands.Action;
 import dev.cjomaa.hww.commands.Command;

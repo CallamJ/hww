@@ -17,4 +17,4 @@ jobs:
           java-version: '21'
           cache: gradle
       - name: Build, test, and lint
-        run: ./gradlew :TeamCode:assembleDebug :Hww:testDebugUnitTest :HwwChecks:test :TeamCode:lintDebug --stacktrace
+        run: ./gradlew :TeamCode:assembleDebug :Hww:testDebugUnitTest :TeamCode:lintDebug --stacktrace
